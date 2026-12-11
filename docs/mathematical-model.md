@@ -43,7 +43,15 @@ The free category $\mathcal{P}(G)$ has vertices as objects, finite directed path
 
 ## Semantic graphs and construction dependencies
 
-Two additional multigraphs share the scoped vertex set. The metadata graph has edges from a metadata-bearing object to a recognized target. The blob graph has edges from a scanned blob to a recognized target. Edge labels identify field or blob, byte range, and occurrence. An ambiguous token is represented as an unresolved occurrence with a candidate set until review selects a target or approves preservation. An intact unmatched token gives no edge. Blob diagnostics can attach many path contexts to the same occurrence.
+Let $V_R$ be the eligible, locally accessible resolution domain and $V_S$ the migration domain, with $V_S\subseteq V_R$. Apply the declared recognition and eligibility policy to each occurrence. For a recognized token $s$, with case-insensitive prefix relation $\preceq$, define
+
+$$
+C_R(s)=\{x\in V_R:s\preceq h_S(x)\},\qquad C_S(s)=C_R(s)\cap V_S.
+$$
+
+Here $h_S$ is the source identifier function. If $C_S(s)$ is empty, preserve the text. If both sets are singletons, propose translation for metadata, subject to review. Otherwise, a nonempty $C_S(s)$ and multiple repository-wide matches make the occurrence ambiguous. Metadata review can select an in-scope target or preserve the text. Blob occurrences remain diagnostic. Both the reviewed candidate sets and the decision are evidence. Scope expansion changes $V_S$ and requires revalidation of closure, candidate membership and dependencies.
+
+Metadata and blob occurrence graphs can represent selected or diagnostically resolved in-scope targets. An edge label identifies the field or blob and byte range. Ambiguous occurrences retain their candidate sets in the evidence, including out-of-scope matches. Preserved text contributes no dependency. Blob findings can attach several path contexts to one occurrence and contribute no dependencies.
 
 Define the augmented dependency graph on $V_S$ with arrows from each dependent to its prerequisite. It contains every native local edge and an edge for each approved metadata substitution requiring the target's completed destination ID. Preserved citations and blob findings impose no construction order. External mappings must be supplied as validated inputs before construction.
 
@@ -51,7 +59,7 @@ Define the augmented dependency graph on $V_S$ with arrows from each dependent t
 
 ## Provenance, collapse, and cryptographic assumptions
 
-The approved serialization and signature profile must put the immediate source citation in the authenticated payload and allow unique extraction of the newly inserted citation at its designated position. For distinct in-scope commits or annotated tags of the same type, the algorithm-qualified source IDs differ. Their unsigned migration payloads therefore differ even if the historical signature bytes were their only original difference. A parseable signature envelope preserves this distinction through final serialization, without relying on signature randomness. Distinct blob payloads stay distinct. Distinct admitted trees must differ in a preserved field or target. Induction in construction order preserves differences in local targets if their destination IDs are distinct. For external entries the validated conversion must also preserve any distinction needed to keep scoped trees distinct. A non-injective external conversion that collapses two trees makes the plan or construction unacceptable. Different object types have distinct framed hash inputs.
+The approved serialization and signature profile must put the immediate source citation in the authenticated payload and allow unique extraction of the newly inserted citation at its designated position. For distinct in-scope commits or annotated tags of the same type, the algorithm-qualified source IDs differ. Their unsigned migration payloads therefore differ even if the historical signature bytes were their only original difference. A parseable signature envelope preserves this distinction through final serialization, without relying on signature randomness. Distinct blob payloads stay distinct. For tree layouts in which parsed ordered entries uniquely determine the source payload, distinct admitted trees must differ in a preserved field or target. Any additional admitted layout must account for serialization distinctions or be rejected if translation collapses distinct trees. Induction in construction order preserves differences in local targets if their destination IDs are distinct. For external entries the validated conversion must also preserve any distinction needed to keep scoped trees distinct. A non-injective external conversion that collapses two trees makes the plan or construction unacceptable. Different object types have distinct framed hash inputs.
 
 Define collapse as identical destination framed bytes derived from distinct source vertices. A destination hash collision instead means distinct framed bytes assigned the same destination ID. Execution must assess candidate output before allowing identifier-based deduplication, and verification must check mapping cardinality and reconstruct the expected payload correspondence. If source storage supplies different bytes under the same declared ID, the source is unsuitable. Ordinary access to one version cannot detect an unavailable colliding version. A recomputed ID mismatch can indicate corruption, while a malformed object can hash to its declared ID. Classification requires evidence. Failures of serialization or comparison can also originate in the implementation.
 
@@ -81,3 +89,23 @@ $$
 Composition of bijections is bijective. Endpoint, type, and label preservation follows by applying the two preservation laws in order. Blob equality is transitive, and applying the two path functors edge by edge agrees with the functor for the composed graph map. Matching verified restrictions can be composed on their explicitly declared, compatible closed scopes. Unmatched scopes do not justify an end-to-end claim.
 
 Each signed manifest authenticates one step under its own trust policy. Chaining those statements requires authenticating each link and checking the intermediate binding. Commit and tag blocks retain immediate citations and earlier block bytes. A composed mapping can be structurally equivalent to a direct mapping while the final serialized objects differ in signatures, dates, reference substitutions, or provenance.
+
+## External and derived relationships
+
+A Gitlink mapping relates an authenticated external source repository and commit to an authenticated destination repository and commit in the destination format. The relationship stays external even if the source ID also names a local vertex. The mapping must preserve each target distinction required to distinguish scoped tree serializations. A same-format mapping can still change the target ID.
+
+Let $N_S$ relate an object to its note data as interpreted through a selected notes ref and its tree entry names and fanout. Structural notes support preserves the native closure and those names as bytes. Since the names can encode source IDs, $N_D$ need not relate $F_V(x)$ to the mapped note data for each pair in $N_S$. Preservation of $N_S$ under $F_V$ is outside the core invariants.
+
+A future replacement policy can model replacements as a partial map $P_S$ from replaced objects to their substitutes. For an admitted scope covering the domain and image, preservation would require $P_D=F_V\circ P_S\circ F_V^{-1}$ on the mapped domain. This constrains a separate effective relation while $F_V$ still acts on the physical graph. ID-bearing replacement ref names require a specialized rule.
+
+## Historical snapshots and subsequent remediation
+
+$$
+R_S\xrightarrow{F}R_D\xrightarrow{U}R_D^+.
+$$
+
+Here $F$ is verified migration of the source snapshot to the authenticated destination snapshot. $U$ is subsequent authorized remediation. It can create objects and move refs, and it leaves the verified historical objects intact. The isomorphism and content requirements constrain $F$. They impose no graph isomorphism on $U$. Functional equivalence is outside the invariants even immediately after $F$.
+
+Exact verification computes the scoped destination commitment from current selected refs and mapped roots. Historical verification uses manifest-authenticated historical ref records and mapped roots to enumerate the historical closure from available physical objects and recompute the same commitment. Current ref movement does not change those historical records. New objects outside the historical closure add no vertices to the historical comparison. Missing objects or mandatory evidence limit the resulting claims.
+
+The scoped source commitment covers $V_S$. Historical claims about $C_R(s)$ additionally require authenticated evidence of the eligible resolution environment at planning time, sufficient to establish all relevant matches, including absence of further matches. Candidate lists alone do not establish completeness. The approved plan and signed manifest bind the applicable resolution evidence separately from the unchanged snapshot framing. Execution checks the reviewed sets against the locally accessible environment it uses. Historical verification can recompute from preserved evidence when available. Scanning an evolving source reports current candidates and cannot by itself establish the historical candidate sets.
