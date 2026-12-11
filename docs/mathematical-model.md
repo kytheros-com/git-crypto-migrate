@@ -49,7 +49,7 @@ $$
 C_R(s)=\{x\in V_R:s\preceq h_S(x)\},\qquad C_S(s)=C_R(s)\cap V_S.
 $$
 
-Here $h_S$ is the source identifier function. If $C_S(s)$ is empty, preserve the text. If both sets are singletons, propose translation for metadata, subject to review. Otherwise, a nonempty $C_S(s)$ and multiple repository-wide matches make the occurrence ambiguous. Metadata review can select an in-scope target or preserve the text. Blob occurrences remain diagnostic. Both the reviewed candidate sets and the decision are evidence. Scope expansion changes $V_S$ and requires revalidation of closure, candidate membership and dependencies.
+Here $h_S$ is the source identifier function. Retain an individual recognition record if and only if $C_S(s)\ne\varnothing$. When it is empty, preserve the text by policy and omit both the recognition and decision record for that occurrence. Scan coverage is determined over applicable original regions independently of which records are retained. If both sets are singletons, propose translation for metadata, subject to review. Otherwise, a nonempty $C_S(s)$ and multiple repository-wide matches make the occurrence ambiguous. Metadata review can select an in-scope target or preserve the text. Blob occurrences remain diagnostic. Both the reviewed candidate sets and the decision are evidence. Scope expansion changes $V_S$ and requires revalidation of closure, candidate membership and dependencies.
 
 Metadata and blob occurrence graphs can represent selected or diagnostically resolved in-scope targets. An edge label identifies the field or blob and byte range. Ambiguous occurrences retain their candidate sets in the evidence, including out-of-scope matches. Preserved text contributes no dependency. Blob findings can attach several path contexts to one occurrence and contribute no dependencies.
 
@@ -109,3 +109,22 @@ Here $F$ is verified migration of the source snapshot to the authenticated desti
 Exact verification computes the scoped destination commitment from current selected refs and mapped roots. Historical verification uses manifest-authenticated historical ref records and mapped roots to enumerate the historical closure from available physical objects and recompute the same commitment. Current ref movement does not change those historical records. New objects outside the historical closure add no vertices to the historical comparison. Missing objects or mandatory evidence limit the resulting claims.
 
 The scoped source commitment covers $V_S$. Historical claims about $C_R(s)$ additionally require authenticated evidence of the eligible resolution environment at planning time, sufficient to establish all relevant matches, including absence of further matches. Candidate lists alone do not establish completeness. The approved plan and signed manifest bind the applicable resolution evidence separately from the unchanged snapshot framing. Validation and execution SHALL recompute the scoped snapshot and resolution inventory commitments and require strict equality. The operator SHALL maintain source quiescence from ingestion through execution. Historical verification can recompute candidates relative to a preserved inventory. Authenticating that inventory and checking the candidate sets leave historical capture completeness as a separate evidence requirement. Scanning an evolving source reports current candidates and cannot by itself establish the historical candidate sets.
+
+## Transformation verification acceptance
+
+Let $\mathcal V_T$ be the complete set of mandatory transformation criteria for the applicable specification and verification policy. Let $E$ be the available repositories, artifacts and public evidence, and let $\mathcal A_T\subseteq\mathcal V_T$ be the subset independently established to apply to the declared objective and scope. Each result $\rho_E(v)$ uses PASS, FAIL, INDETERMINATE, or NOT_APPLICABLE.
+
+$$
+\operatorname{Verified}(E)
+\iff
+\left(
+\bigwedge_{v\in\mathcal A_T}
+\rho_E(v)=\mathrm{PASS}
+\right)
+\land
+\operatorname{CompleteAndJustified}(E).
+$$
+
+$\operatorname{CompleteAndJustified}(E)$ requires the verifier to derive $\mathcal V_T$ from the specification and applicable external policy, independently establish applicability for every criterion, and produce exactly one result for each criterion in $\mathcal V_T$. Each criterion outside $\mathcal A_T$ SHALL receive NOT_APPLICABLE with independent evidence and an explicit justification. The unconditional criteria, including canonical bindings and plan authorization, SHALL remain applicable even for an admitted empty object scope. Omitted or duplicate results, unresolved applicability, and unjustified inapplicability prevent success.
+
+An established applicable mandatory failure yields NOT_VERIFIED for a completed evaluation. Without such a failure, missing evidence or incomplete or unresolved results yield INDETERMINATE. An internal or operational error preventing completion yields OPERATIONAL_ERROR with any established results retained. VERIFIED covers only the transformation for the declared exact or historical objective. Qualification and operational findings do not determine this predicate. The verifier can establish it without the original migration executable when the required evidence and specifications remain available.
