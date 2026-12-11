@@ -8,4 +8,5 @@ Execution requires approval of the exact validated plan. Independent verificatio
 
 - [Design requirements](docs/design-requirements.md)
 - [Mathematical model](docs/mathematical-model.md)
+- [Artifact formats](docs/artifact-formats.md)
 - [Verification requirements](docs/verification-requirements.md)
