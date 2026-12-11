@@ -1,0 +1,89 @@
+# Verification requirements
+
+The verifier SHALL use the supplied source, approved plan, destination, signed manifest, and explicit public trust inputs. It SHALL derive comparison inputs from the artifacts and independently check the conditions below. Shared low-level codecs and cryptographic tools are permissible. Execution's precomputed mappings, diagnostics, and success indicators are claims to check. Each obligation is mandatory where applicable. An inapplicable obligation requires a recorded reason. These are acceptance specifications and proposed tests.
+
+## Verification obligations
+
+<a id="vr-001"></a>
+**VR-001. Source isolation.** Demonstrate read-only source access and a separate destination through inspection and before-and-after comparison of repository state on successful, rejected, interrupted, and retried operations. Test aliasing through paths, links, environment overrides, and shared object stores. Instrument the tool boundary to establish that source-provided executable content is never invoked and missing objects trigger no network retrieval. Verification also uses read-only inputs.
+
+<a id="vr-002"></a>
+**VR-002. Profiles and stage boundaries.** Exercise all three admitted format pairs with the initial signer and check the declared destination format, signature mechanism, and noninteractive operation. Inspect separation of codecs, signing, and cryptographic tooling. Demonstrate independently editable plan round-tripping, revalidation after edits, refusal of unsupported plans, and distinct constructed and verified states. Verify absence of automatic publication.
+
+<a id="vr-003"></a>
+**VR-003. Plan and source binding.** Resolve scoped refs and roots from source data, enumerate local closure, validate object IDs and types, and recompute the SHA-512 commitment using the [specified framing](mathematical-model.md#source-snapshot-commitment). Require equality with the approved plan and manifest. Check plan digest, schema, recognition version, repository identifier, scope, and refs. Tests SHALL demonstrate rejection before construction for stale inputs and show that bytes consumed in construction correspond to the validated snapshot even when source refs or objects change during operation.
+
+<a id="vr-004"></a>
+**VR-004. Destination integrity and mapping.** Independently enumerate the destination closure from expected ref names and approved mapped additional roots. Recompute IDs from typed payloads and recompute the destination snapshot binding. Require the manifest mapping's domain and range to equal the enumerated sets exactly, with one entry per source and one per destination and correct object types. Assess duplicate source and destination rows before materializing a keyed representation. Extra refs or roots are permitted only outside the authenticated migration scope under the declared policy. Extra objects reachable within scope SHALL fail this check if unmapped.
+
+<a id="vr-005"></a>
+**VR-005. Native relationships and named refs.** For each mapped object compare the entire ordered edge list with mapped targets. Compare commit trees and parents, ordered tree entries including raw names and modes, and annotated tag immediate targets and declared types. Check every scoped ref for exact name, kind, target name if symbolic, and expected resolved vertex. Verify lightweight tag provenance through the signed mapping. Check Gitlink entries against the approved external evidence, retaining their positions and verifying their disposition separately from local graph traversal.
+
+<a id="vr-006"></a>
+**VR-006. Blob and historical field integrity.** Compare every mapped blob byte for byte. Compare every admitted author, committer, and tagger field as raw bytes, including timestamp and timezone spelling. Parse the remaining bytes by field and account for each difference using native translation, signature disposition, approved substitution, or provenance insertion. Unexplained changes SHALL fail verification.
+
+<a id="vr-007"></a>
+**VR-007. Semantic recognition and substitutions.** Rerun the declared recognition policy on source bytes and compute candidate sets and stable occurrence locations. Require consistency with the reviewed decisions, complete disambiguation, and authorized preservation rules. Reconstruct the allowed message and metadata changes from exact byte ranges and verify replacement IDs against actual destination objects. Require unique resolution and preserved subject structure. Exclude previous provenance ranges and preserve unmatched text.
+
+<a id="vr-008"></a>
+**VR-008. Blob diagnostics.** Recompute eligibility and scan coverage for distinct blobs under the declared text and encoding policy. Verify required diagnostics against each recognized occurrence and the mapped target, including relevant paths where available and coverage across shared locations. Confirm that diagnostic generation introduces no blob edits. Verify reporting of unscanned categories or unavailable locations according to the applicable policy.
+
+<a id="vr-009"></a>
+**VR-009. Dependency validation.** Recompute native and approved semantic dependencies, find SCCs, and check every dependency against the proposed construction order. Reject nontrivial cycles, self-loops, unsupported transformations, and unresolved choices. Confirm that an authorized preserve decision removes only the corresponding semantic dependency and that blob findings add none. Independently check completed outputs under the validated plan.
+
+<a id="vr-010"></a>
+**VR-010. Provenance.** Reconstruct the expected insertion using approved message rules, and verify exact placement and source algorithm and ID against the mapping. Compare the authority and asserted UTC date with the signed manifest. Verify that the new block lies inside the new signed payload and older blocks are byte-identical and in their original relative order. Require separate authenticated evidence to accept previous migration claims. Verify attachment of signed manifest associations to blobs, trees, and named refs.
+
+<a id="vr-011"></a>
+**VR-011. Signatures.** Independently extract and verify every required destination commit and tag signature against its exact payload, format profile, and authorized public key. Require coverage of every scoped commit and tag. Inventory historical signatures from source bytes, including nested signature structures, and compare available status, algorithm, identity, fingerprint, and verification evidence. Validate trust using the stated public policy and account for missing inputs. Check all historical signature dispositions and reject unhandled cases. Treat platform indicators as outside the acceptance evidence.
+
+<a id="vr-012"></a>
+**VR-012. Manifest.** Parse the versioned schema unambiguously, reject duplicate fields and inconsistent encodings, compare exact bytes with the required canonical form, and validate the detached signature using the authorized key. Cross-check all required fields against source, approved plan, destination, and recomputed evidence as applicable. Verify the destination binding and test artifact substitution across destinations. Inspect that the signed manifest is external to the committed object set and that its asserted date is treated as an authority claim. A signed incorrect manifest SHALL fail consistency checks.
+
+<a id="vr-013"></a>
+**VR-013. Composed migrations.** Verify each link with its own algorithm and public trust inputs, compare the intermediate snapshot and scope, and compose the verified mappings. Check resulting type and native-edge preservation, ref correspondence, blob equality, and historical citations. A direct migration can have different object IDs and signed bytes while satisfying the same structural constraints. A missing or incompatible link SHALL prevent a verified chain claim.
+
+<a id="vr-014"></a>
+**VR-014. Failure classification and acceptance.** Require explicit results for every applicable obligation and an overall verified status only after all mandatory criteria pass. Exercise detection of output serialization collapse, object-ID collision, malformed objects, source corruption, and implementation failures. Check that a failure with insufficient causal evidence is reported as indeterminate and that missing source or public evidence blocks any claim requiring it. Permit narrower, labeled findings such as manifest signature validity when full equivalence cannot be checked. Verification SHALL require no private key, signing service, or SSH agent.
+
+## Design traceability
+
+Each range is inclusive. Design identifiers refer to the [normative requirements](design-requirements.md).
+
+| Design requirements | Verification obligations |
+| --- | --- |
+| DR-001 | VR-001 |
+| DR-002–DR-004 | VR-002, VR-003, VR-009, VR-014 |
+| DR-005 | VR-001, VR-002, VR-014 |
+| DR-006–DR-007 | VR-003, VR-004, VR-005, VR-009 |
+| DR-008–DR-009 | VR-005, VR-006 |
+| DR-010–DR-011 | VR-007, VR-009, VR-012 |
+| DR-012 | VR-006, VR-008 |
+| DR-013 | VR-009 |
+| DR-014–DR-016 | VR-004, VR-005, VR-006, VR-007, VR-010, VR-011 |
+| DR-017–DR-018 | VR-002, VR-011, VR-012 |
+| DR-019 | VR-003 |
+| DR-020–DR-021 | VR-004, VR-012, VR-014 |
+| DR-022 | VR-003–VR-012, VR-014 |
+| DR-023 | VR-010, VR-013, VR-014 |
+
+## Test requirements
+
+Use independently specified fixture expectations for exact bytes, expected graph, ref mappings, policy decisions, and diagnostics. Include real Git-compatible artifacts for supported profiles. Controlled fault injection MAY exercise otherwise impractical collision conditions, with simulated results clearly identified. For each negative fixture, assert the failing obligation, the absence of verified success, and source integrity.
+
+| Test ID | Class and fixture | Required outcome and obligations |
+| --- | --- | --- |
+| VT-001 | Positive. All format pairs with multiple roots, disconnected histories, ordered merge parents, branches, annotated and lightweight tags, and a nested tag. | Verify complete scoped object and ref mappings, tag nesting, and tree relationships. Reordering parents or peeling a tag ref fails. VR-002, VR-004, VR-005 |
+| VT-002 | Positive and boundary. Empty, binary, and symlink blobs, shared blob paths, raw tree entry names, and supported Gitlinks. | Preserve all bytes and modes, report intended path contexts, and apply only the approved external mapping. An unproven Gitlink or coincident local ID fails to establish the external relation. VR-005, VR-006, VR-008 |
+| VT-003 | Boundary. Full and abbreviated IDs, minimum length minus one, the exact threshold, mixed case, longer hex runs, out-of-scope candidates, and zero, one, or multiple candidates. | Resolve exactly under policy, preserve unmatched text, and require review for ambiguity. Check both approved candidate selection and approved preservation. VR-007, VR-008 |
+| VT-004 | Negative and recovery. Self-reference, a metadata-only cycle, and a cycle involving an ancestor's metadata reference to a descendant. | Report SCC members and implicated occurrences. A reviewed semantic preservation can permit construction. A changed native edge cannot clear the failure. VR-009 |
+| VT-005 | Boundary and adversarial. Empty and unusual messages, missing final newline, unusual whitespace, non-UTF-8 metadata, earlier blocks, and spoofed or ambiguous delimiters. | Apply exact byte splices for admitted cases, retain subjects and historical blocks, reject unsupported forms, and distinguish claims from authenticated earlier provenance. VR-006, VR-007, VR-010 |
+| VT-006 | Positive and negative. Two commits or tags with otherwise identical payloads and distinct historical signatures, including a deterministic signing fixture. | Require distinct authenticated destination provenance and IDs. Detect a deliberately omitted discriminator or simulated output collision. VR-004, VR-010, VR-011, VR-014 |
+| VT-007 | Positive and negative. Unsigned input, invalid signatures, valid trusted and untrusted signatures, unavailable verification material, multiple signatures, and signed mergetags. | Report individual historical results and exact dispositions or reject unsupported structures. Tampering with a new signature, its payload, or trusted key input fails verification. VR-011 |
+| VT-008 | Negative and adversarial. Stale refs, changed payload under a declared ID, edited plan, concurrent source changes, missing objects, and malformed but correctly hashed objects. | Reject inconsistent binding or unsupported scope, and distinguish available evidence of corruption from malformed serialization. VR-001, VR-003, VR-014 |
+| VT-009 | Adversarial. Tampered manifest, duplicate fields, numerically or textually noncanonical encodings, and correctly signed but false mapping or diagnostics. | Reject bad signature or schema, or fail independent consistency checks. A genuine manifest copied from another destination fails its binding. VR-004, VR-008, VR-012 |
+| VT-010 | Adversarial. Modify a blob, identity field, preserved metadata span, tag ref, or tree mode and rebuild affected objects and signatures. | Reject unauthorized changes even when destination objects and signatures are internally valid. VR-005, VR-006, VR-007, VR-011 |
+| VT-011 | Adversarial and failure. Hostile Git configuration, hooks, filters, replacement refs, missing objects in a promisor store, directory aliases, and an interrupted signer. | Source-controlled code never runs. No implicit fetching, source mutation, publication, or verified status occurs. VR-001, VR-002, VR-014 |
+| VT-012 | Positive and negative. Compose SHA-1 → SHA-256 → SHA-256 and compare structural correspondence with a direct migration. Swap an intermediate manifest or remove the original source. | Verify compatible links and preserved citations. Reject mismatched links and withhold full equivalence when mandatory inputs are missing. VR-010, VR-013, VR-014 |
+| VT-013 | Boundary and adversarial. Empty admitted scope if supported, single-object scope, independently generated commitment vectors, truncated frames, and swapped record order. | Match the specified commitments, enforce exact record encoding and order, and reject scope or snapshot inconsistencies. VR-003, VR-004, VR-012 |
+| VT-014 | Negative. Keep the completed destination and inject an internal serialization, comparison, or subprocess failure. | Report the failed stage and preserve evidence for diagnosis. A construction success indicator cannot override an independent verification failure. VR-002, VR-014 |
