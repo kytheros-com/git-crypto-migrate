@@ -14,6 +14,7 @@ Execution requires digitally signed authorization of the exact validated plan. I
 - [Git object codecs and named references](docs/git-object-codecs.md)
 - [Runtime capability requirements](docs/runtime-capability-requirements.md)
 - [Verification requirements](docs/verification-requirements.md)
+- [Interoperability experiments](experiments/)
 
 ## License
 

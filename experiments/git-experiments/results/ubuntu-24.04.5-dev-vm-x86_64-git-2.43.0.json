@@ -1,0 +1,1511 @@
+{
+  "build": "git version 2.43.0\ncpu: x86_64\nno commit associated with this build\nsizeof-long: 8\nsizeof-size_t: 8\nshell-path: /bin/sh\n",
+  "completed": "2026-12-12T15:03:58.553460+00:00",
+  "distribution": "Ubuntu 24.04.5 LTS",
+  "documentation": [
+    "https://github.com/git/git/blob/v2.43.0/Documentation/git-init.txt",
+    "https://github.com/git/git/blob/v2.43.0/Documentation/git-rev-parse.txt",
+    "https://github.com/git/git/blob/v2.43.0/Documentation/git-hash-object.txt",
+    "https://github.com/git/git/blob/v2.43.0/Documentation/git-cat-file.txt"
+  ],
+  "environment": {
+    "GIT_ALLOW_PROTOCOL": "",
+    "GIT_ATTR_NOSYSTEM": "1",
+    "GIT_CEILING_DIRECTORIES": "<root>",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_TERMINAL_PROMPT": "0",
+    "HOME": "<root>",
+    "LC_ALL": "C",
+    "TMPDIR": "<root>"
+  },
+  "formats": [
+    {
+      "missing_id": "1111111111111111111111111111111111111111",
+      "observed": "sha1",
+      "outcome": "PASS",
+      "requested": "sha1",
+      "tests": [
+        {
+          "calculated_ids": [
+            "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "00822ce7dfc6f27759b94e2c7dfd26f25afbac9d"
+          ],
+          "expected_ids": [
+            "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "00822ce7dfc6f27759b94e2c7dfd26f25afbac9d"
+          ],
+          "id": "reference",
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "OCV-001"
+          ]
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/invalid-line",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "invalid information line",
+          "response_hex": "3f0a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/wrong-id",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "unexpected ID",
+          "response_hex": "6536396465323962623264316436343334623862323961653737356164386332653438633533393120626c6f6220340a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/wrong-type",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "unexpected type",
+          "response_hex": "30303832326365376466633666323737353962393465326337646664323666323561666261633964207472656520340a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/invalid-size",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "invalid information line",
+          "response_hex": "3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f62202d310a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/excessive-size",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "unexpected size",
+          "response_hex": "3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f62203939393939393939393939390a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/truncated",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "truncated payload",
+          "response_hex": "3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f6220340a00ff0d"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/no-delimiter",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "missing payload delimiter",
+          "response_hex": "3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f6220340a00ff0d0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/trailing",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "trailing bytes",
+          "response_hex": "3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f6220340a00ff0d0a0a78"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/wrong-content",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "different payload",
+          "response_hex": "3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f6220340a00ff0d780a"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "-c",
+            "init.defaultBranch=main",
+            "init",
+            "--bare",
+            "--template=",
+            "--object-format=sha1"
+          ],
+          "expected_status": 0,
+          "id": "init",
+          "normalized_stdout": "Initialized empty Git repository in <cwd>/\n",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 59,
+          "stdout_sha512": "91193ec5ef1d136a6d248f5e855d16bd69c69049c59f17907de3c865692c76ec22d36f701ed7e1f2074cd1d11606a6a838b923f39797fe2210c06acbf1560335"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "rev-parse",
+            "--show-object-format"
+          ],
+          "expected_status": 0,
+          "id": "format",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 5,
+          "stdout_sha512": "4cba31e9eb6f1e1410150d824fb96e736600063b927c1c1f732aa8cf963403cbac78a5fa1ec6b8c4bfd37423c19663915ee2d369cb63c66f0e5218a05f4810ac"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "rev-parse",
+            "--is-bare-repository"
+          ],
+          "expected_status": 0,
+          "id": "bare",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 5,
+          "stdout_sha512": "788b03849e8ae70c8e541773122f45be8b15214081c3157377b743c9f94794ba6a5d0e3c29aebcdcce032679dc11036b5dd5c74b6f685b4a41ee6fc3ac5630f9"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch-all-objects",
+            "--batch-check"
+          ],
+          "expected_status": 0,
+          "id": "empty",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 0,
+          "stdout_sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "expected_status": 0,
+          "id": "write/blob-empty",
+          "kind": "blob",
+          "length": 0,
+          "observed_hex": "653639646532396262326431643634333462386232396165373735616438633265343863353339310a",
+          "observed_id": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "8356f7cde9ec0a82b83c03d4a03ee78b9c017f19ae517fc143533462bd009797c572ccedc33db66ebcb1442e6bd7d498764ea0c8f15f3f775a1b6a455d2f144c"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 49,
+          "expected_sha512": "28fd63b4a7e6ad938dc90c99481ac695aff28c5c90a582b9f20c71d5e5b3376ae04aeb2e5845bc2b39cf376be4c5702a436764aafa4fc9c062c0257424a29769",
+          "expected_status": 0,
+          "id": "read/blob-empty",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-empty"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 49,
+          "stdout_sha512": "28fd63b4a7e6ad938dc90c99481ac695aff28c5c90a582b9f20c71d5e5b3376ae04aeb2e5845bc2b39cf376be4c5702a436764aafa4fc9c062c0257424a29769"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "00822ce7dfc6f27759b94e2c7dfd26f25afbac9d",
+          "expected_status": 0,
+          "id": "write/blob-binary",
+          "kind": "blob",
+          "length": 4,
+          "observed_hex": "303038323263653764666336663237373539623934653263376466643236663235616662616339640a",
+          "observed_id": "00822ce7dfc6f27759b94e2c7dfd26f25afbac9d",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "00ff0d0a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "9910e62ae7d78370fbe8447996ef4f2ae41be3ba88a26dc003c6501afd09781247a944bd664e43d2f6a87a713bf045d244a0259541451f26c313a0c14b9277eb"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 53,
+          "expected_sha512": "f71030c210e2cb6ec71d2bba0791b05e06b463831df22be04803f5ab10220e07fe347fe3a73cc88f42707ae2bce03648456e8c1721259e77b8c42224e634f314",
+          "expected_status": 0,
+          "id": "read/blob-binary",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-binary"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 53,
+          "stdout_sha512": "f71030c210e2cb6ec71d2bba0791b05e06b463831df22be04803f5ab10220e07fe347fe3a73cc88f42707ae2bce03648456e8c1721259e77b8c42224e634f314"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "c86626638e0bc8cf47ca49bb1525b40e9737ee64",
+          "expected_status": 0,
+          "id": "write/blob-all-bytes",
+          "kind": "blob",
+          "length": 256,
+          "observed_hex": "633836363236363338653062633863663437636134396262313532356234306539373337656536340a",
+          "observed_id": "c86626638e0bc8cf47ca49bb1525b40e9737ee64",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "1f57b90a34e520d1b96900e2cee748f598d248d3da3931b378d00da26bbb97d2c2771732e7aa2bc90c4f429b483bcfb66c53f4a4a4225a831d367f027fd10492"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 307,
+          "expected_sha512": "01615f38bcba0c5170688f50496b5ff40b9c72e786a29b7cc2e3810dedf7fd5a24c3e022ad2082fd774a4c5a8de2d12e93021919abc4bc5047b60ec9e8a1e487",
+          "expected_status": 0,
+          "id": "read/blob-all-bytes",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-all-bytes"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 307,
+          "stdout_sha512": "01615f38bcba0c5170688f50496b5ff40b9c72e786a29b7cc2e3810dedf7fd5a24c3e022ad2082fd774a4c5a8de2d12e93021919abc4bc5047b60ec9e8a1e487"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0",
+          "expected_status": 0,
+          "id": "write/blob-text-unterminated",
+          "kind": "blob",
+          "length": 5,
+          "observed_hex": "623666633463363230623637643935663935336135633163313233306161616235646235613162300a",
+          "observed_id": "b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "68656c6c6f",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "d8bf238325b406846243ba673ab2e974285e916327eea93394d04275f1528cb124ebc403684e37ac9029ba144c2c9adf6a55f57d11c7b092cb6d11db371b7a3d"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 54,
+          "expected_sha512": "ce20dfb8a1bf61336721bffbe73d3cc65de7f4eda6af6ab1276aa47ff66e2e17a211df4d25eb39659e4f220d6cdde8668cea4cb450ee2c593f871b47c9eeb316",
+          "expected_status": 0,
+          "id": "read/blob-text-unterminated",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-text-unterminated"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 54,
+          "stdout_sha512": "ce20dfb8a1bf61336721bffbe73d3cc65de7f4eda6af6ab1276aa47ff66e2e17a211df4d25eb39659e4f220d6cdde8668cea4cb450ee2c593f871b47c9eeb316"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "ce013625030ba8dba906f756967f9e9ca394464a",
+          "expected_status": 0,
+          "id": "write/blob-text-terminated",
+          "kind": "blob",
+          "length": 6,
+          "observed_hex": "636530313336323530333062613864626139303666373536393637663965396361333934343634610a",
+          "observed_id": "ce013625030ba8dba906f756967f9e9ca394464a",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "68656c6c6f0a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "e37fc96928f0ab7c55130a62718e8422fec0cc31ad3daec7eabd01ba7054077fdd9bdd3526c2d459e19676bb9db1fc302356b372bb1415ea412632193f9637c8"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 55,
+          "expected_sha512": "ec6a42851279c14c793e1ada4dc3a5910ffea0087dfce5a4c76c3a2a8f64477108db03ce15ad7d01ef6c2060affd0e6768b6ebdd1cc548642c643dcaba8a5bcf",
+          "expected_status": 0,
+          "id": "read/blob-text-terminated",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-text-terminated"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 55,
+          "stdout_sha512": "ec6a42851279c14c793e1ada4dc3a5910ffea0087dfce5a4c76c3a2a8f64477108db03ce15ad7d01ef6c2060affd0e6768b6ebdd1cc548642c643dcaba8a5bcf"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "tree"
+          ],
+          "expected_id": "0b7cbfc17167f6cc024aadddb8f1720fd07b89b3",
+          "expected_status": 0,
+          "id": "write/tree",
+          "kind": "tree",
+          "length": 38,
+          "observed_hex": "306237636266633137313637663663633032346161646464623866313732306664303762383962330a",
+          "observed_id": "0b7cbfc17167f6cc024aadddb8f1720fd07b89b3",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "3130303634342062696e6172792e6461740000822ce7dfc6f27759b94e2c7dfd26f25afbac9d",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "5db8279a52ca88004992e66586494916bf3344a72a8049e3907d38131f7d612aea1ffbe6125f318cd949fb49c95cd9aacf1d0c88b9c3b917e25f558cde3e6ea6"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 88,
+          "expected_sha512": "3fdfb55bd0f58979d817a60fe5636b9bf4ef292048c3bedf145c344bde648989e029a874ed7ce396eddaaf8d326511369f9070eafdd715a612fb2c13c7e55012",
+          "expected_status": 0,
+          "id": "read/tree",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "tree"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 88,
+          "stdout_sha512": "3fdfb55bd0f58979d817a60fe5636b9bf4ef292048c3bedf145c344bde648989e029a874ed7ce396eddaaf8d326511369f9070eafdd715a612fb2c13c7e55012"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "commit"
+          ],
+          "expected_id": "9f3a9d4c513a12dc5be5cbd22900b30903685254",
+          "expected_status": 0,
+          "id": "write/commit",
+          "kind": "commit",
+          "length": 215,
+          "observed_hex": "396633613964346335313361313264633562653563626432323930306233303930333638353235340a",
+          "observed_id": "9f3a9d4c513a12dc5be5cbd22900b30903685254",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "7472656520306237636266633137313637663663633032346161646464623866313732306664303762383962330a617574686f72204578706572696d656e7420417574686f72203c617574686f72406578616d706c652e696e76616c69643e2031373030303030303030202b303030300a636f6d6d6974746572204578706572696d656e7420436f6d6d6974746572203c636f6d6d6974746572406578616d706c652e696e76616c69643e2031373030303030303030202b303030300a0a4578706572696d656e74616c20726f6f7420636f6d6d69740a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "bdab022cd10df96d039de2615d5598fca613e65527a226c9cb6e46cb606437d8b60b8f7e86b3d079dfc730c30c62f6940819a3bd9d13f9384acc17a345265b3d"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 268,
+          "expected_sha512": "ce25a037a5408d1d81f5c757b7590d14629eb39f64ab764c2fd3238bd745e4ae2673c3bf07e02cd84f88e2ed90fd15064b37aa667d0c9b6f67af64aa3bed4ce0",
+          "expected_status": 0,
+          "id": "read/commit",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "commit"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 268,
+          "stdout_sha512": "ce25a037a5408d1d81f5c757b7590d14629eb39f64ab764c2fd3238bd745e4ae2673c3bf07e02cd84f88e2ed90fd15064b37aa667d0c9b6f67af64aa3bed4ce0"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "tag"
+          ],
+          "expected_id": "e9c24bb7fc1b308c7a7bc184558184a9cb84a3b0",
+          "expected_status": 0,
+          "id": "write/tag",
+          "kind": "tag",
+          "length": 176,
+          "observed_hex": "653963323462623766633162333038633761376263313834353538313834613963623834613362300a",
+          "observed_id": "e9c24bb7fc1b308c7a7bc184558184a9cb84a3b0",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "6f626a65637420396633613964346335313361313264633562653563626432323930306233303930333638353235340a7479706520636f6d6d69740a746167206578706572696d656e74616c2d7461670a746167676572204578706572696d656e7420546167676572203c746167676572406578616d706c652e696e76616c69643e2031373030303030303030202b303030300a0a4578706572696d656e74616c20616e6e6f7461746564207461670a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 41,
+          "stdout_sha512": "9ba8ca855c29eaf3fda15d60deb575460ab5a2c341b68fc74f713ec161f655bdcaf413d798b15aac4fd725745d2c2445bb9e1203533ba360bcfbb41b8b70417d"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 226,
+          "expected_sha512": "17d5315b73915bd4fa41e1804586447df116498253ba198d812426f0a0d8b4cac1f11afd362bc0cc36a3ea3deba979e5d605d1fa9656bbd98ea0eb462f8b838b",
+          "expected_status": 0,
+          "id": "read/tag",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "tag"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 226,
+          "stdout_sha512": "17d5315b73915bd4fa41e1804586447df116498253ba198d812426f0a0d8b4cac1f11afd362bc0cc36a3ea3deba979e5d605d1fa9656bbd98ea0eb462f8b838b"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 1100,
+          "expected_sha512": "ba60dde41497e9a862674daf9e76b2f3c534233f82a3dac42cd15e0edcd3a8dff689f6a48ce4e3a27b87fe3f12dd8ac302063204d595a78d5014bce5c6f288d0",
+          "expected_status": 0,
+          "id": "ordered",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-empty",
+            "blob-binary",
+            "blob-all-bytes",
+            "blob-text-unterminated",
+            "blob-text-terminated",
+            "tree",
+            "commit",
+            "tag"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 1100,
+          "stdout_sha512": "ba60dde41497e9a862674daf9e76b2f3c534233f82a3dac42cd15e0edcd3a8dff689f6a48ce4e3a27b87fe3f12dd8ac302063204d595a78d5014bce5c6f288d0"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 1407,
+          "expected_sha512": "6dac7add1499ddeff7118e6fe708149d3eefecc16f1345ccfd532d4d5854de281c97622c3fab84f98ba10636ab1e6f7eb6b0f7f8a76edfbc49c5276489ed7cc1",
+          "expected_status": 0,
+          "id": "reverse-repeat",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "tag",
+            "commit",
+            "tree",
+            "blob-text-terminated",
+            "blob-text-unterminated",
+            "blob-all-bytes",
+            "blob-binary",
+            "blob-empty",
+            "blob-all-bytes"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 1407,
+          "stdout_sha512": "6dac7add1499ddeff7118e6fe708149d3eefecc16f1345ccfd532d4d5854de281c97622c3fab84f98ba10636ab1e6f7eb6b0f7f8a76edfbc49c5276489ed7cc1"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_hex": "31313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a",
+          "expected_length": 49,
+          "expected_sha512": "24e03bf4f2580ba4c12fc964b64c14e5182358a08bf51ac39c564a6ff7038c9cbb3837d810862a039f75d4f42164095dc8e7d9127ed8d5aca10cb445eab39f24",
+          "expected_status": null,
+          "id": "missing",
+          "observed_hex": "31313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "missing"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 49,
+          "stdout_sha512": "24e03bf4f2580ba4c12fc964b64c14e5182358a08bf51ac39c564a6ff7038c9cbb3837d810862a039f75d4f42164095dc8e7d9127ed8d5aca10cb445eab39f24"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_hex": "6536396465323962623264316436343334623862323961653737356164386332653438633533393120626c6f6220300a0a31313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f6220340a00ff0d0a0a",
+          "expected_length": 151,
+          "expected_sha512": "e7f3bc7e9695343f1ecdfba85d43e17dcab6b454afb9a0bbb778714b8f26050e00794a91b79bfa4bf52bf62b448484873e067af57c9b3e49ceb089385be8bbe8",
+          "expected_status": null,
+          "id": "mixed",
+          "observed_hex": "6536396465323962623264316436343334623862323961653737356164386332653438633533393120626c6f6220300a0a31313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a3030383232636537646663366632373735396239346532633764666432366632356166626163396420626c6f6220340a00ff0d0a0a",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-empty",
+            "missing",
+            "blob-binary"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 151,
+          "stdout_sha512": "e7f3bc7e9695343f1ecdfba85d43e17dcab6b454afb9a0bbb778714b8f26050e00794a91b79bfa4bf52bf62b448484873e067af57c9b3e49ceb089385be8bbe8"
+        }
+      ]
+    },
+    {
+      "missing_id": "1111111111111111111111111111111111111111111111111111111111111111",
+      "observed": "sha256",
+      "outcome": "PASS",
+      "requested": "sha256",
+      "tests": [
+        {
+          "calculated_ids": [
+            "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813",
+            "c91e299ceb108a892b1bc9df9571128d27f635aa72356ce213c715189460e2ea"
+          ],
+          "expected_ids": [
+            "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813",
+            "c91e299ceb108a892b1bc9df9571128d27f635aa72356ce213c715189460e2ea"
+          ],
+          "id": "reference",
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "OCV-001"
+          ]
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/invalid-line",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "invalid information line",
+          "response_hex": "3f0a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/wrong-id",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "unexpected ID",
+          "response_hex": "3437336130663463336265386139333638316132363765336231653961376463646131313835343336666531343166373734393132306133303337323138313320626c6f6220340a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/wrong-type",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "unexpected type",
+          "response_hex": "63393165323939636562313038613839326231626339646639353731313238643237663633356161373233353663653231336337313531383934363065326561207472656520340a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/invalid-size",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "invalid information line",
+          "response_hex": "6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f62202d310a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/excessive-size",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "unexpected size",
+          "response_hex": "6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f62203939393939393939393939390a00ff0d0a0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/truncated",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "truncated payload",
+          "response_hex": "6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f6220340a00ff0d"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/no-delimiter",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "missing payload delimiter",
+          "response_hex": "6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f6220340a00ff0d0a"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/trailing",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "trailing bytes",
+          "response_hex": "6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f6220340a00ff0d0a0a78"
+        },
+        {
+          "fixture": "blob-binary",
+          "id": "synthetic/wrong-content",
+          "outcome": "PASS",
+          "references": [
+            "RCT-003"
+          ],
+          "rejection": "different payload",
+          "response_hex": "6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f6220340a00ff0d780a"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "-c",
+            "init.defaultBranch=main",
+            "init",
+            "--bare",
+            "--template=",
+            "--object-format=sha256"
+          ],
+          "expected_status": 0,
+          "id": "init",
+          "normalized_stdout": "Initialized empty Git repository in <cwd>/\n",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 61,
+          "stdout_sha512": "719007a35b09ea5613ad656b92beb198083917b9a147bf5dd0d2bbe8a8913822dcb591fdf22bd7226d4daf29f14a71e81d2ecd97bbd2253a088572d5188c913e"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "rev-parse",
+            "--show-object-format"
+          ],
+          "expected_status": 0,
+          "id": "format",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 7,
+          "stdout_sha512": "4ded0a0705a5ae94fd215607a551458c20323cc6e9b696fe60b4ee1aed3e60721d79b7e081ea600d450e250f72bf12580e3d3923a5d063eca6b5d9c5a20be5e1"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "rev-parse",
+            "--is-bare-repository"
+          ],
+          "expected_status": 0,
+          "id": "bare",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 5,
+          "stdout_sha512": "788b03849e8ae70c8e541773122f45be8b15214081c3157377b743c9f94794ba6a5d0e3c29aebcdcce032679dc11036b5dd5c74b6f685b4a41ee6fc3ac5630f9"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch-all-objects",
+            "--batch-check"
+          ],
+          "expected_status": 0,
+          "id": "empty",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-001"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 0,
+          "stdout_sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813",
+          "expected_status": 0,
+          "id": "write/blob-empty",
+          "kind": "blob",
+          "length": 0,
+          "observed_hex": "343733613066346333626538613933363831613236376533623165396137646364613131383534333666653134316637373439313230613330333732313831330a",
+          "observed_id": "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "c181bbc757fea6212fc0c488b9644f299a51209528102665c2ad0bca8f7a87710419d67e9cbb7335d64955d588f5f52db33ecd5d922cba2c4f516849bc8b6ffa"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 73,
+          "expected_sha512": "9155f81a4f3ba23235fc06503741bc9bccdc240f9f5401cff378fe3837eef1241164011ac7308a7bd9341e4227f69825096594200c4c0cfc734ba60c6da64860",
+          "expected_status": 0,
+          "id": "read/blob-empty",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-empty"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 73,
+          "stdout_sha512": "9155f81a4f3ba23235fc06503741bc9bccdc240f9f5401cff378fe3837eef1241164011ac7308a7bd9341e4227f69825096594200c4c0cfc734ba60c6da64860"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "c91e299ceb108a892b1bc9df9571128d27f635aa72356ce213c715189460e2ea",
+          "expected_status": 0,
+          "id": "write/blob-binary",
+          "kind": "blob",
+          "length": 4,
+          "observed_hex": "633931653239396365623130386138393262316263396466393537313132386432376636333561613732333536636532313363373135313839343630653265610a",
+          "observed_id": "c91e299ceb108a892b1bc9df9571128d27f635aa72356ce213c715189460e2ea",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "00ff0d0a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "781854d5bf8b5925a5498693456d5b2daae9978061302682aebb36b22f31a774da09823297c8742ec3d901fcd890a0f92ac6735e530e51f87341c5b909d85c51"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 77,
+          "expected_sha512": "190f9324f97112f2a3304a93c7e226fc03775f7811f68ea46f27b6aa8c5405ed8d21ec927fe4a00bbd21715daadc46b22b1a3962ccb231e373da116b34b641fb",
+          "expected_status": 0,
+          "id": "read/blob-binary",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-binary"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 77,
+          "stdout_sha512": "190f9324f97112f2a3304a93c7e226fc03775f7811f68ea46f27b6aa8c5405ed8d21ec927fe4a00bbd21715daadc46b22b1a3962ccb231e373da116b34b641fb"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "a48b8cb64916e81947ff26bb9e96eec5228bbca67e70154027bcba7544c0d308",
+          "expected_status": 0,
+          "id": "write/blob-all-bytes",
+          "kind": "blob",
+          "length": 256,
+          "observed_hex": "613438623863623634393136653831393437666632366262396539366565633532323862626361363765373031353430323762636261373534346330643330380a",
+          "observed_id": "a48b8cb64916e81947ff26bb9e96eec5228bbca67e70154027bcba7544c0d308",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "aaf9587be3e3102d222be60f04b2a6c9a6f499edfd5106050d86dce10788242f54294627f3dd25b1b4185f958312effa615228903dfa4543ab59c83265154d0b"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 331,
+          "expected_sha512": "73ad64339adfb7771c6873151343d47412de254ea340cac364fa2a1feb3d7c0b88beed383a5f6b81ea181f2a18479cf7f698dcd9caa89ea08eba0275f2f3d013",
+          "expected_status": 0,
+          "id": "read/blob-all-bytes",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-all-bytes"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 331,
+          "stdout_sha512": "73ad64339adfb7771c6873151343d47412de254ea340cac364fa2a1feb3d7c0b88beed383a5f6b81ea181f2a18479cf7f698dcd9caa89ea08eba0275f2f3d013"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "8aec4e4876f854f688d0ebfc8f37598f38e5fd6903cccc850ca36591175aeb60",
+          "expected_status": 0,
+          "id": "write/blob-text-unterminated",
+          "kind": "blob",
+          "length": 5,
+          "observed_hex": "386165633465343837366638353466363838643065626663386633373539386633386535666436393033636363633835306361333635393131373561656236300a",
+          "observed_id": "8aec4e4876f854f688d0ebfc8f37598f38e5fd6903cccc850ca36591175aeb60",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "68656c6c6f",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "8a4b17e2274e05bddb870b16954c2afe69fcbd6a90a9fb6ee2a47fbce710c7f679235c7108b37eee6dd88526ea7b8b1b42bc377a8cbc47d0dd1b03da5528e9ab"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 78,
+          "expected_sha512": "860bf5eb60c6e32cd4161ce11275bb64c002b97081d2d9a1af3f4d7dcb91d2152cbb7baf20391d3a8aa314631766938205b9384218803b3a3c07920d1f88866b",
+          "expected_status": 0,
+          "id": "read/blob-text-unterminated",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-text-unterminated"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 78,
+          "stdout_sha512": "860bf5eb60c6e32cd4161ce11275bb64c002b97081d2d9a1af3f4d7dcb91d2152cbb7baf20391d3a8aa314631766938205b9384218803b3a3c07920d1f88866b"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "blob"
+          ],
+          "expected_id": "2cf8d83d9ee29543b34a87727421fdecb7e3f3a183d337639025de576db9ebb4",
+          "expected_status": 0,
+          "id": "write/blob-text-terminated",
+          "kind": "blob",
+          "length": 6,
+          "observed_hex": "326366386438336439656532393534336233346138373732373432316664656362376533663361313833643333373633393032356465353736646239656262340a",
+          "observed_id": "2cf8d83d9ee29543b34a87727421fdecb7e3f3a183d337639025de576db9ebb4",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "68656c6c6f0a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "5078605e4c0bf6f765c8fa945fba9e0b100733d2cbc484f46fdfe1f6757e36a31fc6745275b3a6c3ba63c4a75bd570ac2873ae773e43b304fc4c543b12bed1e6"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 79,
+          "expected_sha512": "a3cca727609050d77cf13412e3648eeb863fa6d589fef044168c71a309f0a564b676d2f99f051f831e7a28492448dc2e820d58f48c2b14eb375b636aa9111120",
+          "expected_status": 0,
+          "id": "read/blob-text-terminated",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-text-terminated"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 79,
+          "stdout_sha512": "a3cca727609050d77cf13412e3648eeb863fa6d589fef044168c71a309f0a564b676d2f99f051f831e7a28492448dc2e820d58f48c2b14eb375b636aa9111120"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "tree"
+          ],
+          "expected_id": "0039356f079cefdade2d60328d7374e224188b444d5a613dda084dd5b0ef3fc8",
+          "expected_status": 0,
+          "id": "write/tree",
+          "kind": "tree",
+          "length": 50,
+          "observed_hex": "303033393335366630373963656664616465326436303332386437333734653232343138386234343464356136313364646130383464643562306566336663380a",
+          "observed_id": "0039356f079cefdade2d60328d7374e224188b444d5a613dda084dd5b0ef3fc8",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "3130303634342062696e6172792e64617400c91e299ceb108a892b1bc9df9571128d27f635aa72356ce213c715189460e2ea",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "870147c4b472029bf1b000a5cb839f5616baaf463705c938a1266369028664df9bac25f77037407230df6b8c445a3f3b8f9c56bf31506479d2fe57efe1f798ff"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 124,
+          "expected_sha512": "22dec05a5a5ca063ee8a57d0383e3d50515d8f1fdcc913863de7f3140aa7a139a2095a900cd437827323f011a9def7d21ef0b61d44681e507fa42d566d30ecca",
+          "expected_status": 0,
+          "id": "read/tree",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "tree"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 124,
+          "stdout_sha512": "22dec05a5a5ca063ee8a57d0383e3d50515d8f1fdcc913863de7f3140aa7a139a2095a900cd437827323f011a9def7d21ef0b61d44681e507fa42d566d30ecca"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "commit"
+          ],
+          "expected_id": "0a065b81260dc1c573d5a5fe1098efe9a749d415d2ea790c7de2df4ea02d86bf",
+          "expected_status": 0,
+          "id": "write/commit",
+          "kind": "commit",
+          "length": 239,
+          "observed_hex": "306130363562383132363064633163353733643561356665313039386566653961373439643431356432656137393063376465326466346561303264383662660a",
+          "observed_id": "0a065b81260dc1c573d5a5fe1098efe9a749d415d2ea790c7de2df4ea02d86bf",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "7472656520303033393335366630373963656664616465326436303332386437333734653232343138386234343464356136313364646130383464643562306566336663380a617574686f72204578706572696d656e7420417574686f72203c617574686f72406578616d706c652e696e76616c69643e2031373030303030303030202b303030300a636f6d6d6974746572204578706572696d656e7420436f6d6d6974746572203c636f6d6d6974746572406578616d706c652e696e76616c69643e2031373030303030303030202b303030300a0a4578706572696d656e74616c20726f6f7420636f6d6d69740a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "ab2b502665909a4abd8028b0783ba64cf4ccc95da52f1b127adb0534447f35009bfa34dcd79eaaf282764017e1c745119b3da97081906fe7d965246620427d15"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 316,
+          "expected_sha512": "fbbea676c65f84a87b44cdb15af90e2835acdbd06198b2c931f1a7afae5b10d767f112e756a93a872501502e327052ee57a516a0eb9b8532a9d7e5890d58220d",
+          "expected_status": 0,
+          "id": "read/commit",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "commit"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 316,
+          "stdout_sha512": "fbbea676c65f84a87b44cdb15af90e2835acdbd06198b2c931f1a7afae5b10d767f112e756a93a872501502e327052ee57a516a0eb9b8532a9d7e5890d58220d"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "hash-object",
+            "-w",
+            "--stdin",
+            "--literally",
+            "-t",
+            "tag"
+          ],
+          "expected_id": "bce076e8f3539d17467de49027397812ca0cd6b592227d97fc66b09b9885aa34",
+          "expected_status": 0,
+          "id": "write/tag",
+          "kind": "tag",
+          "length": 200,
+          "observed_hex": "626365303736653866333533396431373436376465343930323733393738313263613063643662353932323237643937666336366230396239383835616133340a",
+          "observed_id": "bce076e8f3539d17467de49027397812ca0cd6b592227d97fc66b09b9885aa34",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "payload_hex": "6f626a65637420306130363562383132363064633163353733643561356665313039386566653961373439643431356432656137393063376465326466346561303264383662660a7479706520636f6d6d69740a746167206578706572696d656e74616c2d7461670a746167676572204578706572696d656e7420546167676572203c746167676572406578616d706c652e696e76616c69643e2031373030303030303030202b303030300a0a4578706572696d656e74616c20616e6e6f7461746564207461670a",
+          "references": [
+            "RCT-002"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 65,
+          "stdout_sha512": "7683dc196c6587a7ac5896faf1f2736f5546d67a151a4a648e609c6840225d5a313a28c4723b08da0f5ca5b806c0fb45eb15f07553e28a607322f431805a6591"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 274,
+          "expected_sha512": "d03b2c2001173b95a69e4c6f91ecc5eb7e0a6d22f0c3281780eaae59cda3f724d77ef07c46231798016ef224beb3f3c445ef2e5e05a105e02a593579607d5e66",
+          "expected_status": 0,
+          "id": "read/tag",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "tag"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 274,
+          "stdout_sha512": "d03b2c2001173b95a69e4c6f91ecc5eb7e0a6d22f0c3281780eaae59cda3f724d77ef07c46231798016ef224beb3f3c445ef2e5e05a105e02a593579607d5e66"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 1352,
+          "expected_sha512": "f5abacff09fa0d433d4b699181c9eda0d2a5977ad41e708a2c6c22f82ddbffda7103dbfc56d844c5ab6ce56b542c34a1fe4a22ef73cda3019db6fd1accaa22d1",
+          "expected_status": 0,
+          "id": "ordered",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-empty",
+            "blob-binary",
+            "blob-all-bytes",
+            "blob-text-unterminated",
+            "blob-text-terminated",
+            "tree",
+            "commit",
+            "tag"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 1352,
+          "stdout_sha512": "f5abacff09fa0d433d4b699181c9eda0d2a5977ad41e708a2c6c22f82ddbffda7103dbfc56d844c5ab6ce56b542c34a1fe4a22ef73cda3019db6fd1accaa22d1"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_length": 1683,
+          "expected_sha512": "be2b41b0af4351612738c56282484acffe8435b42bbc2361a61ac3db88c3a12c30f19cd9d1385b7aeccf64d6644a02a48a6e8df7246dca9ad619e98c370a030b",
+          "expected_status": 0,
+          "id": "reverse-repeat",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "tag",
+            "commit",
+            "tree",
+            "blob-text-terminated",
+            "blob-text-unterminated",
+            "blob-all-bytes",
+            "blob-binary",
+            "blob-empty",
+            "blob-all-bytes"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 1683,
+          "stdout_sha512": "be2b41b0af4351612738c56282484acffe8435b42bbc2361a61ac3db88c3a12c30f19cd9d1385b7aeccf64d6644a02a48a6e8df7246dca9ad619e98c370a030b"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_hex": "31313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a",
+          "expected_length": 73,
+          "expected_sha512": "5bd1c546bf334b58dcb3360ca0cde87d7443f536330702941b375b27f5d2f9fa0f4593362e7322c8c442698ae7b9df8d3e76e41287814b6556b05b9d6016da6a",
+          "expected_status": null,
+          "id": "missing",
+          "observed_hex": "31313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "missing"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 73,
+          "stdout_sha512": "5bd1c546bf334b58dcb3360ca0cde87d7443f536330702941b375b27f5d2f9fa0f4593362e7322c8c442698ae7b9df8d3e76e41287814b6556b05b9d6016da6a"
+        },
+        {
+          "argv": [
+            "/usr/bin/git",
+            "cat-file",
+            "--batch"
+          ],
+          "exact": true,
+          "expected_hex": "3437336130663463336265386139333638316132363765336231653961376463646131313835343336666531343166373734393132306133303337323138313320626c6f6220300a0a31313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f6220340a00ff0d0a0a",
+          "expected_length": 223,
+          "expected_sha512": "0333fafb0145c2146863417cee9295016e982b06228e156cc7cafed179d4cf9f2d7f0119743609c5a5ee89ab7dd9333494ee4e5ac1c6bda3263db5ca2ef4b546",
+          "expected_status": null,
+          "id": "mixed",
+          "observed_hex": "3437336130663463336265386139333638316132363765336231653961376463646131313835343336666531343166373734393132306133303337323138313320626c6f6220300a0a31313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131206d697373696e670a6339316532393963656231303861383932623162633964663935373131323864323766363335616137323335366365323133633731353138393436306532656120626c6f6220340a00ff0d0a0a",
+          "observed_status": 0,
+          "outcome": "PASS",
+          "references": [
+            "RCT-002",
+            "RCT-003"
+          ],
+          "requests": [
+            "blob-empty",
+            "missing",
+            "blob-binary"
+          ],
+          "stderr_length": 0,
+          "stdout_length": 223,
+          "stdout_sha512": "0333fafb0145c2146863417cee9295016e982b06228e156cc7cafed179d4cf9f2d7f0119743609c5a5ee89ab7dd9333494ee4e5ac1c6bda3263db5ca2ef4b546"
+        }
+      ]
+    }
+  ],
+  "git": "/usr/bin/git",
+  "git_final_sha512": "85c02d849dca27bef5e3afc80477c85616b33860330778c0b00a16358dec3dbc1469817d7227734c700e7d8ea5363ba71976fea64b1be8a2286899e025c5c7e6",
+  "git_sha512": "85c02d849dca27bef5e3afc80477c85616b33860330778c0b00a16358dec3dbc1469817d7227734c700e7d8ea5363ba71976fea64b1be8a2286899e025c5c7e6",
+  "implementation": "CPython",
+  "limitations": [
+    "Git 2.43.0 reference only. Other versions require separate review.",
+    "Finite canonical loose fixtures only. No qualification or sandbox.",
+    "Digest endpoints do not bind intervening changes or dependencies.",
+    "Empty template semantics, init text, ID LF and missing status are empirical."
+  ],
+  "machine": "x86_64",
+  "outcome": "PASS",
+  "program_sha512": "10a7d31e9db11cfa69d514e814a0ac586629a9fbd1102144185f1822cf67ce09094108dafa576d21b291393e34508352e793e76e58e54b5acb8089d1a0f3d6f5",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "release": "7.0.0-1021-gcp",
+  "repository_environment": {
+    "GIT_DIR": "."
+  },
+  "schema": "object-storage-v1",
+  "started": "2026-12-12T15:03:58.405908+00:00",
+  "stream_limit": 16384,
+  "system": "Linux",
+  "tests": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--version"
+      ],
+      "expected_status": 0,
+      "id": "version",
+      "observed_status": 0,
+      "outcome": "PASS",
+      "references": [],
+      "stderr_length": 0,
+      "stdout_length": 19,
+      "stdout_sha512": "8d1eed25127344b002c75efe9629d79ee889840ee982382d4fd6e7bfe4e760f039346639c10172d1e358473efb0f5b15e20f6086fde130ae4adead16203991ff"
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "version",
+        "--build-options"
+      ],
+      "expected_status": 0,
+      "id": "build",
+      "observed_status": 0,
+      "outcome": "PASS",
+      "references": [],
+      "stderr_length": 0,
+      "stdout_length": 120,
+      "stdout_sha512": "5e5ac4e3ed42a230a89d08b91cdeb2c1644f4f5981a43bcadf64aece33a222260d9265a433b55d88a9fcd1cd7bf71bb6b3c74f5620d57e6015953b23d16adda8"
+    },
+    {
+      "id": "executable-recheck",
+      "outcome": "PASS",
+      "references": []
+    }
+  ],
+  "timeout_seconds": 10,
+  "version": "git version 2.43.0\n"
+}
