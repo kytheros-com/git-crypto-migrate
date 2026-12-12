@@ -6,11 +6,13 @@ Git Crypto Migrate is a planned Python utility for converting Git object formats
 
 The planned core covers complete repositories under the declared SHA-1 and SHA-256 migration profiles. It preserves blob bytes and native object relationships. Preserved content can lose functionality when it refers to source identifiers, repository locations, or external resources. Review the signed manifest and diagnostic reports for coverage, limitations, and possible follow-up.
 
-Execution requires digitally signed authorization of the exact validated plan. Independent verification can evaluate the current selected destination snapshot or reconstruct the authenticated historical snapshot using available evidence. A VERIFIED result covers the declared transformation. Utility qualification, execution assurance, and functional equivalence are outside that result. Publication and semantic remediation are separate operator-controlled operations. Gitlink translation and structural Git notes support are deferred.
+Execution requires digitally signed authorization of the exact validated plan. Independent verification can evaluate the current selected destination snapshot or reconstruct the authenticated historical snapshot using available evidence. A VERIFIED result covers the declared transformation. Utility qualification, execution assurance, and functional equivalence are outside that result. Publication and semantic remediation are separate operator-controlled operations. Gitlink translation is deferred. The initial design admits structural preservation of Git notes, with possible loss of functional associations.
 
 - [Design requirements](docs/design-requirements.md)
 - [Mathematical model](docs/mathematical-model.md)
 - [Artifact formats](docs/artifact-formats.md)
+- [Git object codecs and named references](docs/git-object-codecs.md)
+- [Runtime capability requirements](docs/runtime-capability-requirements.md)
 - [Verification requirements](docs/verification-requirements.md)
 
 ## License
