@@ -43,3 +43,44 @@ lowercase hex. Lengths count bytes. Times are ISO 8601 UTC.
   and LF. Compare `expected_length` and `expected_sha512` with
   `stdout_length` and `stdout_sha512`. The `exact` flag records direct
   byte equality. Negative batches also store both complete streams in hex.
+
+## object-nonconformance-v1
+
+Use the same file conventions with `-nonconformance` before any run suffix.
+Keep the original storage reports separately. This experimental schema uses
+the same sorted JSON, hex, SHA-512 and UTC conventions. Compare program
+digests and executable metadata before interpreting cross-build differences.
+
+- Root metadata includes the environment, limits, references and metadata
+  commands. Each `formats` member contains the named prerequisite catalog
+  and a fixture array. Follow `needs` recursively. The ordered relationships
+  use array positions, including duplicates. For malformed fixtures they
+  describe the intended construction before damage, without asserting that
+  a valid edge survives. The payload hex is authoritative.
+- `commands` maps operation names to argv, exact stdin, stdout and stderr
+  hex, observed status, output lengths and digests. Each fixture runs init,
+  format, bare and empty checks, prerequisite writes and reads, baseline,
+  fixture write and read, fsck and structural queries in that order.
+  A signal, timeout or overflow can leave partial streams. Absent operations
+  were not reached. Null metadata indicates unavailable evidence.
+- `execution` tracks the harness and controls. PASS permits a characterized
+  rejection or differing diagnostic view. Required comparison errors,
+  failed controls, malformed successful responses and resource failures
+  propagate FAIL. Check the failed fixture's diagnostic and raw command data.
+- Inspect `storage`, `identifier`, `retrieval` and individual comparisons
+  independently. Recompute the ID and expected batch bytes as in v1 above.
+  Rejected writes leave dependent observations unavailable.
+- `views` gives expected bytes and per-interface results. `structural`
+  summarizes only tested relationships. A mismatch gives different, no
+  successful view gives unavailable, partial evidence gives insufficient,
+  and complete observed agreement gives established. Ordered mode comparisons
+  in `ordered_fields` use original spelling. The whole rendered comparison
+  uses six-digit numeric spelling, so padding can differ independently.
+- `baseline` separates prerequisite diagnostics from fixture `fsck`.
+  Findings identify recognizable diagnostic names and label reachability,
+  root-associated and other lines heuristically. Inspect the command streams
+  for exact context. Null diagnostic means no name recognized.
+- `rule`, `recipe` and `disposition` describe the frozen application decision.
+  Generic block entries give specific structural or semantic reasons in
+  the recipe. `candidate` and `question` retain the experimental assessment
+  and open review issue. No outcome grants RCT-004 qualification.

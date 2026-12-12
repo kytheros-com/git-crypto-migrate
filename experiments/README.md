@@ -21,3 +21,9 @@ different jobs to four other activities.
 
 Exploration can inform all four activities. Its results satisfy none of those
 obligations by themselves.
+
+[Historical Git object representations](git-experiments/#historical-object-representations)
+extends the canonical storage work to RCT-004. It separates exact bytes,
+Git's interpretation of native relationships, supplementary diagnostics and
+the frozen application disposition. Even blocked inputs are deliberately
+written inside isolated test repositories.

@@ -1,3 +1,5 @@
+[Historical object representations (RCT-004)](#historical-object-representations) · [Results](results/)
+
 # Native object storage and retrieval
 
 Run from the project root with Python 3.9+ on Linux or macOS and a trusted
@@ -130,3 +132,117 @@ is established. No RCT-005 inventory qualification, RCT-010–012 isolation
 or fault qualification, historical irregularities, shallow history, packed
 or delta forms, grafts, replacement refs, ref discovery or signatures are
 tested. SHA-1 is used solely for interoperability.
+
+## Historical object representations
+
+[object_nonconformance.py](object_nonconformance.py) is a standalone RCT-004
+exploration under [RC-001–007](../../docs/runtime-capability-requirements.md).
+The [frozen codec rules](../../docs/git-object-codecs.md) govern each
+disposition. No experiment qualifies a spelling, changes admission or
+establishes physical ref completeness under OC-018.
+
+Run from the project root with the same prerequisites as above. For the
+planned MacBook run use a new destination.
+
+```sh
+python3 experiments/git-experiments/object_nonconformance.py \
+  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-nonconformance.json
+```
+
+Use `--git PATH` to select a trusted executable explicitly. Check the actual
+version in the result. Exit 0 means the observations completed and controls
+passed, 1 indicates failed execution or failed required comparisons, and 2
+indicates CLI or output-file error. Existing files are refused. See the
+[result conventions](results/#object-nonconformance-v1).
+
+### Construction and controls
+
+Each format starts with OCV-001. Each fixture gets a new temporary directory,
+home and bare repository, the same environment and per-process limits as
+above, and only its recursively required prerequisites. Quiet initialization
+uses `init --quiet --bare --template= --object-format=FORMAT`. Check format,
+bare state and empty inventory. All payloads and IDs originate in Python.
+Use the same literal write and exact single-record batch comparison as above
+for every prerequisite and fixture. No signature generation or external
+inputs are involved.
+
+X is ASCII X followed by LF, Y is ASCII Y alone. Neither raw X identifier
+contains NUL, which keeps T12 unambiguous. E is the empty tree. P and Q
+are distinct root commits on E with messages `P\n` and `Q\n`. I is a tag
+named inner pointing to P with message `inner\n`. Commit identities are
+`author Example <a@example.invalid> 1700000000 +0000` and
+`committer Example <c@example.invalid> 1700000000 +0000`. Tags use
+`tagger Example <t@example.invalid> 1700000000 +0000`. All headers end in
+LF. A blank line precedes the fixture message `fixture\n`. Commit fixtures
+default to a root on E. Tag fixtures default to outer targeting P.
+The JSON gives every exact construction including damaged fields.
+
+| IDs | Construction in ID order |
+| --- | --- |
+| K01–K05 | Ordered tree (100644 a X, 100755 z X), root, merge P Q, direct tag, nested tag targeting I |
+| T01–T03 | 0100644 a X, 00040000 with single byte ff naming E (OCV-002), 100644 with ff naming X |
+| T04–T07 | z X then a Y, duplicate a with X and Y, duplicate a with X under 100644 and 100755, OCV-003 exact 100755 z X then 100644 a Y then 120000 a X |
+| T08–T11 | 000040000 to E, 100648 to X, 100664 to X, Gitlink 160000 to locally present P |
+| T12–T14 | Omit name NUL, truncate X by one raw byte, use 100644 with tree E (OCV-004 covers T08–T13) |
+| C01–C06 | P Q P, omit author, omit committer, omit both, repeat author, repeat committer |
+| C07–C09 | Substitute `host!user` inside author angle brackets, replace author name with hex 4578ff, insert SP LF after author |
+| O05 | Combined OCV-005 with P Q P and `author opaque\n \n` alone before separator |
+| C10–C13 | Duplicate tree E, parent P after author, first 12 digits of E, split E after 12 digits using LF SP |
+| C14–C18 | Append `unknown value`, `x_extra value`, or `x_extra` after identities, prepend orphan continuation, omit separator |
+| A01–A03 | OCV-014 outer targeting I without tagger, repeated tagger, opaque tagger value ASCII opaque! plus ff with no timestamp |
+| A04–A05 | Put type before object, declare P a blob |
+| H01–H06 | Uppercase then mixed case for tree E, parent P and tag object P respectively (OCV-018 also covers C14–C16) |
+
+Mixed case changes the first hex letter only. Assertions check changed bytes,
+remaining lowercase letters and intended target. The unusual identities are
+synthetic examples with no claim about historical prevalence.
+T03 covers opaque bytes without presuming invalid UTF-8 is a defect.
+OC-003 preservation candidates still require all applicable gates. T08–T14,
+C10–C18 and A04–A05 block for the recorded reasons. All H cases remain
+blocked pending documented and demonstrated OC-007/008 support.
+
+### Structural views and supplementary checks
+
+The following links pin Git v2.43.0 alongside the four storage manuals above.
+Recheck the relevant contracts for other builds. OID always denotes the
+full independently calculated lowercase **fixture** ID. The H mutations
+occur inside stored objects, never in command-line identifiers.
+
+- [git-ls-tree](https://github.com/git/git/blob/v2.43.0/Documentation/git-ls-tree.txt)
+  `ls-tree -z OID` returns NUL-delimited records. Compare ordered names,
+  multiplicities, IDs and types against known targets. Compare numeric mode
+  rendered with six digits separately from raw spelling. A mode-derived type
+  does not prove the actual target type.
+- [git-rev-list](https://github.com/git/git/blob/v2.43.0/Documentation/git-rev-list.txt)
+  `rev-list --parents --no-walk OID` compares the complete commit and
+  parent list. [Parent rewriting](https://github.com/git/git/blob/v2.43.0/Documentation/rev-list-options.txt)
+  can affect this view. K03 checks distinct parents, C01 and O05 check repeats.
+  `rev-parse --verify OID^{tree}` exposes one tree and cannot establish
+  duplicate tree headers. Neither query validates identity fields.
+- [Revision syntax](https://github.com/git/git/blob/v2.43.0/Documentation/revisions.txt)
+  gives `rev-parse --verify OID^{}` recursive peeling. After fsck, use
+  [git-update-ref](https://github.com/git/git/blob/v2.43.0/Documentation/git-update-ref.txt)
+  `update-ref --no-deref refs/tags/probe OID` only in the disposable repo.
+  [git-for-each-ref](https://github.com/git/git/blob/v2.43.0/Documentation/git-for-each-ref.txt)
+  `for-each-ref --format='%(objectname) %(*objectname) %(*objecttype)' refs/tags/probe`
+  tests the immediate target against independently known identity and type.
+  K05 distinguishes I from P. A failed ref setup leaves this view unavailable.
+- [git-fsck](https://github.com/git/git/blob/v2.43.0/Documentation/git-fsck.txt)
+  `fsck --full --strict --no-reflogs --no-dangling --no-progress ROOT...`
+  runs first with every prerequisite as a root, then with the fixture as
+  sole root (prerequisites again if storage rejects it). No fsck overrides.
+  Keep raw diagnostics including warnings and reachability messages.
+  Severity, diagnostic IDs and statuses may vary.
+
+### Ubuntu VM observations
+
+The [Git 2.43.0 run](results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-nonconformance.json)
+returned identical physical bytes for all 49 fixtures per format. C01 and
+O05 retained P Q P in the parent view. H01–H06 exposed the intended targets.
+T10 rendered 100644, T14 rendered blob despite E, and C11 omitted the late
+parent. C10 exposed only one tree. A05 exposed P as a commit via the ref
+but recursive peeling failed. T09, T12, T13, C12, C13, C17 and A04 lacked
+successful relationship views. A05 fsck differed across formats. Compare
+additional builds and vary object IDs before attributing that difference
+to the hash algorithm. Successful edge observations leave other header
+semantics and portability unresolved.
