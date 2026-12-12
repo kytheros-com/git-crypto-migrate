@@ -1,3 +1,5 @@
+[Annotated-tag dereferencing supplement](#annotated-tag-dereferencing)
+
 [Historical object representations (RCT-004)](#historical-object-representations) · [Results](results/)
 
 # Native object storage and retrieval
@@ -246,3 +248,95 @@ successful relationship views. A05 fsck differed across formats. Compare
 additional builds and vary object IDs before attributing that difference
 to the hash algorithm. Successful edge observations leave other header
 semantics and portability unresolved.
+
+## Annotated-tag dereferencing
+
+The preceding RCT-004 experiment expected a single dereference from starred
+format fields. Keep that expectation and its original results intact.
+The [Ubuntu report](results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-nonconformance.json)
+and [macOS report](results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-nonconformance.json)
+have identical program hashes. For K05 and A01 in both native formats,
+Git 2.43.0 returned the inner tag while Apple Git 2.50.1 (Apple Git-155)
+returned the final commit. K05 consequently failed its canonical control.
+A01 recorded a different view without failing execution. The macOS FAIL
+documents a real incompatibility in the original observation method.
+
+Victoria Dye authored [188782ecb1d326ff724e41a77ea8ccb72f21ad44](https://github.com/git/git/commit/188782ecb1d326ff724e41a77ea8ccb72f21ad44)
+on November 14, 2023. The change replaced one level of dereferencing with
+recursive peeling for starred fields. It appeared in
+[2.44.0-rc0](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2402.1/02264.html)
+and first shipped in stable [2.44.0](https://lkml.iu.edu/2402.2/10771.html).
+Compare the [2.43.0 format option](https://github.com/git/git/blob/v2.43.0/Documentation/git-for-each-ref.txt)
+with the peeled field descriptions in
+[2.44.0](https://github.com/git/git/blob/v2.44.0/Documentation/git-for-each-ref.txt)
+and [2.50.1](https://github.com/git/git/blob/v2.50.1/Documentation/git-for-each-ref.adoc).
+Upstream manuals provide the comparison baseline. Vendor builds still need
+their own observations.
+
+### Repeat the supplement
+
+Run [tag_dereferencing.py](tag_dereferencing.py) from the repository root.
+The previous isolation settings, 10-second per-process deadline, 16,384-byte
+per-stream limit, optional `--git PATH`, exclusive output and exit conventions
+apply. Each fixture has a fresh bare repository and one disposable probe ref.
+
+```sh
+python3 experiments/git-experiments/tag_dereferencing.py \
+  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-tag-dereferencing.json
+```
+
+Use the actual build and a fresh filename on other systems. No original
+experiment module or report is needed to run the program.
+
+The six shared cases reproduce the preceding experiment's E, P, I and
+applicable outer tag bytes. K04 targets P, K05 targets I, A01 omits the
+outer tagger on K05, A05 declares P a blob, and H05/H06 use uppercase
+and mixed-case P identifiers. Triple inserts a middle tag pointing to I
+with name and LF-terminated message `middle`. Upper-nested and mixed-nested
+mutate the spelling of I in K05. Mixed case capitalizes the first hex letter.
+All expected IDs, types and chains come from construction before Git runs.
+
+### What the commands establish
+
+1. Immediately after each literal write, `cat-file --batch` requests the
+   independent ID and checks every response byte. This verifies the physical
+   tag and separately the target's actual type, including the A05 conflict.
+2. After `update-ref --no-deref refs/tags/probe OUTER`, run
+   `for-each-ref --format='%(objectname) %(*objectname) %(*objecttype)' refs/tags/probe`.
+   Compare against both the immediate object and the final physical endpoint.
+   A direct tag cannot distinguish these alternatives.
+3. Run `for-each-ref --format='%(objectname) %(object) %(type)' refs/tags/probe`.
+   These documented header fields expose the immediate ID and declared type.
+   Compare both literal and lowercase spelling. This projection alone proves
+   neither exact source spelling nor successful target traversal.
+4. `rev-parse --verify OUTER^{}` tests recursive resolution. For A05 the
+   physical chain leads to P but the declaration is invalid. Record rejection
+   separately. Never substitute a peeled ID for an immediate edge.
+5. From **each** tag ID separately, run `rev-list --objects --no-object-names ID`.
+   Compare all full IDs against the independently known reachable objects,
+   ignoring order and rejecting duplicates. See the
+   [2.43.0](https://github.com/git/git/blob/v2.43.0/Documentation/rev-list-options.txt)
+   and [2.50.1](https://github.com/git/git/blob/v2.50.1/Documentation/rev-list-options.adoc)
+   traversal options. In these isolated one-target chains the outer walk
+   must include every intervening tag. Removing the outer ID must give
+   precisely the independently checked walk of the next tag. This provides
+   native traversal evidence independent of starred formatting. Reachability
+   in general does not identify individual edges or their source spelling.
+
+### Linux findings and migration implications
+
+In the [supplemental Linux result](results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-tag-dereferencing.json)
+both formats agreed. The starred view returned the immediate object on
+all five nested cases. All eight type-consistent cases per format peeled
+to P and matched every traversal. For A05 the unstarred fields reported
+the declaration blob, the physical target was a commit, and peeling and
+traversal failed. Unstarred IDs were lowercase even for all four mutated
+spellings. Batch reads preserved the original bytes.
+
+For OC-008, retain the exact physical object header and verify the direct
+target independently. A peeled commit would skip one or more tag objects.
+The unstarred fields are useful for cross-checking the header. Combine them
+with independently verified target bytes and separate relationship probes.
+No general one-hop interpretation guarantee was established across builds.
+These observations leave OC-007/008 case admission blocked and RCT-004
+unqualified. The supplemental Apple run is pending.

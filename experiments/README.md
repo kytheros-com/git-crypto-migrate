@@ -27,3 +27,7 @@ extends the canonical storage work to RCT-004. It separates exact bytes,
 Git's interpretation of native relationships, supplementary diagnostics and
 the frozen application disposition. Even blocked inputs are deliberately
 written inside isolated test repositories.
+
+[Annotated-tag dereferencing](git-experiments/#annotated-tag-dereferencing)
+explains the published macOS control failure and compares immediate targets,
+physical headers, recursive peeling and traversal across Git versions.

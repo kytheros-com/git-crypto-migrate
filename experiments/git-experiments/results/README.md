@@ -84,3 +84,28 @@ digests and executable metadata before interpreting cross-build differences.
   Generic block entries give specific structural or semantic reasons in
   the recipe. `candidate` and `question` retain the experimental assessment
   and open review issue. No outcome grants RCT-004 qualification.
+
+## tag-dereferencing-v1
+
+Use a separate `-tag-dereferencing.json` file per environment with the same
+metadata, lossless command encoding and repeat conventions as above.
+[Experiment and reference manuals](../#annotated-tag-dereferencing).
+
+Within each format, fixtures list objects from empty tree to outer tag.
+Array index i identifies `write/i` and `read/i`. Each expected batch digest
+covers the header, counted payload and final delimiter. `immediate` names
+the penultimate object. Compare `header_id`, `declared_type`, `actual_type`
+and `valid_type` separately. `physical_endpoint` is the constructed commit,
+even when a type conflict prevents Git from peeling to it.
+
+The `views` keys match command names. `star`, `headers` and `peel` store
+expected byte alternatives and every matching label. Coincident alternatives
+give no evidence to distinguish them. Each `walk/i` compares a traversal from
+tag i against the expected ID collection. `walks_match` requires all such
+comparisons. Raw streams remain authoritative for rejected commands.
+
+Execution PASS accepts either measured starred behavior and either literal
+or lowercase header projection. A05 also permits diagnostic rejection of
+the starred, peel and traversal queries. Inspect each view to distinguish
+those outcomes. Unexpected responses, failed physical comparisons or
+resource failures propagate FAIL. No outcome changes admission policy.
