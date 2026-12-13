@@ -109,3 +109,66 @@ or lowercase header projection. A05 also permits diagnostic rejection of
 the starred, peel and traversal queries. Inspect each view to distinguish
 those outcomes. Unexpected responses, failed physical comparisons or
 resource failures propagate FAIL. No outcome changes admission policy.
+
+## Object inventory
+
+[Ubuntu 24.04.5 VM, Git 2.43.0](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-object-inventory.json)
+ran [object_inventory.py](../#complete-object-inventory) in both formats.
+All trials agreed on expected and observed counts, type, size, bytes,
+recomputed IDs, multiplicity and the independent 11-object reachable set.
+Counts below are per format. Pack sizes count members before deduplication.
+
+| Trial | Loose | Pack sizes | Expected / returned | Unreachable |
+|---|---:|---:|---:|---:|
+| S01 | 19 | none | 19 / 19 | 8 |
+| S02 | 0 | 19 | 19 / 19 | 8 |
+| S03 | 2 | 17 | 19 / 19 | 8 |
+| S04 OFS_DELTA | 0 | 19 | 19 / 19 | 8 |
+| S05 REF_DELTA | 0 | 19 | 19 / 19 | 8 |
+| S06 | 2 | 19 | 19 / 19 | 8 |
+| S07 | 2 | 18 + 18 | 19 / 19 | 8 |
+| S08 T01 leading zero | 0 | 21 | 21 / 21 | 10 |
+| S08 T05 duplicate name | 0 | 22 | 22 / 22 | 11 |
+| S08 C01 repeated parent | 0 | 23 | 23 / 23 | 12 |
+| S08 C02 missing author | 0 | 21 | 21 / 21 | 10 |
+| S08 A01 nested tag without tagger | 0 | 23 | 23 / 23 | 12 |
+
+S02 had no deltas despite allowing offsets. S04 and S05 each had five
+depth-one deltas covering reachable and unreachable variants. All variants
+except the base were deltas. SHA-1 used reachable variant2 and SHA-256 used
+unreachable variant5, including as a base for reachable data. Native widths
+were 20 and 32 bytes respectively. S06 doubled variant0 and variant5. S07
+had two single, fifteen double and two triple representations (the same
+two variants also loose). Each ID appeared once. Git's batch output does
+not identify which copy served a read. S01 and S02 isolate the same data.
+
+Each S08 trial added one historical case and its prerequisites to the
+canonical catalog. All five packed and survived exactly, matching the
+earlier RCT-004 bytes. The 972 batch records per format include repeats.
+
+### Reading object-inventory-v1
+
+`formats[format].objects` is a shared dictionary keyed by independent ID.
+Use each scenario's `expected_multiplicity` keys for its logical set.
+`edges` retains immediate relationships including repeats. Compare
+`expected_loose` and `expected_packs` with `loose` and each pack's
+`entries`. Entry header hex includes any encoded base. Compare `order`
+with the expected keys and `walked` with `reachable`.
+
+Command stdin, stdout, stderr and object payload_sha512 refer to a single
+lossless stream table. For example, with the loaded result in `report`,
+
+```python
+import base64, hashlib, zlib
+key = report["formats"]["sha256"]["scenarios"]["S04"]["commands"]["repeat"]["stdout"]
+raw = zlib.decompress(base64.b64decode(report["streams"][key], validate=True))
+assert hashlib.sha512(raw).hexdigest() == key
+```
+
+`negative_checks` lists rejected synthetic inventory, batch and entry
+responses. Execution PASS can coexist with an unestablished delta or
+diagnosed historical pack rejection. Check `candidate`, `acceptance`,
+`delta`, `physical`, `inventory`, `retrieval` and `reachability` where
+applicable. Missing downstream fields give no coverage. Unexpected errors
+fail execution and retain diagnostics. Agreement concerns these fixtures
+only. Apple Git replication and broader interoperability remain open.

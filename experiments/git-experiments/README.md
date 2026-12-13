@@ -1,3 +1,5 @@
+[Complete object inventory (RCT-005)](#complete-object-inventory)
+
 [Annotated-tag dereferencing supplement](#annotated-tag-dereferencing)
 
 [Historical object representations (RCT-004)](#historical-object-representations) · [Results](results/)
@@ -340,3 +342,87 @@ with independently verified target bytes and separate relationship probes.
 No general one-hop interpretation guarantee was established across builds.
 These observations leave OC-007/008 case admission blocked and RCT-004
 unqualified. The supplemental Apple run is pending.
+
+## Complete object inventory
+
+Run the standalone Python 3.9+ experiment on Linux or macOS with a trusted
+Git and a fresh destination. The default executable comes from PATH.
+
+```sh
+python3 experiments/git-experiments/object_inventory.py --git /usr/bin/git --output /tmp/inventory-run01.json
+```
+
+Exit 0 means the experiment completed, 1 indicates failure and 2 indicates
+a CLI or file error. Inspect coverage separately in the [results](results/#object-inventory).
+This explores RC-001–007, RCT-003–005 and OC-001–008. It neither qualifies
+an executable nor changes historical admission policy.
+
+### Fixtures and controls
+
+Before invoking Git, construct both catalogs in dependency order. Check
+the two OCV-001 blobs. For variant i (0 through 5), take 16,384 bytes of
+SHAKE256 of ASCII `RCT-005` and replace 64 bytes starting at 1024i with
+byte i. Hash the exact native frame of every payload. Follow immediate
+edges from main and the outer annotated tag. The latter reaches the first
+commit through a second tag. Keep the detached commit, unused annotated
+tag and their private closures, and variant5 outside both roots.
+
+Every trial starts with a fresh bare repository, empty template, explicit
+format, no alternates and two update-ref writes. Seed loose paths directly
+with zlib-compressed native frames, checking their exact compressed bytes
+before removing only verified packed copies selected for removal. This
+isolates read and pack behavior from writer admission. Feed pack-objects
+sorted full IDs on stdin without revision expansion. Disable reverse
+indexes to restrict the file set to pack/idx pairs. Use one packing thread,
+depth 10 and window zero except for S04/S05 (12). S02 and S04 both allow
+offset bases. S02 shows why this flag alone cannot establish delta coverage.
+
+The contract baseline is the installed Git 2.43.0 manuals and the following
+upstream sources. Review the corresponding manuals for each additional build.
+The report lists the supporting setup and traversal references as well.
+
+- [pack-objects](https://github.com/git/git/blob/v2.43.0/Documentation/git-pack-objects.txt)
+  accepts explicit lists. Its compatibility default favors object names.
+  Delta selection, base and depth depend on the packer.
+- [verify-pack](https://github.com/git/git/blob/v2.43.0/Documentation/git-verify-pack.txt)
+  verifies the pair and reports offsets, spans, depths and bases. Its manual
+  uses SHA-1 terminology. Native-width SHA-256 output is an observation here.
+  The reported delta size matched the inflated delta instruction size in
+  the entry header. Use cat-file for the reconstructed payload size.
+- [gitformat-pack](https://github.com/git/git/blob/v2.43.0/Documentation/gitformat-pack.txt)
+  defines entry headers and checksums. Check contiguous spans, type codes,
+  bounded backward distances or full raw base IDs, chain depth to whole
+  objects, native pack checksum and both index trailers. Git verifies the
+  compressed contents. Python neither inflates pack entries nor applies deltas.
+- [cat-file](https://github.com/git/git/blob/v2.43.0/Documentation/git-cat-file.txt)
+  covers all objects including alternate stores, in hash order by default.
+  The unordered option documents one visit even for multiple copies and
+  leaves order unspecified. Require uniqueness and default order here.
+  No unordered or alternate-store trial was run. Compare binary batch
+  frames in ascending, descending and twice-consecutive list order.
+
+Compare rev-list --objects --no-object-names --all separately to the
+independent closure. In the mathematical model, the eligible resolution
+domain V_R may strictly contain migration scope V_S. An unreachable or
+excluded object may supply a second prefix match, or the only match.
+Restricting lookup to a walk or migration scope can therefore manufacture
+uniqueness or erase a valid candidate. No abbreviation policy is tested.
+
+### Execution limits
+
+One sequential run uses 12 temporary repositories per format, one at a
+time, with at most 23 objects and two packs each. Only controlled argv,
+environment and fixture data reach Git. The temporary parent replaces
+`<root>` in the environment. No inherited configuration, hooks, filters,
+transports, signing or source repository are needed. Each Git process has
+10 seconds within a 180-second command budget. The harness kills the process
+group on timeout or stream overflow. Each stream allows 512 KiB (one extra
+detection byte on output). The largest repeated VM response was 204,734
+bytes. Git file writes are limited to 2 MiB per file and Linux child address
+space to 512 MiB. The macOS run omits the address-space limit. After Git
+calls, check the temporary tree against 512 entries and 8 MiB of apparent
+sizes. This allows loose staging plus two uncompressed-size packs with
+ample overhead. These checks are sampled, with no filesystem quota, hard
+process-count limit, parent memory cap or OS sandbox. Cleanup and process
+creation rely on the host. Executable hashes do not bind dynamic dependencies
+or exclude transient changes.

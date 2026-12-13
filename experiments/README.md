@@ -31,3 +31,8 @@ written inside isolated test repositories.
 [Annotated-tag dereferencing](git-experiments/#annotated-tag-dereferencing)
 explains the published macOS control failure and compares immediate targets,
 physical headers, recursive peeling and traversal across Git versions.
+
+[Complete Git inventory and packed storage](git-experiments/#complete-object-inventory)
+extends RCT-003 and selected RCT-004 observations to RCT-005. It compares
+all local objects with a separate named-root walk and checks pack entries,
+including overlapping copies and both delta forms.
