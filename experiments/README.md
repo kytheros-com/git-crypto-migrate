@@ -36,3 +36,8 @@ physical headers, recursive peeling and traversal across Git versions.
 extends RCT-003 and selected RCT-004 observations to RCT-005. It compares
 all local objects with a separate named-root walk and checks pack entries,
 including overlapping copies and both delta forms.
+
+[Direct and symbolic reference state](git-experiments/#direct-and-symbolic-reference-state)
+investigates RCT-006. It separates the immediate named graph, administrative
+HEAD, recursive resolution and physical native endpoints. The depth sweep
+tests whether the executable can support the application's eight-edge limit.

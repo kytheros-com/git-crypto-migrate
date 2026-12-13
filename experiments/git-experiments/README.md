@@ -1,3 +1,5 @@
+[Direct and symbolic reference state (RCT-006)](#direct-and-symbolic-reference-state)
+
 [Complete object inventory (RCT-005)](#complete-object-inventory)
 
 [Annotated-tag dereferencing supplement](#annotated-tag-dereferencing)
@@ -426,3 +428,80 @@ ample overhead. These checks are sampled, with no filesystem quota, hard
 process-count limit, parent memory cap or OS sandbox. Cleanup and process
 creation rely on the host. Executable hashes do not bind dynamic dependencies
 or exclude transient changes.
+
+## Direct and symbolic reference state
+
+Run the standalone Python 3.9+ program with a trusted Git on Linux or macOS.
+Choose a new file in an existing directory. Omit `--git` for PATH lookup.
+
+```sh
+python3 experiments/git-experiments/reference_state.py --git /usr/bin/git \
+  --output /tmp/reference-state-run01.json
+```
+
+Exit 0 means execution completed including recognized limitations, 1 means
+a failed check or harness failure and 2 indicates CLI or file error. Read
+the [depth results](results/#reference-state) separately. This explores
+RC-001–008, RCT-006, OC-015–018, VR-005-01, VR-023-02/04 and VT-034.
+No execution establishes admission, backend completeness or qualification.
+
+### Fixture design
+
+Each format gets 30 fresh bare repositories. R01–R05 cover a direct branch,
+shared tips, lightweight blob/tree/commit tags, a commit tag and a nested
+tag. R06–R09 cover remote HEAD, one and two local aliases and administrative
+HEAD through both aliases. Keep main and an attached HEAD in each control.
+D00-named is direct. D01–D10 each run twice. The named family starts at
+an ordinary alias with administrative HEAD separately on main. The head
+family counts HEAD as the first edge. A terminal direct ref costs zero
+edges. The expected graph resolver permits ten for measurement and applies
+eight separately for the application. The same resolver checks the graph
+reconstructed from observed single hops and direct IDs.
+
+Independently frame and hash two blobs, a tree, parent and child commits
+and two nested annotated tags. Verify each literal hash-object write by
+ID and exact cat-file batch read including type, size, payload, delimiter
+and rehash. The catalog's ordered edges preserve native tag targets.
+The separate rev-parse peel control uses `^{}` only on R04 and R05.
+No starred format fields are used given the
+[version-dependent peeling behavior](#annotated-tag-dereferencing).
+
+### Reference contracts
+
+The installed 2.43.0 manuals and linked upstream versions are the baseline.
+JSON records both upstream documentation sets. Vendor behavior and the
+empirical recursion boundary require separate measurements.
+
+- [update-ref](https://github.com/git/git/blob/v2.43.0/Documentation/git-update-ref.txt)
+  with --no-deref writes the exact direct name. After R01 observations,
+  a separate control creates an alias, updates through it by default,
+  then replaces it with a direct tip using --no-deref. Check both files.
+- [symbolic-ref](https://github.com/git/git/blob/v2.43.0/Documentation/git-symbolic-ref.txt)
+  writes terminal-first. Query each name with -q --no-recurse for the
+  immediate edge and -q alone for the terminal name. Quiet status 1 needs
+  an independent existence check. Status 128 indicates an error.
+- [for-each-ref](https://github.com/git/git/blob/v2.43.0/Documentation/git-for-each-ref.txt)
+  uses NUL-separated refname, objectname, objecttype and symref fields
+  with LF termination. Compare symref with both immediate and terminal
+  names. The manual's description leaves multi-hop behavior unclear.
+- [show-ref](https://github.com/git/git/blob/v2.43.0/Documentation/git-show-ref.txt)
+  --verify checks each full name. Separately compare --head with the
+  complete graph. [rev-parse](https://github.com/git/git/blob/v2.43.0/Documentation/git-rev-parse.txt)
+  --verify checks the resolved ID. Neither ID query reconstructs edges.
+- [Repository layout](https://github.com/git/git/blob/v2.43.0/Documentation/gitrepository-layout.txt)
+  guides inspection of known loose files. Reject unsafe components,
+  symlinks, unexpected file types, multiple hard links and packed-refs.
+  Git 2.43.0 lacks a documented backend query. For version 2.50.1 the
+  program also selects [--show-ref-format](https://github.com/git/git/blob/v2.50.1/Documentation/git-rev-parse.adoc)
+  and [--include-root-refs](https://github.com/git/git/blob/v2.50.1/Documentation/git-for-each-ref.adoc).
+  Root-inclusive output is supplemental. No repository-wide discovery
+  claim follows from these checks.
+
+The program reuses the [inventory limits](#execution-limits) and isolated
+environment with a 300-second command budget for 60 sequential fixtures.
+Each fixture has seven objects and at most eleven named refs plus HEAD.
+Loose file inspection is capped at 256 bytes plus one detection byte.
+Use a trusted executable and temporary filesystem. No inherited Git
+configuration, hooks, transports, credentials or source repository are
+needed. Filesystem checks are sampled and no OS sandbox is provided.
+Packed refs, malformed states, concurrency and other backends remain open.

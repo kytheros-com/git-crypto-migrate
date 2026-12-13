@@ -172,3 +172,65 @@ diagnosed historical pack rejection. Check `candidate`, `acceptance`,
 applicable. Missing downstream fields give no coverage. Unexpected errors
 fail execution and retain diagnostics. Agreement concerns these fixtures
 only. Apple Git replication and broader interoperability remain open.
+
+## Reference state
+
+[Ubuntu 24.04.5 VM, Git 2.43.0](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-state.json)
+completed the [RCT-006 experiment](../#direct-and-symbolic-reference-state)
+with 30 fixtures per format and 30 synthetic negative checks across the
+two formats. SHA-1 and SHA-256 agreed at every measured depth.
+
+| Complete observation through this many edges | Named start | HEAD start |
+| --- | ---: | ---: |
+| Git construction and loose bytes | 10 | 10 |
+| symbolic-ref --no-recurse and independent reconstruction | 10 | 10 |
+| symbolic-ref recursion to terminal name | 4 | 4 |
+| show-ref --verify and rev-parse --verify to native ID | 4 | 4 |
+| for-each-ref covering the ordinary named set only | 4 | 5 |
+| show-ref --head covering the full set | 4 | 4 |
+
+Ten is the testing ceiling. The fifth HEAD edge leaves four ordinary
+aliases. Default for-each-ref excludes HEAD, so all named refs still
+appear at that depth. Each physically present named ref with five or
+more remaining edges disappeared silently from successful enumeration.
+At D10 six names were missing for a named start and five for a HEAD
+start. The explicit show-ref --head list omitted every unresolved
+name including HEAD itself.
+
+All R01–R09 and D00 controls agreed. Shared tips kept separate names.
+Default update-ref through the control alias changed main. With --no-deref
+it replaced only the alias. Both direct and absent names gave quiet
+symbolic-ref status 1 with empty streams. A successful show-ref check
+distinguished known direct names. At excessive depth recursive symbolic-ref
+reported "No such ref" with status 128 despite the verified loose files.
+Both ID queries also returned 128. The show-ref manual describes status
+1 for failed verification, so keep this observed error path separate.
+
+For multi-hop aliases that appeared, symref gave the terminal name.
+In R09 the immediate HEAD target was alias-a, whose own immediate target
+was alias-b. Both aliases displayed main and resolved to C. Reconstruct
+edges by querying each known name individually with --no-recurse and
+checking direct tips separately. Direct annotated tag tips remained the
+inner or outer tag. Only the explicit peel control requested C.
+
+The tested combined profile established depths 1–4. Depths 5–8 remain
+blocked despite intact bytes and successful single-hop reconstruction.
+Depths 9–10 independently exceed OC-015. No formal qualification follows.
+Open issues include portability of the recursion limit, precise multi-hop
+format semantics, vendor options and complete physical discovery.
+
+### Reading reference-state-v1
+
+Each format has an object dictionary, scenarios and successful depth
+lists. The expected graph separates named records and head. Keys preserve
+the exact ASCII fixture names. Compare physical_hex and views with each
+record. The physical_type comes from the verified catalog at the
+independently reconstructed ID. The recursive, show and rev scenario
+arrays list rejected names. Enumeration records matching interpretations
+and omissions. A single edge matches both immediate and terminal.
+The supplemental show_head_omitted field includes administrative HEAD
+when absent. Coverage requires ordinary enumeration, single-hop recovery
+and recursive name and ID checks. Candidate additionally enforces eight.
+Execution PASS allows diagnosed depth limitations. Inspect raw commands
+using the [stream decoding example](#object-inventory) with a reference
+scenario and command key such as `D05-head` and `recursive/HEAD`.
