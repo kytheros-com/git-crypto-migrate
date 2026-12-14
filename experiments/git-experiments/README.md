@@ -1,3 +1,5 @@
+[HEAD and exact reference representations (RCT-007)](#head-and-exact-reference-representations)
+
 [Direct and symbolic reference state (RCT-006)](#direct-and-symbolic-reference-state)
 
 [Complete object inventory (RCT-005)](#complete-object-inventory)
@@ -505,3 +507,131 @@ Use a trusted executable and temporary filesystem. No inherited Git
 configuration, hooks, transports, credentials or source repository are
 needed. Filesystem checks are sampled and no OS sandbox is provided.
 Packed refs, malformed states, concurrency and other backends remain open.
+
+## HEAD and exact reference representations
+
+From the project root on Linux or macOS, use Python 3.9+ and a trusted
+Git 2.43.0 or Apple Git 2.50.1. Choose a fresh output path each time.
+
+```sh
+python3 experiments/git-experiments/reference_representation.py --git /usr/bin/git \
+  --output /tmp/reference-representation-run01.json
+```
+
+The standalone program adapts the RCT-006 runner and catalog. Exit 0
+includes successfully observed limitations and refusals. Exit 1 indicates
+failed execution or comparison. CLI and output creation errors exit 2.
+Compare the program digest before comparing [results](results/#reference-representation).
+This explores RC-004–006, RCT-007, OC-015–018 and OCV-011/012.
+
+### Recipe and interpretation
+
+Each format gets 44 fresh bare repositories with empty templates and
+initial branch main. Two empty cases use cat-file --batch-all-objects
+--batch-check. Elsewhere hash the native type, decimal size, NUL and body
+independently, write seven bodies with hash-object -w -t TYPE --stdin
+and compare cat-file --batch byte for byte, rehashing each object.
+The ordered catalog contains two blobs, their tree, P, C with parent P,
+an inner tag to C and an outer tag to inner. It supplies the type and peel
+oracle. No tag display field determines a native edge.
+
+* H01–07 compare direct, chained, detached and absent endpoints. H07
+  configures an absent future branch after observing absent main.
+  update-ref --no-deref writes direct values. symbolic-ref writes names
+  and its quiet --no-recurse query observes one edge. Status 1 alone
+  cannot distinguish direct from missing. Check show-ref --verify --quiet,
+  rev-parse --verify --quiet --end-of-options and cat-file -t separately.
+  Compare ordinary for-each-ref records (name, ID and type separated by
+  NUL, terminated by LF) and actual HEAD bytes. H and P06 also check
+  show-ref --head against the resolved set. The 2.50.1 profile requests
+  files explicitly and adds rev-parse --show-ref-format and for-each-ref
+  --include-root-refs. The 2.43.0 profile infers files from the layout.
+* P01–05 and three P06 cases compare loose files and pack-refs --all,
+  with --no-prune for P05. The [2.43 manual](https://git-scm.com/docs/git-pack-refs/2.43.0)
+  describes symbolic exclusions, loose precedence and pruning.
+  [Repository layout](https://git-scm.com/docs/gitrepository-layout)
+  identifies packed-refs. The exact header, spacing, sorted direct
+  lines and following caret lines are narrow hypotheses informed by
+  the [2.43 files implementation](https://github.com/git/git/blob/v2.43.0/refs/packed-backend.c)
+  and [2.50.1 counterpart](https://github.com/git/git/blob/v2.50.1/refs/packed-backend.c).
+  Compare against the fixed expected sequence, including final LF.
+  Different valid layouts would require separate investigation.
+* N01–05 use nested ASCII paths, UTF-8 snow, two spellings of café
+  and isolated 80 and ff bytes (hex). N06 and N07 independently repeat
+  each exact non-ASCII loose case with an alias, then pack in N07.
+  An unavailable loose prerequisite blocks its dependent cases.
+* C01–03 and their C04 counterparts use P first and C second in both
+  name orders. Query the second spelling even before creating it.
+  Compare with the intended pair after the attempt. For a directory/file
+  refusal also compare with the unchanged first state. C05 adds symbolic
+  probes for resolving names on case or Unicode disagreement. C04 never
+  clears a blocked loose sequence.
+* E tests OC-017 on bytes, then check-ref-format without options except
+  that embedded NUL stays in Python. Namespace and native type checks
+  are separate. Only confined single-component suffixes with selected
+  bad bytes or the reflog opener reach update-ref. Recheck the baseline
+  after each refusal. Synthetic response controls run outside Git.
+
+### Isolation and bounds
+
+Only the explicitly selected Git runs, from disposable directories with
+a replacement environment, local bare GIT_DIR, no templates, inherited
+configuration, protocol access, credentials, hooks or signing. The JSON
+records argv, environment substitutions and both versioned manual sets.
+The program checks executable metadata before launches and SHA-512
+before and after the run. It assumes trusted local tools and stable
+storage. These checks cannot exclude a transient substitution.
+
+Allow 300 seconds for Git work, 10 per call, at most 6,000 serial launches,
+512 KiB per stream, 16 MiB accumulated stream input to the evidence table,
+2 MiB per child file and 512 MiB address space per process on Linux.
+On macOS the fixed workload and data caps bound memory use without an
+address-space rlimit. Check 512 entries and 8 MiB apparent temporary
+storage after calls. Limit packed and loose fixture reads to 8 KiB each
+and HEAD to 512 bytes. Kill timed-out process groups and use temporary
+directory cleanup. These are experimental limits without OS containment,
+a filesystem quota or guaranteed cleanup under a kernel stall.
+
+Inspect the temp device, statvfs and pathconf values, plus Linux mountinfo
+when available. Exclusive byte-path probes compare directory entries and
+contents after each attempt in both orders. They cover only these names.
+No malformed-state discovery, backend qualification or production
+preflight follows. RC-006 and OC-017 still require the complete intended
+namespace and HEAD on the intended storage before signing.
+
+## Unicode reference supplement
+
+Transfer both `reference_unicode.py` and `reference_representation.py`
+together. The supplement imports the original bounded runner, catalog,
+grammar and fixture readers. It records both program digests and uses the
+same isolation, Git profiles, limits and exclusive output convention.
+
+```sh
+python3 experiments/git-experiments/reference_unicode.py --git /usr/bin/git \
+  --output /tmp/reference-unicode-run01.json
+```
+
+Each native format gets four new bare repositories per setting. N03
+creates only the precomposed name, N04 only the decomposed name and
+C02-0/1 create both in opposite orders with distinct commits. Read
+`core.precomposeUnicode` and `core.ignoreCase` using
+`git config --type=bool --get KEY` immediately after init. Either leave
+the configuration untouched or set only the former with
+`git config --local core.precomposeUnicode true` or `false`. Read both
+again. JSON null means an absent key (status 1 with empty streams).
+No assumption about ref handling follows from the filename setting.
+
+Use raw bytes at every boundary. Check both full spellings by rev-parse
+and show-ref after the first direct write, after both where applicable,
+with ASCII symbolic aliases and after pack-refs --all. Keep the same
+intended names throughout. Compare physical alias targets with symbolic-ref
+--no-recurse independently of resolution. Validate the packed file against
+the commit-only fixture structure before comparing its actual tips with
+the intended graph. Record mismatches even if lookup succeeds. Packing
+cannot clear a loose discrepancy.
+
+Single-file controls use exclusive creation in separate directories on
+the same temporary storage and open both spellings directly. Together
+with the two-file probes they allow comparison of directory spelling,
+lookup equivalence and Git behavior. They cannot identify an internal
+cause shared by multiple layers. See the [VM results](results/#unicode-reference-supplement).

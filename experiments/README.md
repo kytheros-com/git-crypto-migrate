@@ -41,3 +41,12 @@ including overlapping copies and both delta forms.
 investigates RCT-006. It separates the immediate named graph, administrative
 HEAD, recursive resolution and physical native endpoints. The depth sweep
 tests whether the executable can support the application's eight-edge limit.
+
+[HEAD and exact reference representations](git-experiments/#head-and-exact-reference-representations)
+investigates RCT-007. It compares the intended graph with Git queries,
+loose files and packed records, including names that can collide on the
+destination filesystem. See the [VM observations](git-experiments/results/#reference-representation).
+
+The [Unicode reference supplement](git-experiments/#unicode-reference-supplement)
+compares both spellings through Git and the filesystem under three
+repository configurations.

@@ -234,3 +234,123 @@ and recursive name and ID checks. Candidate additionally enforces eight.
 Execution PASS allows diagnosed depth limitations. Inspect raw commands
 using the [stream decoding example](#object-inventory) with a reference
 scenario and command key such as `D05-head` and `recursive/HEAD`.
+
+## Reference representation
+
+[Ubuntu 24.04.5 VM, Git 2.43.0](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-representation.json)
+completed the [RCT-007 investigation](../#head-and-exact-reference-representations).
+Both formats agreed. All 88 repositories and 30 synthetic rejection
+checks completed successfully across 4,360 Git invocations.
+
+| Independent repositories per format | Exact candidates | Blocked candidates |
+| --- | ---: | ---: |
+| H01–07 | 7 | 0 |
+| P01–06 including three HEAD variants | 8 | 0 |
+| N01–07 including five separate alias and five packing cases | 16 | 0 |
+| C01–04, both orders | 8 | 4 |
+| E, invalid inputs grouped in one repository | 0 | 1 |
+| Total | 39 | 5 |
+
+### HEAD and storage
+
+Physical symbolic HEAD contained ASCII `ref: `, the full name and one LF.
+H01 named refs/heads/main at C. H02 named refs/heads/alias, which named
+main at C. H03 and H04 contained C's lowercase native ID and LF. H03
+left main at P and H04 had no ordinary names. All four resolved to commits.
+
+H05 had no objects or ordinary names. H06 retained future at P and nested
+at the outer tag. Both named absent main. H07 switched from missing main
+to missing future without creating either. Quiet rev-parse and show-ref
+verification returned 1 for unborn HEAD. The immediate symbolic query
+succeeded, while both direct and missing branch queries returned 1 from
+quiet symbolic-ref. Ordinary enumeration omitted HEAD throughout.
+show-ref --head added resolved HEAD and omitted unborn HEAD.
+
+P01 had eight loose names. Packing moved six direct records into byte
+order under the peeled, fully-peeled and sorted traits. The local alias,
+remote HEAD and administrative HEAD stayed loose. Inner and outer retained
+different tag IDs and both caret lines gave C. The outer object's immediate
+edge remained inner. The lightweight tag at C had no caret line.
+P03 added two loose names. P04 retained packed main at P beneath loose
+main at C. Enumeration gave one main, and alias and HEAD resolved to C.
+P05 retained all six overlapping direct copies without duplicate vertices.
+P06 resolved HEAD through alias to P, detached to C or named future
+absent from both stores, depending on the fixture.
+
+### Exact names and conflicts
+
+The temporary device matched ext4 in Linux mountinfo. Pathconf reported
+255 for NAME_MAX and 4096 for PATH_MAX. These are interface limits, not
+measured Git maxima. Exclusive creation preserved distinct contents and
+directory-entry bytes in both orders for Alpha/alpha, UTF-8 café with
+suffixes c3a9 and 65cc81, and names containing isolated 80 and ff bytes.
+Git preserved nested ASCII, UTF-8 and non-UTF-8 bytes through loose
+creation, enumeration, lookup, immediate symbolic targets and packing.
+
+Case and Unicode pairs retained both IDs in either order, even with the
+first packed. C05 had no collision to investigate. For topic and topic/sub
+the second update returned 128 in all four arrangements per format.
+The first survived unchanged and the requested pair remains blocked.
+Packing provided no exception to OCV-012.
+
+Per format the independent checker agreed with Git on 29 distinct valid
+and 25 distinct invalid arguments. NUL failed only the independent check
+because argv cannot carry it. All 15 confined invalid writes returned 128
+and left the baseline intact. Valid refs/stash, refs/replace/test and
+outside/topic failed namespace admission. refs/notes/test requires a
+commit and remains subject to the structural-only policy.
+
+### Reading reference-representation-v1
+
+Within each format, objects are keyed by native ID. Each scenario lists
+ordered commands. Decode argv_hex element by element. Resolve stdin,
+stdout, stderr and payload_sha512 through streams by base64 decoding
+then zlib decompression and checking SHA-512. Snapshot command_start is
+a zero-based index. Names, immediate targets and physical bytes are hex.
+Native IDs use their ordinary lowercase spelling. Expected and enumerated
+maps pair endpoint IDs with native types. Null endpoints represent absence.
+Queries separate symbolic targets, existence and ID lookup. Packed records
+are in file order. The raw header includes a trailing space before LF.
+The failed pair snapshot compares against both intended names. The next
+snapshot independently checks preservation of the original state.
+
+Execution PASS includes expected negative outcomes. Candidate exact is
+limited to the measured graph and storage. Git 2.43.0 provided neither
+the newer backend query nor root enumeration in this profile. Layout
+supports the files inference. Other filesystems, Apple Git, complete
+physical discovery and destination preflight remain open. No formal
+qualification or authorization follows.
+
+## Unicode reference supplement
+
+The [Ubuntu Git 2.43.0 run](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-unicode.json)
+completed 1,134 commands across 24 repositories on the temporary ext4
+volume. Both configuration keys were absent immediately after every init.
+core.ignoreCase stayed absent throughout.
+
+| core.precomposeUnicode after setup | SHA-1 exact | SHA-256 exact | Byte changes after packing |
+| --- | ---: | ---: | ---: |
+| Absent | 4/4 | 4/4 | 0 |
+| true | 4/4 | 4/4 | 0 |
+| false | 4/4 | 4/4 | 0 |
+
+After the ASCII prefix `refs/heads/`, the two byte sequences were
+`63 61 66 c3 a9` and `63 61 66 65 cc 81`. Each survived unchanged in
+writer argv, the loose directory entry, the physical alias target,
+ordinary enumeration, the nonrecursive target query and the packed
+direct record. Aliases stayed loose. With one name present, only that
+spelling resolved before and after packing. With both present, each
+resolved to its assigned commit in both creation orders. Direct directory
+reads and single-file lookups outside Git gave the same spelling and
+lookup distinctions. No additional Git transformation was observable on
+this VM. The result leaves macOS and other storage environments open.
+
+In reference-unicode-v1, see initialized and effective for configuration,
+writers for argument comparisons, snapshots for each stage and unchanged
+for loose versus packed comparisons. compared_to_initialized compares
+each explicit setting with the corresponding default case. Equality alone
+can include a shared mismatch. Inspect candidate and the individual
+checks as well. single_file_controls and matches_filesystem separate
+filesystem observations from Git queries. Byte names and targets use hex.
+The [recipe](../#unicode-reference-supplement) retains the RCT-007
+evidence encoding and experimental scope.
