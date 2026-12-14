@@ -354,3 +354,71 @@ checks as well. single_file_controls and matches_filesystem separate
 filesystem observations from Git queries. Byte names and targets use hex.
 The [recipe](../#unicode-reference-supplement) retains the RCT-007
 evidence encoding and experimental scope.
+
+## Unicode symbolic resolution
+
+### Committed MacBook evidence
+
+At `d52a9a90482fe2b026eb8c64c658b0e951471c8536be7480d770458e160e59c7`
+the [primary MacBook experiment](macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-representation.json)
+completed. The [Unicode supplement](macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-unicode.json)
+failed in false/C02-0 and false/C02-1 under both object formats.
+The original FAIL results stand.
+
+Single-file controls preserved either spelling as created and allowed
+both paths to open the file. In the paired Git cases, initialized settings
+and explicit true yielded the precomposed spelling in the single direct
+entry and both physical alias targets. Explicit false retained the first
+entry spelling in either order. The second write changed its ID from P
+to C. Both requested alias targets survived byte-for-byte. The second
+target had no exact direct vertex even when loose lookup returned C.
+
+After ordinary pruning with false, packed-refs held the first spelling at
+C. The physical alias files remained unchanged. Successful enumeration
+listed that direct name and alias0 and omitted alias1. The second direct
+spelling missed in both rev-parse and show-ref. For alias1 rev-parse
+returned status 1, empty stdout and the following single line with LF.
+
+```text
+warning: ignoring dangling symref refs/heads/alias1
+```
+
+The original lookup check stopped there. All four archived tuples passed
+the successor's diagnostic check in a separate replay using the recorded
+transition. This checks parsing only. The original observations lack the
+new per-path file identity checks, the retained stage and post-pruning
+symbolic queries and show-ref verification for alias1. The MacBook
+follow-up remains pending. These pairs remain blocked under OC-017.
+
+### Ubuntu follow-up
+
+The [Git 2.43.0 run](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-unicode-followup.json)
+completed 2,370 Git commands and 18 synthetic rejection controls. Per
+format all six five-stage cases and six fresh four-stage controls were
+exact. The 108 snapshots across both formats agreed with their models.
+
+On the temporary ext4 volume the second spelling missed until created.
+Both entries then retained distinct P and C tips. Both symbolic readers
+returned the requested targets. The retained stage had two loose direct
+entries and two identical packed tips. Pruning left both direct tips in
+packed storage only. Both symbolic files retained their original bytes
+throughout packing. Enumeration included both aliases, native lookup
+returned the corresponding commits and verification succeeded. Every
+common stage matched its fresh control. No dangling warning occurred here.
+
+### Reading reference-unicode-followup-v1
+
+Use the [follow-up recipe](../#unicode-symbolic-resolution) and the
+reference-representation stream encoding. Scenarios ending in -fresh
+skip the retained stage. pruning_controls compares common snapshots
+without their command offsets. In each snapshot, path_to_entry maps
+readable loose paths to actual directory entries. targets and
+expected_targets distinguish physical bytes from requested edges.
+physical_tips and packed contain native IDs. omitted_symbolic records
+missing aliases from successful enumeration. reader_commands indexes
+the four individual command records per name. queries separates the
+physical lookup situation, immediate and recursive output, rev-parse
+result and show-ref status. Compare each with expected. The filesystem
+alias label establishes alternate path access without attributing every
+Git lookup to a particular internal code path. PASS describes execution
+only. This investigation leaves qualification and preflight open.

@@ -50,3 +50,7 @@ destination filesystem. See the [VM observations](git-experiments/results/#refer
 The [Unicode reference supplement](git-experiments/#unicode-reference-supplement)
 compares both spellings through Git and the filesystem under three
 repository configurations.
+
+[Unicode symbolic resolution across storage representations](git-experiments/#unicode-symbolic-resolution)
+follows the macOS Unicode failures through loose, retained and pruned
+storage with independent reader evidence and a fresh pruning control.

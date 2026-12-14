@@ -635,3 +635,54 @@ the same temporary storage and open both spellings directly. Together
 with the two-file probes they allow comparison of directory spelling,
 lookup equivalence and Git behavior. They cannot identify an internal
 cause shared by multiple layers. See the [VM results](results/#unicode-reference-supplement).
+
+## Unicode symbolic resolution
+
+The RCT-007 follow-up uses both adjacent modules `reference_unicode.py`
+and `reference_representation.py`. Transfer all three files unchanged.
+The same interpreter, Git profiles, [isolation and bounds](#isolation-and-bounds)
+and exclusive JSON output conventions apply. Each module has a recorded
+SHA-512 digest.
+
+```sh
+python3 experiments/git-experiments/reference_unicode_followup.py --git /usr/bin/git \
+  --output /tmp/reference-unicode-followup-run01.json
+```
+
+For SHA-1 and SHA-256, cross the initialized settings and local
+core.precomposeUnicode true/false with both Unicode creation orders.
+Read both configuration keys before and after setup. Independently verify
+the seven native bodies and IDs. In C02-0 write the precomposed branch
+at P then the decomposed branch at C. C02-1 reverses the spellings.
+Request alias0 and alias1 in that same order. Preserve every requested
+name and immediate target in the expected graph.
+
+Observe after the first write, after the second, after both aliases,
+after `pack-refs --all --no-prune` and after `pack-refs --all`.
+Repeat in a fresh repository skipping only the no-prune step to reproduce
+the original packing sequence. Compare common stages. The retained step
+separates creation of packed records from removal of loose paths.
+
+Read the directory and file bytes separately. Open each Unicode path
+and compare device and inode with the independently listed entries.
+An alternate path can reach the same loose file without adding a vertex.
+Record packed records, full symbolic file bytes and their changes since
+alias creation. At every stage query both direct spellings and both
+aliases, even before creation. Collect ordinary for-each-ref output,
+quiet symbolic-ref with --no-recurse and --recurse, rev-parse --verify
+--quiet --end-of-options and show-ref --verify --quiet. Recursive
+symbolic output reports a name. Native lookup tests whether it resolves.
+
+Only rev-parse may return the specific dangling warning. Require status 1,
+empty stdout and exactly one LF-terminated warning naming alias1. Require
+unchanged alias bytes, prior loose lookup through the other directory
+entry, a pruned store containing only the first spelling at C and no
+loose path for the second target. Unexpected diagnostics, malformed
+fields, unexplained reader outcomes, resource failures and incorrect IDs
+fail execution. The raw reader calls precede response validation.
+Synthetic controls exercise both response parsing and the physical gate.
+
+A recognized collision, target spelling change or loss of resolution
+blocks the candidate even if the experiment completes. No alias lookup,
+later storage change or successful enumeration repairs a failed exact
+namespace check. See the [follow-up results](results/#unicode-symbolic-resolution).
