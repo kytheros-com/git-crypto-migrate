@@ -54,3 +54,7 @@ repository configurations.
 [Unicode symbolic resolution across storage representations](git-experiments/#unicode-symbolic-resolution)
 follows the macOS Unicode failures through loose, retained and pruned
 storage with independent reader evidence and a fresh pruning control.
+
+The [v2 reader correction](git-experiments/#independent-unicode-readers-in-v2)
+separates exact storage, path access, native resolution and verification.
+It can replay the original MacBook supplement alongside a fresh live run.

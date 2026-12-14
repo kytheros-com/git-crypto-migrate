@@ -46,6 +46,87 @@ def revision(response, name, endpoint, dangling):
     return endpoint.decode("ascii")
 
 
+APPLE = "git version 2.50.1 (Apple Git-155)\n"
+ARCHIVE_SHA512 = ("f183e5a71e8b6d27298ff846b5166ca243a25a9fcfd98de451aae6b27bb2948c"
+                  "4dc928ff01a30844ac8da2d20bac670eb7c32516dc4110643a4646de69090883")
+
+
+def read_pair(name, rev, show, *, direct, paths, tips, targets, observed, commit,
+              pruned, config, setting, apple, dangling=False):
+    """Validate the two byte tuples separately. Only rev-parse can supply an ID."""
+    lookup = targets.get(name, name)
+    entry = paths.get(lookup)
+    endpoint = direct[entry] if entry is not None else tips.get(lookup)
+    value = revision(rev, name, endpoint, dangling)
+    result = dict(revision=value, revision_status=rev[0],
+                  resolved=rev[1][:-1].decode("ascii") if rev[0] == 0 else None,
+                  show_status=None, verified=None, reader_disagreement=None)
+    if show is None:
+        # Only the pinned archive ends here. No verification was attempted.
+        require(value == "dangling warning", "missing archived show-ref")
+        return result
+    require(show in ((0, b"", b""), (1, b"", b"")), "unexpected show-ref response")
+    result.update(show_status=show[0], verified=show[0] == 0,
+                  reader_disagreement=rev[0] != show[0])
+    if result["reader_disagreement"]:
+        require(apple and setting in ("default", "true")
+                and config.get(PRE) is True and config.get(CASE) is True
+                and name == NAMES[1] and name not in targets
+                and pruned and not direct and not paths and tips == {NAMES[0]: commit}
+                and name not in observed and observed.get(NAMES[0]) == (commit, "commit")
+                and set(targets) in ({ALIASES[0]}, set(ALIASES))
+                and all(t == NAMES[0] for t in targets.values())
+                and rev == (1, b"", b"") and show == (0, b"", b""),
+                "unestablished reader disagreement")
+        result["classification"] = "packed decomposed spelling verified without resolution"
+    return result
+
+
+def disagreement_tests():
+    rejected = []
+    for fmt in base.WIDTH:
+        _, ids = base.catalog(fmt)
+        c, p = ids["C"].encode(), ids["P"].encode()
+        n, d = NAMES
+        ctx = dict(name=d, rev=(1, b"", b""), show=(0, b"", b""), direct={}, paths={},
+                   tips={n: c}, targets=dict.fromkeys(ALIASES, n), commit=c, pruned=True,
+                   config={PRE: True, CASE: True}, setting="default", apple=True,
+                   observed={k: (c, "commit") for k in (n, *ALIASES)})
+        for setting in ("default", "true"):
+            q = read_pair(**dict(ctx, setting=setting))
+            require(q["reader_disagreement"] and q["resolved"] is None and q["verified"],
+                    "disagreement positive control")
+        require(not read_pair(**dict(ctx, show=(1, b"", b"")))["reader_disagreement"],
+                "ordinary exact absence")
+        changes = {
+            "retained": dict(pruned=False), "loose": dict(direct={n: c}),
+            "accessible": dict(direct={n: c}, paths={d: n}),
+            "wrong packed name": dict(tips={d: c}), "extra tip": dict(tips={n: c, d: p}),
+            "missing tip": dict(tips={}), "packed P": dict(tips={n: p}),
+            "enumerated P": dict(observed={n: (p, "commit")}),
+            "enumerated requested": dict(observed={n: (c, "commit"), d: (c, "commit")}),
+            "other target": dict(targets={ALIASES[0]: d}),
+            "wrong name": dict(name=ALIASES[0]), "different profile": dict(apple=False),
+            "explicit false": dict(setting="false"), "unset": dict(config={}),
+            "false": dict(config={PRE: False, CASE: True}),
+            "ignoreCase": dict(config={PRE: True, CASE: False}),
+            "rev stderr": dict(rev=(1, b"", b"warning\n")),
+            "rev stdout": dict(rev=(1, b"\n", b"")), "rev status": dict(rev=(128, b"", b"")),
+            "invented C": dict(rev=(0, c+b"\n", b"")), "wrong ID": dict(rev=(0, p+b"\n", b"")),
+            "no LF": dict(rev=(0, c, b"")), "show stdout": dict(show=(0, c+b"\n", b"")),
+            "show stderr": dict(show=(0, b"", b"warning\n")), "show status": dict(show=(2, b"", b"")),
+            "missing show": dict(show=None),
+        }
+        for label, change in changes.items():
+            try:
+                read_pair(**dict(ctx, **change))
+            except ValueError:
+                rejected.append(fmt+" "+label)
+            else:
+                raise ValueError(label)
+    return rejected
+
+
 def response_tests():
     name = ALIASES[1]
     warning = WARNING+name+b"\n"
@@ -106,7 +187,7 @@ def symbolic(response, target):
     return target.hex()
 
 
-def trial(git, cwd, modern, section, ids, setting, order, result, retain_loose):
+def trial(git, cwd, modern, section, ids, setting, order, result, retain_loose, apple):
     fmt = cwd.name
     commands = result["commands"] = []
     intended = {}
@@ -238,10 +319,6 @@ def trial(git, cwd, modern, section, ids, setting, order, result, retain_loose):
             state = "exact vertex" if lookup in physical else "exact name absent"
             if entry != lookup:
                 state = "filesystem alias"
-            elif endpoint is None and precompose and lookup == NAMES[1] and NAMES[0] in tips:
-                # A packed-only success cannot come from a loose pathname.
-                state = "byte-distinct packed lookup"
-                endpoint = tips[NAMES[0]]
             if target and endpoint is None:
                 state = "unresolved symbolic target"
             dangling = pruned and lost_alias(
@@ -252,24 +329,25 @@ def trial(git, cwd, modern, section, ids, setting, order, result, retain_loose):
                                            exact_vertex=name in physical or name in targets,
                                            exact_lookup_name=lookup in physical,
                                            expected_endpoint=expected[name][0].decode() if name in expected else None)
-            q["enumerated"] = name in observed
-            q["show_status"] = show[0]
-            q["revision_status"] = rev[0]
+            q.update(enumerated=name in observed, enumerated_oid=observed[name][0].decode()
+                     if name in observed else None, loose_path=name in paths or name in targets,
+                     lookup_path=lookup in paths, lookup_entry=paths[lookup].hex() if lookup in paths else None)
+            q.update(read_pair(name, rev, show, direct=direct, paths=paths, tips=tips,
+                               targets=targets, observed=observed, commit=ids["C"].encode(),
+                               pruned=pruned, config=result["effective"], setting=setting,
+                               apple=apple, dangling=dangling))
             q["nonrecursive"] = symbolic(single, target)
-            q["recursive"] = symbolic(recursive, target)
-            q["revision"] = revision(rev, name, endpoint, dangling)
-            require(show in ((0, b"", b""), (1, b"", b"")), "unexpected show-ref response")
-            q["verified"] = show[0] == 0
-            q["verification_agrees"] = q["verified"] == (endpoint is not None)
-            q["exact"] = (q["verification_agrees"] and target == aliases.get(name)
-                          and endpoint == expected.get(name, (None,))[0]
+            # Recursive output for a dangling target was never collected in v1.
+            q["recursive"] = symbolic(recursive, None if dangling and recursive[0] == 1 else target)
+            q["exact"] = (not q["reader_disagreement"] and target == aliases.get(name)
+                          and q["resolved"] == q["expected_endpoint"]
                           and state in ("exact vertex", "exact name absent"))
             if name in observed:
                 require(endpoint is not None and observed[name] == (endpoint, "commit"),
                         "unexpected enumeration endpoint")
         require(set(observed) <= set(physical) | set(aliases), "unknown enumeration name")
         checks["queries"] = all(q["exact"] for q in queries.values())
-        require(all(q["verification_agrees"] for q in queries.values()), "unestablished verification")
+        snap["reader_disagreements"] = [n for n, q in queries.items() if q["reader_disagreement"]]
         require(set(observed) == set(physical) | {a for a in aliases
                 if queries[a.hex()]["state"] != "unresolved symbolic target"}, "unestablished omission")
 
@@ -312,6 +390,115 @@ def trial(git, cwd, modern, section, ids, setting, order, result, retain_loose):
     result.update(execution="PASS", candidate="exact" if exact else "blocked")
 
 
+def replay_scenario(archive, streams, fmt, ids, key, scenario, summary):
+    """Replay only recorded calls. Do not synthesize missing readers or inode probes."""
+    setting, fixture = key.split("/")
+    order = prior.ORDERS[fixture]
+    rows = scenario["commands"]
+    snapshots = scenario["snapshots"]
+    commit = ids["C"].encode()
+    counts = summary["commands"]
+
+    def response(index, *args):
+        row = rows[index]
+        require([bytes.fromhex(x) for x in row["argv_hex"]] == [b"/usr/bin/git", *args],
+                "archived reader arguments")
+        require(streams[row["stdin"]] == b"", "archived input")
+        for field in ("stdout", "stderr"):
+            require(row[field] == row[field+"_sha512"]
+                    and len(streams[row[field]]) == row[field+"_length"], "archived stream")
+        counts[args[0].decode()] += 1
+        return row["observed_status"], streams[row["stdout"]], streams[row["stderr"]]
+
+    config = {}
+    for start in (1, 3 if setting == "default" else 4):
+        for offset, option in enumerate((PRE, CASE)):
+            data = response(start+offset, b"config", b"--type=bool", b"--get", option.encode())
+            require(data in ((0, b"true\n", b""), (0, b"false\n", b"")), "archive config")
+            config[option] = data[1] == b"true\n"
+        require(config == {PRE: start == 1 or setting != "false", CASE: True}, "archive settings")
+    prior_state = {}
+    for label in sorted(snapshots, key=lambda k: snapshots[k]["command_start"]):
+        snap = snapshots[label]
+        packed = label == "packed"
+        files = {bytes.fromhex(n): bytes.fromhex(v) for n, v in snap["loose"].items()}
+        direct = {n: v[:-1] for n, v in files.items() if n in NAMES}
+        targets = {a: files[a][5:-1] for a in ALIASES if a in files}
+        require(set(files) == set(direct) | set(targets), "archive physical names")
+        for a, t in targets.items():
+            require(t in NAMES and files[a] == base.line(t), "archive alias bytes")
+        tips = packed_tips(bytes.fromhex(snap["packed_hex"]), [commit]) if packed else {}
+        expected_oid = ids["P"].encode() if label == "first" else commit
+        require((tips if packed else direct) == {
+            NAMES[0] if config[PRE] else order[0]: expected_oid}, "archive physical tip")
+        require(not packed or not direct, "archive loose survivor")
+        # v1 did not stat the two paths. Use the separate single-file control
+        # only to model possible access, then validate the actual lookup bytes.
+        paths = {}
+        for entry, oid in direct.items():
+            require(files[entry] == base.line(oid), "archive direct bytes")
+            control = archive["single_file_controls"][entry.hex()]
+            paths = {n: entry for n in NAMES if control["lookup"][n.hex()]}
+        i = snap["command_start"]
+        status, raw, err = response(i, b"for-each-ref", base.FIELDS.encode())
+        require(status == 0 and not err, "archived enumeration")
+        observed = base.inventory(raw, base.WIDTH[fmt])
+        physical = {**tips, **direct}
+        graph = dict(physical)
+        for a, t in targets.items():
+            entry = paths.get(t, t)
+            if entry in physical:
+                graph[a] = physical[entry]
+        require(observed == {n: (v, "commit") for n, v in graph.items()}, "archived inventory")
+        i += 1
+        for name in (*NAMES, *targets):
+            target = targets.get(name)
+            dangling = packed and lost_alias(
+                name, order, target, packed, tips, paths, commit, prior_state.get(name),
+                snap["loose"] == {a.hex(): snapshots["loose"]["loose"][a.hex()] for a in targets})
+            rev = response(i, b"rev-parse", b"--verify", b"--quiet", b"--end-of-options", name)
+            show = None if i+1 == len(rows) else response(i+1, b"show-ref", b"--verify", b"--quiet", name)
+            pair = read_pair(name, rev, show, direct=direct, paths=paths, tips=tips,
+                             targets=targets, observed=observed, commit=commit, pruned=packed,
+                             config=config, setting=setting, apple=True, dangling=dangling)
+            if label == "loose" and target in paths and paths[target] != target and pair["resolved"]:
+                prior_state[name] = "filesystem alias"
+            if pair["reader_disagreement"] or pair["revision"] == "dangling warning":
+                group = ("dangling" if show is None else
+                         "paired" if fixture in ORDERS else "single")
+                summary[group].append(dict(format=fmt, scenario=key, stage=label, name_hex=name.hex(),
+                                           revision_index=i, verification_index=i+1 if show else None,
+                                           packed={n.hex(): v.decode() for n, v in tips.items()}, **pair))
+            i += 1 if show is None else 2
+        if i < len(rows):
+            for a, t in targets.items():
+                symbolic(response(i, b"symbolic-ref", b"-q", b"--no-recurse", a), t)
+                i += 1
+        require(not packed or i == len(rows), "unconsumed packed commands")
+
+
+def replay(path):
+    with path.open("rb") as source:
+        raw = source.read(2*1024**2)
+    require(base.digest(raw) == ARCHIVE_SHA512, "unexpected archive digest")
+    archive = json.loads(raw)
+    require(archive["system"] == "Darwin" and archive["version"] == APPLE
+            and archive["schema"] == "reference-unicode-v1", "archive identity")
+    streams = {k: zlib.decompress(base64.b64decode(v)) for k, v in archive["streams"].items()}
+    require(all(base.digest(v) == k for k, v in streams.items()), "archive stream digest")
+    summary = dict(source=path.name, sha512=ARCHIVE_SHA512, paired=[], single=[], dangling=[],
+                   commands=dict.fromkeys(("config", "rev-parse", "show-ref", "for-each-ref", "symbolic-ref"), 0))
+    for fmt in base.WIDTH:
+        _, ids = base.catalog(fmt)
+        for key, scenario in archive["formats"][fmt]["scenarios"].items():
+            replay_scenario(archive, streams, fmt, ids, key, scenario, summary)
+    require([len(summary[k]) for k in ("paired", "single", "dangling")] == [8, 8, 4],
+            "archive event coverage")
+    require(summary["commands"] == {"config": 96, "rev-parse": 240, "show-ref": 236,
+                                    "for-each-ref": 84, "symbolic-ref": 64}, "archive reader coverage")
+    return summary
+
+
 def plans():
     for key, order in ORDERS.items():
         yield key, order, True
@@ -322,16 +509,79 @@ def compare_tracks(left, right):
     agreement = {}
     for label, snap in right["snapshots"].items():
         other = left["snapshots"][label]
-        agreement[label] = all(other[k] == v for k, v in snap.items()
-                               if k not in ("command_start", "command_end_exclusive", "reader_commands"))
+        offsets = {"command_start", "command_end_exclusive", "reader_commands"}
+        agreement[label] = all(other.get(k) == snap.get(k) for k in (other.keys() | snap.keys()) - offsets)
     return agreement
 
 
-def collect(report, executable):
+def summarize(report):
+    differences, incomplete, readers, warnings = {}, [], [], []
+    matches = 0
+    for fmt in base.WIDTH:
+        section = report["formats"].get(fmt, {})
+        for setting in ("default", "true", "false"):
+            for key in ORDERS:
+                name = setting+"/"+key
+                pair = fmt+"/"+name
+                comparison = section.get("pruning_controls", {}).get(name)
+                if comparison is None:
+                    incomplete.append(pair)
+                elif all(comparison.values()):
+                    matches += 1
+                else:
+                    differences[pair] = [stage for stage, ok in comparison.items() if not ok]
+        for key, scenario in section.get("scenarios", {}).items():
+            for stage, snap in scenario.get("snapshots", {}).items():
+                for name, q in snap.get("queries", {}).items():
+                    event = dict(format=fmt, scenario=key, stage=stage, name_hex=name)
+                    if q.get("reader_disagreement"):
+                        readers.append(event)
+                    if q.get("revision") == "dangling warning":
+                        warnings.append(event)
+    return dict(matching_tracks=matches, compared_tracks=matches+len(differences), differing_tracks=differences, incomplete_tracks=incomplete,
+                reader_disagreements=readers, dangling_warnings=warnings)
+
+
+def display(report):
+    summary = report["live_summary"]
+    print("Live pruning comparisons:", summary["matching_tracks"], "matched,",
+          len(summary["differing_tracks"]), "DIFFERED,", len(summary["incomplete_tracks"]), "incomplete")
+    for pair, stages in summary["differing_tracks"].items():
+        print("TRACK DIFFERENCE", pair, *stages)
+    for pair in summary["incomplete_tracks"]:
+        print("INCOMPLETE", pair)
+    print("Live reader disagreements:", len(summary["reader_disagreements"]),
+          "dangling warnings:", len(summary["dangling_warnings"]))
+    if "archive_replay" in report:
+        saved = report["archive_replay"]
+        print("MacBook archive replay only:", len(saved["paired"]), "paired and",
+              len(saved["single"]), "single-name disagreements,", len(saved["dangling"]), "warnings")
+
+
+def comparison_tests():
+    # Changing command offsets alone must not count as a storage difference.
+    left = {"snapshots": {"pruned": {"command_start": 100, "verified": True}}}
+    right = {"snapshots": {"pruned": {"command_start": 80, "verified": True}}}
+    require(compare_tracks(left, right) == {"pruned": True}, "track offsets")
+    right["snapshots"]["pruned"]["verified"] = False
+    controls = {"true/C02-0": compare_tracks(left, right)}
+    summary = summarize({"formats": {"sha1": {"pruning_controls": controls}}})
+    require(summary["differing_tracks"] == {"sha1/true/C02-0": ["pruned"]}
+            and len(summary["incomplete_tracks"]) == 11, "track summary")
+
+
+def collect(report, executable, archive):
     report["synthetic_rejections"] = response_tests()
     base.calls = base.volume = 0
     base.deadline = time.monotonic()+base.STAGE
     base.streams = report["streams"] = {}
+    comparison_tests()
+    report["synthetic_rejections"].extend(disagreement_tests())
+    report["synthetic_positive_controls"] = ["dangling tuple", "dangling physical gate",
+        "default and true reader disagreement in both formats", "quiet absence in both formats",
+        "track offsets, discrepancy and incomplete comparisons"]
+    if archive:
+        report["archive_replay"] = replay(archive)
     path = shutil.which(executable)
     require(path, "Git unavailable")
     git = Path(path).resolve(strict=True)
@@ -352,6 +602,7 @@ def collect(report, executable):
                     continue
                 require(not code and not err and out.startswith(b"git version "), "version")
                 report[name] = out.decode("ascii")
+            apple = report["system"] == "Darwin" and report["version"] == APPLE
             modern = report["version"].startswith("git version 2.50.1")
             require(modern or report["version"].startswith("git version 2.43.0"), "unprofiled Git")
             report["backend"] = "files query" if modern else "inferred from files layout"
@@ -368,7 +619,7 @@ def collect(report, executable):
                             with tempfile.TemporaryDirectory(dir=root) as folder:
                                 cwd = Path(folder)/fmt
                                 cwd.mkdir()
-                                trial(git, cwd, modern, section, ids, setting, order, result, retain)
+                                trial(git, cwd, modern, section, ids, setting, order, result, retain, apple)
                         except Exception as exc:
                             result.update(execution="FAIL", candidate="unavailable",
                                           outcome="unestablished", diagnostic=repr(exc))
@@ -380,6 +631,8 @@ def collect(report, executable):
                         left, right = (scenarios[name+suffix] for suffix in ("", "-fresh"))
                         if left["execution"] == right["execution"] == "PASS":
                             comparisons[name] = compare_tracks(left, right)
+                            if not all(comparisons[name].values()):
+                                left["candidate"] = right["candidate"] = "blocked"
                 section["counts"] = {k: sum(r["candidate"] == k for r in scenarios.values())
                                      for k in ("exact", "blocked", "unavailable")}
     finally:
@@ -400,10 +653,12 @@ def main():
         resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--git", default="git")
+    parser.add_argument("--replay-macos", type=Path, help="pinned reference-unicode-v1 MacBook JSON")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    report = dict(requirement="RCT-007", schema="reference-unicode-followup-v1", scope="exploratory",
+    report = dict(requirement="RCT-007", schema="reference-unicode-followup-v2", scope="exploratory",
                   execution="FAIL", started=base.now(), formats={}, system=platform.system(),
+                  archive_replay_requested=args.replay_macos is not None,
                   machine=platform.machine(), release=platform.release(), python=sys.version,
                   environment=base.ENV, repository_environment={"GIT_DIR": "."},
                   program_sha512=base.file_digest(Path(__file__)),
@@ -415,15 +670,17 @@ def main():
                   address_limit=base.ADDRESS_LIMIT, stream_encoding="SHA512 -> base64(zlib(bytes))")
     with args.output.open("x", encoding="utf8") as output:
         try:
-            collect(report, args.git)
+            collect(report, args.git, args.replay_macos)
             report["execution"] = "PASS"
         except Exception as exc:
             report["diagnostic"] = repr(exc)
             print(exc, file=sys.stderr)
+        report["live_summary"] = summarize(report)
         report["completed"] = base.now()
         json.dump(report, output, indent=2, sort_keys=True)
         output.write("\n")
-    print(report["execution"], args.output)
+    display(report)
+    print("Experimental execution", report["execution"], args.output)
     return int(report["execution"] != "PASS")
 
 

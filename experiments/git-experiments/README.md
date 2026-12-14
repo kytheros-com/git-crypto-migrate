@@ -646,7 +646,7 @@ SHA-512 digest.
 
 ```sh
 python3 experiments/git-experiments/reference_unicode_followup.py --git /usr/bin/git \
-  --output /tmp/reference-unicode-followup-run01.json
+  --output /tmp/reference-unicode-followup-v2-run01.json
 ```
 
 For SHA-1 and SHA-256, cross the initialized settings and local
@@ -686,3 +686,50 @@ A recognized collision, target spelling change or loss of resolution
 blocks the candidate even if the experiment completes. No alias lookup,
 later storage change or successful enumeration repairs a failed exact
 namespace check. See the [follow-up results](results/#unicode-symbolic-resolution).
+
+### Independent Unicode readers in v2
+
+Use the command above for the live MacBook run from the project root.
+For the Ubuntu publication run, also supply the optional archive argument
+shown below. Use a fresh output path. The pinned input is the original
+MacBook supplement, including its four failures.
+
+```sh
+python3 experiments/git-experiments/reference_unicode_followup.py --git /usr/bin/git \
+  --replay-macos experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-unicode.json \
+  --output /tmp/reference-unicode-followup-v2-replay-and-live.json
+```
+
+Replay checks the archive SHA-512 before parsing, validates stream
+digests, decodes exact arguments and responses and reconstructs the
+native IDs from the independent catalog. It checks all supplement
+snapshots including N03 and N04. The archived single-file controls
+supply evidence of possible pathname aliasing. No per-repository inode
+observation, recursive query or missing verification is synthesized.
+The optional replay runs before the live experiment. Its results appear
+only in archive_replay. Both modes run synthetic controls.
+
+The original follow-up incorrectly assigned a packed precomposed ID to
+the decomposed spelling. v2 checks the exact physical name and loose path
+identity separately. Only a successful, byte-validated rev-parse supplies
+a resolved ID. A quiet show-ref success supplies a boolean. Preserve
+enumeration, physical alias bytes and both symbolic outputs independently.
+For the unresolved alias, a quiet recursive miss or the exact physical
+target can be recorded. The original archive lacks this observation.
+
+The observed exception requires Darwin and the archived Apple Git build,
+default or true with both configuration booleans true, no loose direct
+entry or accessible direct path after pruning, only the precomposed name
+packed at C, precomposed alias targets and consistent enumeration. On
+the decomposed direct argument alone, accept rev-parse status 1 and
+show-ref status 0 with all four streams empty. Keep the missing resolution
+and record reader_disagreement. Other unexplained splits fail validation.
+The existing dangling warning has a separate gate. A recognized split
+blocks the candidate under OC-017 even when execution succeeds.
+
+The terminal and live_summary report matched, differing and incomplete
+pruning comparisons separately. A difference between completed tracks
+lists the affected shared stages and blocks both candidates. It does
+not itself fail execution. An invalid or missing run leaves the comparison
+incomplete and fails execution. The summary also lists live reader
+disagreements and dangling warnings separately from archived events.

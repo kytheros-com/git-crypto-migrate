@@ -422,3 +422,63 @@ result and show-ref status. Compare each with expected. The filesystem
 alias label establishes alternate path access without attributing every
 Git lookup to a particular internal code path. PASS describes execution
 only. This investigation leaves qualification and preflight open.
+
+### Unicode reader correction and v2 results
+
+The [v2 Ubuntu result](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-unicode-followup-v2.json)
+preserves the earlier v1 result under its original identity. The v1
+follow-up inferred a native endpoint from a differently spelled packed
+record. It would have rejected a recorded Apple Git response. The derived
+exists field in the old supplement came from show-ref. Reading that field
+alone obscured the disagreement.
+
+#### Archived MacBook replay
+
+The [original supplement](macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-unicode.json)
+contains the following responses to the identical full argument
+`refs/heads/cafe` followed by hex `cc81`. Both output streams were empty
+for each command. The single packed tip was the spelling ending in hex
+`c3a9`, at C. The decomposed name was absent from ordinary enumeration.
+
+| Command | Status | Observation |
+| --- | ---: | --- |
+| `rev-parse --verify --quiet --end-of-options NAME` | 1 | No native ID returned |
+| `show-ref --verify --quiet NAME` | 0 | Verification succeeded |
+
+The split occurred after pruning in both formats, initialized defaults and
+explicit true, and both C02 orders (eight cases). Both single-name cases
+N03 and N04 showed the same split under those settings (eight more).
+The four false/C02 warnings were separate. The archived harness stopped
+after rev-parse in each, leaving no alias1 show-ref response to replay.
+
+The digest-pinned replay validated 96 configuration reads, 84 ordinary
+enumerations, 240 revision lookups, 236 verifications and 64 immediate
+symbolic reads across all 24 original scenarios. In archive_replay,
+paired, single and dangling list events with zero-based command indexes.
+These are archived responses. The earlier failure dispositions stand.
+
+A separate review of the [primary MacBook evidence](macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-representation.json)
+also found the status split in C04-C02-0 at the first packed step in
+both formats. That record points to P before the second write, without
+the supplement's configuration reads. It lies outside the v2 exception
+and the supplement replay counts. The evidence does not identify the
+internal cause. A successful quiet verification supplies no native ID
+and cannot establish a byte-exact named vertex under OC-017.
+
+#### Live Ubuntu run
+
+All 24 repositories and 108 snapshots passed on Git 2.43.0. Both formats
+had 12 exact candidates. All 12 comparisons between retained and fresh
+tracks matched. None differed or remained incomplete. There were no live
+reader splits or dangling warnings. The run retained 2,370 Git invocations
+and 51 distinct compressed streams. The synthetic checks included the
+original 18 rejection controls and 52 additional rejections, plus positive
+controls for agreement, disagreement, dangling warnings and track reporting.
+
+See the [v2 recipe](../#independent-unicode-readers-in-v2) for report
+semantics. In queries, exact_vertex, lookup_path, physical_target,
+nonrecursive, recursive, enumerated_oid, resolved and verified preserve
+distinct observations. A null resolved value cannot acquire an ID through
+verification. The MacBook v2 run remains open, including the retained
+stage, repeatability across pruning tracks and the readers never reached
+by the original failed cases. No qualification or policy change follows.
