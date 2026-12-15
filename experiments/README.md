@@ -62,3 +62,7 @@ It can replay the original MacBook supplement alongside a fresh live run.
 [Complete physical reference discovery](git-experiments/#complete-physical-reference-discovery)
 investigates RCT-009. It compares blind Git scans, supplied-name queries
 and a bounded files-backend inspection against a predeclared inventory.
+
+[Physical object read isolation](git-experiments/#physical-object-read-isolation)
+compares physical object evidence with replacement and legacy graft
+interpretation under independently controlled reader environments.

@@ -742,3 +742,253 @@ conflict was found. DR-006 and OC-015 require the closure correction.
 OC-017 and OC-018 still require representability and a separately
 qualified storage contract. General exclusion safety, filesystem
 coverage and the accepted packed grammar remain open.
+
+#### MacBook v2 and comparison with Ubuntu
+
+The [Apple Git 2.50.1 run](macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-discovery-v2.json)
+completes the MacBook experiment. The outstanding questions above refer
+to the earlier Ubuntu publication. Both reports use the same program
+and helper hashes. Decompressing and hashing the streams, checking
+command sequences and lengths and comparing file bytes to both manifests
+gave the following totals per platform, combining SHA-1 and SHA-256.
+
+| Measurement | Ubuntu | MacBook |
+| --- | ---: | ---: |
+| Git calls | 5,466 | 5,820 |
+| Distinct streams | 331 | 434 |
+| Controls | 48 | 48 |
+| Scenarios passed with exact physical inventory | 118 | 118 |
+| Complete interpretations | 68 | 68 |
+| Captured and rejected | 50 | 50 |
+| Eligible / eligible with exclusions / blocked | 20 / 6 / 92 | 20 / 6 / 92 |
+
+The v2 forward closure check blocks required paths through excluded
+vertices even when the endpoint ID is correct. Independent exclusions
+remain possible. Packed names compare by unsigned bytes, including the
+80 before c3 a9 control. Neither correction changed any of the original
+106 dispositions on either platform. The manifests, observed physical
+inventories, logical graphs and admission results matched across builds.
+
+The table lists every unnamed operation whose status, stdout or stderr
+differed from H-local for each fixture in both formats. Ubuntu ran
+recognition, for-each-ref, show-ref with and without HEAD, and fsck.
+Apple Git also ran root enumeration and strict ref verification.
+
+| Fixture | Ubuntu | MacBook |
+| --- | --- | --- |
+| H-detached | None | for-each-ref --include-root-refs lost the HEAD symref field while retaining C |
+| M-dot | None | fsck exited 8 and refs verify --strict exited 255, both reporting badRefName |
+| M-lock | None | None |
+
+Strict verification also exited 255 with packedRefUnsorted for P-duplicate,
+P-conflict and P-order. It did not distinguish equal names from inversions
+by error category. In P-peel every applicable unnamed command on both
+platforms exited zero with empty stderr despite the wrong peeled ID.
+Root enumeration added ORIG_HEAD in U but still missed MERGE_HEAD.
+Both pseudorefs passed supplied-name verification on Apple Git.
+
+Thus even all seven observations together cannot identify the extra
+a.lock file. A supplied-name existence success cannot repair discovery.
+OC-018 still calls for separately specified physical coverage. Account
+for unexpected files even when they resemble lock files, validate packed
+ordering and peeling against native tag edges, and reconstruct HEAD and
+symbolic closure independently. These runs establish neither a general
+files-backend specification nor formal qualification.
+
+## object-isolation-v1
+
+The [Ubuntu 24.04.5 VM Git 2.43.0 report](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-object-isolation.json)
+passed exploratory execution. See [recipe, manuals and MacBook command](../#physical-object-read-isolation).
+There were 4,855 Git calls, 428 distinct compressed streams, 6,493,244
+cumulative command stream bytes, 68 distinct parsed tables and 26 controls
+per format. The following counts were identical for SHA-1 and SHA-256.
+
+| Observation | Per format |
+| --- | ---: |
+| Cases passed / reader groups | 41 / 150 |
+| Complete all-object inventories / exact all-object body batches | 150 / 150 |
+| Requested batch physical / substituted / unestablished / rejected | 118 / 30 / 1 / 1 |
+| Requested batch-check metadata matching / differing / rejected | 127 / 22 / 1 |
+| Original reported ID paired with substitute bytes | 32 rows |
+| Individual raw requests returning substitute bytes | 29 |
+| rev-list parent maps matching / altered / rejected | 97 / 48 / 5 |
+| log parent maps matching / altered / rejected | 97 / 48 / 5 |
+| Object closure matching / altered / rejected | 110 / 35 / 5 |
+| Recursive peel matching / altered / rejected | 146 / 2 / 2 |
+| Eligible / eligible excluding replacement semantics | 1 / 22 |
+| Rejected by conservative graft profile / unsupported metadata | 10 / 8 |
+
+### What the readers established
+
+The full local catalog of 24 objects includes unreachable objects.
+Both --batch-all-objects modes returned physical results even when the
+ordinary control demonstrably applied replacements. This agrees with
+the documented [cat-file exception](https://git-scm.com/docs/git-cat-file/2.43.0).
+Its success under enabled behavior cannot demonstrate suppression.
+
+Requested --batch behaved differently. In O-equal, the header named x
+and reported a three-byte blob. The body was y, which rehashed to y.
+The individual blob request also returned y. In R-message the replacement
+commit retained the same length and native relationships. In eight
+enabled cases per format the entire requested --batch-check output
+matched physical metadata despite substitution in --batch. Size and type
+alone therefore miss real substitutions. The individual -t and -s
+answers can reflect the substitute. In O-cross the returned type was tree,
+the batch body was that tree and an explicit blob request failed. No
+cross-type support is inferred.
+
+Requested batches, the individual body and the parent walks reflected
+recursive substitution in N-chain. The same requested commit ID reached
+the final reversed-parent body. The cycle triggered replacement depth
+errors. No general recursion bound is inferred. R-named retained the
+replacement object as an independent ordinary root. Its presence in
+scope is independent of the excluded replacement relationship.
+The three P cases and loose R-set showed the same substitution and
+suppression outcomes despite differences in pack and ref storage.
+
+Full-ID rev-parse without peeling retained the spelling when successful.
+The two tag cases changed the recursive peel. Raw tag parsing separately
+preserved the immediate tag target and declared type. Parent order and
+tree labels require similar care. R-order changed the ordered parent
+lists without changing the closure set. O-mode and O-name changed tree
+bytes while leaving the set of reachable IDs unchanged.
+
+Across the 150 groups per format, comparing the requested batch with
+both ordered parent walks and the explicit-root object closure gave
+
+| Requested bodies | Traversal matched | Traversal altered | Traversal rejected |
+| --- | ---: | ---: | ---: |
+| Physical | 85 | 30 | 3 |
+| Substituted | 7 | 23 | 0 |
+| Unestablished or rejected | 0 | 0 | 2 |
+
+Traversal agreement means only agreement on the measured outputs.
+Never recover authoritative structural relationships from log, rev-list,
+revision interpretation, ref displays, pretty printing or fsck. Parse
+the type-specific bytes after independently validating length, exact
+identity and native hash. Preserve the order and labels of occurrences.
+The inventory and closure have separate completeness checks.
+
+### Controls and combined behavior
+
+- R-set and O-equal demonstrated active substitutions. The environment
+  switch alone, global option alone and both together restored physical
+  requested reads. Directing just the graft file to the empty file left
+  substitution active. In E-alternate the default environment ignored
+  the alternate namespace, explicitly selecting it activated replacement,
+  and suppression with that namespace still selected restored physical
+  bytes. The default alone would have been an inadequate positive control.
+- All seven G cases kept authentic commit bodies with changed parents
+  under enabled behavior. Replacement suppression alone left grafted
+  history in effect. In G-order neither switch alone nor the combination
+  restored native parent order. Pointing GIT_GRAFT_FILE to the controlled
+  empty file did. This is an executable observation. No reviewed manual
+  provided a portable isolation contract for that redirection.
+- In X-different and X-ancestor, enabled traversal matched the combined
+  model. In X-same the returned M body had replacement parents L and Q,
+  while rev-list and log showed graft parents R and L. Either graft model
+  alone fits those walks. The body supplies independent evidence of
+  replacement. With just the empty-file override the walks showed L and Q.
+  With replacement suppression alone they showed R and L. With both
+  forms of isolation they showed physical L and R. This does not define
+  a general precedence rule.
+- Even an empty graft file triggered a deprecation hint on some commands.
+  The baseline pilot established its exact C-locale digest before the
+  publication run. It is retained in stderr. A successful status with a
+  bad graft diagnostic has a different meaning.
+- In all 41 isolated groups per format, the requested batches reproduced
+  all 24 physical bodies and ordered native edges. The isolated parent
+  maps and closure matched the physical oracle. This bounded result
+  supports the proposed inventory and requested reads with explicit
+  isolation and independent checking. It does not establish global
+  admissibility. In M-missing even isolated for-each-ref still failed.
+
+### Rejection and open qualification
+
+M-missing returned a missing row for the physically present original
+in the enabled batch and failed several individual reads and walks.
+M-invalid warned about the replacement name. M-absent could leave ordinary
+reads apparently intact. M-bad-graft and M-short emitted bad graft data
+diagnostics even on successful commands. M-parent broke traversal and
+fsck while physical bodies remained recoverable. Reject all six cases,
+the cycle and the cross-type substitution under this experimental policy.
+Unexplained diagnostics, failed required reads, incomplete inventory,
+unverified relationships or ineffective isolation also block admission.
+
+The clean baseline is eligible within this measurement. Well-formed
+same-type replacements can be excluded only if independently inventoried,
+isolated and harmless to all required operations. This includes preserving
+an independently named substitute as an ordinary object. Neither
+replacement refs nor their effective semantics are migrated here.
+The candidate conservatively rejects repositories with legacy graft
+files even after successful redirection. This choice is narrower than
+DR-027, which allows exclusion when justified. Inventoried exclusion
+requires independent evidence of noninterference. Actual admission still
+requires the other gates, including the OC-018 contract for discovering
+physical references.
+
+No direct contradiction was found among DR-005, DR-027, RC-007 and
+RCT-010. A future qualification profile should separately specify
+per-reader controls, the allowed diagnostic byte sequences, treatment
+of alternate namespaces, the legacy graft rejection or isolation rule,
+and checks for affected and independent roots. RC-007's inventory probe
+alone cannot validate a subsequent requested read. RCT-010's original
+bytes and native-edge requirement or safe rejection remains essential.
+
+Apple Git 2.50.1 remains unmeasured for RCT-010. Check actual variable
+handling, advice text, cycle and malformed-input responses, nested tag
+and replacement behavior, storage equivalence and combined precedence.
+An Apple diagnostic outside the pinned profile requires review. No
+general conclusion follows for other builds, delta layouts, external
+stores, alternative reference backends or arbitrary metadata combinations.
+
+### Decoding the evidence
+
+Compact sorted JSON contains metadata commands, executable identity and
+digests, program and inventory-helper hashes, platform and bounds.
+Each command carries a one-based sequence, argv, profile, observed_status
+and stream keys. Use the profile's environment as a complete mapping,
+replace `<root>` with the disposable working directory's parent, and add
+GIT_DIR=. for repository commands. The parent is a placeholder to avoid
+relying on ephemeral machine paths. Profile flags already occur in argv.
+Metadata commands run outside any repository.
+
+For stdin, stdout, stderr, catalog payload_sha512 and file-map values,
+use the same decoding rule with the loaded report.
+
+```python
+import base64, hashlib, json, zlib
+data = zlib.decompress(base64.b64decode(report["streams"][key], validate=True))
+assert hashlib.sha512(data).hexdigest() == key
+```
+
+- `formats[fmt].ids` links fixture labels to native IDs. `objects` maps
+  each ID to type, length, payload digest, ordered labeled structure and
+  child IDs. Arrays preserve occurrence order. Tree names are hex.
+- Each case's plan gives selected roots, focus, replacement namespace
+  and map, graft text and proposed parents, unsupported classification
+  and storage recipe. `pristine` and group `before` and `after` map file
+  paths to exact byte streams. Pack details accompany packed cases.
+  `models` lists hypotheses including the native closure. Null denotes an
+  unavailable prediction. Matching model lists can overlap.
+- Group `mixed_rows`, `check_rows` and `all_bodies_rows` index
+  `report["tables"]`. To verify a key, hash
+  `json.dumps(rows, sort_keys=True).encode()` with SHA-512.
+  For the all-object walk, requested is the expected ID at that sorted
+  position. No name list was sent. For requested reads use stdin.
+  Compare requested, reported and rehashed IDs, metadata, structure and
+  expected edges. Metadata-only answers have no body. An individual
+  explicit-type request has no reported ID and its length is measured.
+  See the separate -t and -s calls. Failure rows may be partial.
+- `comparison` orders requested payload, rev-list parents, log parents,
+  object closure and peel. `native_edges` requires reconstruction from a
+  verified requested batch. The individual and mixed model lists,
+  observed maps, raw commands, failed and diagnostics fields separate
+  substitution, rejection and uncertainty. Short diagnostic categories
+  are observational. Only the pinned notice is allowed by the positive
+  evidence gate.
+- The case-level replacement and graft results record positive-control
+  comparisons. They cannot qualify arbitrary metadata. `candidate_profile`
+  selects both for non-graft cases and isolated for graft evidence.
+  `candidate_evidence` reports the reader gate separately from the
+  conservative admission decision and experimental execution.

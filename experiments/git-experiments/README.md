@@ -1,3 +1,5 @@
+[Physical object read isolation (RCT-010)](#physical-object-read-isolation)
+
 [Complete physical reference discovery (RCT-009)](#complete-physical-reference-discovery)
 
 [HEAD and exact reference representations (RCT-007)](#head-and-exact-reference-representations)
@@ -760,7 +762,7 @@ for OC-017 preflight or supplies a snapshot commitment.
 
 Use Python 3.10+ and transfer both `reference_discovery.py` and
 `reference_state.py` unchanged. Run from the project root on the MacBook
-with a new output file. This run is outstanding.
+with a fresh output filename for repeats. See the [MacBook comparison](results/#macbook-v2-and-comparison-with-ubuntu).
 
 ```sh
 python3 -B experiments/git-experiments/reference_discovery.py --git /usr/bin/git \
@@ -953,3 +955,228 @@ unsupported types, overflow and false completeness. Reader response
 differences remain observations. Missing capture, fixture or graph
 disagreement, unexpected admission, broken positive enumeration,
 malformed framed responses and resource failures fail execution.
+
+## Physical object read isolation
+
+RCT-010 asks whether readers can enumerate every local native object,
+retrieve its exact body and independently reconstruct ordered relationships
+when replacement refs or legacy grafts are present. A second question is
+whether the same controls also restore Git's traversal. See
+[Ubuntu findings and evidence decoding](results/#object-isolation-v1).
+
+Apply [DR-005, 006, 019 and 027](../../docs/design-requirements.md),
+the [native graph](../../docs/mathematical-model.md),
+[OC-001–008 and 015–018](../../docs/git-object-codecs.md),
+[RC-003–008 and RCT-010](../../docs/runtime-capability-requirements.md)
+and [VR-015-03 and VT-017](../../docs/verification-requirements.md).
+This exploratory measurement informs implementation qualification,
+mandatory local runtime tests, verification of each operation and
+independent transformation verification. Each remains a separate
+obligation. No migration, signing, active repository access, RCT-008
+or preservation of effective histories. Fixtures are quiescent during
+observation and constructed under exclusive control.
+
+### Reproducing RCT-010
+
+Use Python 3.10+ and transfer both `object_isolation.py` and
+`object_inventory.py` unchanged. The latter is loaded privately. Its
+source and the isolation of other programs are unchanged. The executable
+version gates are Linux Git 2.43.0 and Darwin Git 2.50.1 (Apple Git-155).
+From the project root, the outstanding MacBook command is
+
+```sh
+python3 -B experiments/git-experiments/object_isolation.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-object-isolation.json
+```
+
+The Ubuntu publication command was
+
+```sh
+python3 -B experiments/git-experiments/object_isolation.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-object-isolation.json
+```
+
+Use a new output name for repeats. Exit 0 means experimental PASS, 1
+indicates failure and 2 covers CLI and output creation errors. A baseline
+failure stops dependent cases for that format. Inspect the raw evidence
+even on failure.
+
+### Documentation and control boundaries
+
+The references are the upstream
+[2.43.0 manuals](https://github.com/git/git/tree/v2.43.0/Documentation)
+and [2.50.1 manuals](https://github.com/git/git/tree/v2.50.1/Documentation)
+with .txt and .adoc extensions respectively. Apple build behavior is
+pending direct evidence.
+
+- [git](https://git-scm.com/docs/git) and
+  [git-replace](https://git-scm.com/docs/git-replace) describe global
+  --no-replace-objects and the equivalent GIT_NO_REPLACE_OBJECTS setting
+  in both profiles. The option goes before the subcommand. Replacement
+  is normally same-type, with forced exceptions. Reachability operations
+  such as fsck have exceptions to replacement processing. Test the actual
+  invocation. [git-config](https://git-scm.com/docs/git-config) also
+  documents core.useReplaceRefs. Leave this at the clean default.
+- [Repository layout](https://git-scm.com/docs/gitrepository-layout)
+  separates refs/replace from deprecated info/grafts. A graft line gives
+  a commit followed by its proposed parents. A lone ID removes all parents.
+  The replace command's --graft mode would create a new commit and a
+  replacement ref. The experiment writes legacy lines directly instead.
+- [cat-file](https://git-scm.com/docs/git-cat-file) documents batch
+  framing and the as-stored behavior of --batch-all-objects in
+  [2.43.0](https://github.com/git/git/blob/v2.43.0/Documentation/git-cat-file.txt)
+  and [2.50.1](https://github.com/git/git/blob/v2.50.1/Documentation/git-cat-file.adoc).
+  That exception does not extend to arbitrary requested batches.
+  Explicit type requests can also dereference objects. Rehash every
+  body. No pretty printing, text conversion, filtering or mailmap.
+- [rev-parse](https://git-scm.com/docs/git-rev-parse) checks a full
+  spelling and recursive peeling. [rev-list](https://git-scm.com/docs/git-rev-list)
+  and [log](https://git-scm.com/docs/git-log) describe history walks
+  and formatting, including parent rewriting. [for-each-ref](https://git-scm.com/docs/git-for-each-ref)
+  observes named tips and types. [fsck](https://git-scm.com/docs/git-fsck)
+  supplies supplementary diagnostics only.
+- [init](https://git-scm.com/docs/git-init),
+  [update-ref](https://git-scm.com/docs/git-update-ref),
+  [pack-refs](https://git-scm.com/docs/git-pack-refs),
+  [pack-objects](https://git-scm.com/docs/git-pack-objects) and
+  [verify-pack](https://git-scm.com/docs/git-verify-pack) supply the
+  fixture operations described below. The narrow direct fixture writes
+  are experimental construction only.
+
+No portable suppression contract for GIT_GRAFT_FILE or namespace
+selection contract for GIT_REPLACE_REF_BASE was found in the reviewed
+manuals. Both are implementation probes. Upstream
+[2.43 environment setup](https://github.com/git/git/blob/v2.43.0/environment.c)
+and [2.50 setup](https://github.com/git/git/blob/v2.50.1/setup.c) read
+these variables. See the corresponding names in
+[2.43 environment.h](https://github.com/git/git/blob/v2.43.0/environment.h)
+and [2.50 environment.h](https://github.com/git/git/blob/v2.50.1/environment.h).
+The metadata probe records rev-parse --local-env-vars. Listing a variable
+does not specify its semantics. Treat neither probe as production authority.
+
+### Native oracle and 41 fixtures per format
+
+For each case initialize a fresh synthetic bare repository with an empty
+template, HEAD at main and explicit native format. Use the files default
+on 2.43 with exact paths checked, request and query files on Apple Git.
+Build 24 objects without Git. Frame each as ASCII type, space, decimal
+length, NUL and exact body, then hash with SHA-1 or SHA-256. An independent
+parser checks the declared edges against the raw bodies. Preserve tree
+mode, name bytes, position and binary child ID, commit tree and ordered
+parents, and immediate tag target and declared type. This parser handles
+the narrow generated grammars only.
+
+Four blobs include equal-length binary x and y, a longer value and an
+unreachable spare. Four trees vary name, child and mode. A is a root,
+L and R descend from A, M merges L then R, and Q is a separate root.
+Other commits are replacement candidates. Main and a lightweight tag
+name M. A nested tag names outer → inner → M. The baseline physical
+closure contains ten objects. R-named adds a branch at the substitute.
+The full local inventory always includes all candidate bodies and spare.
+
+Write compressed native frames exclusively under objects in the temporary
+fixture. Where required, pack the entire explicit ID list before metadata
+installation, with one thread and no delta search. Check pack membership,
+index and pack checksums, entries and extents through the inventory helper,
+then remove only the generated loose copies. Check the sorted inventory
+and read back all bodies through --batch, comparing exact bytes, lengths,
+types and native hashes before installation. Record pristine files.
+Install literal replacement refs by update-ref --no-deref except for the
+missing target, which needs a direct loose write. Use fixed synthetic
+paths only. Directly install any graft record. Validate exact loose and
+packed bytes, including the nested peel and absence of pruned copies.
+Capture every regular repository file before and after each reader group,
+including config, refs, grafts and object storage. Require identical maps
+throughout the observations.
+
+| Family | Count | Variants |
+| --- | ---: | --- |
+| B | 1 | Clean positive baseline |
+| R | 9 | Message, tree, different parent, root gains parent, commit becomes root, changed merge set, reversed merge order, indirect ancestor A, independently named substitute |
+| O | 8 | Equal and different blob lengths, tree name, child and mode, outer and intermediate tag changes, unsupported blob to tree |
+| N | 3 | M → msg → reverse, independent M and L replacements, bounded M ↔ msg cycle |
+| P | 3 | Repeat R-set with loose refs and packed objects, retained loose plus packed refs and loose objects, pruned packed refs and packed objects |
+| G | 7 | Suppress L's parent, add Q to A, change R's parent, add merge parent to L, remove or reverse M's parents, redirect L to R |
+| X | 3 | Replace M and graft L, both affect M, replace L beneath grafted M |
+| E | 1 | Only refs/experiment/ contains the M replacement |
+| M | 6 | Missing substitute, invalid original spelling, absent original, malformed graft, missing parent, truncated graft parent |
+
+R-set with default loose storage is the P control. N-chain tests a
+specific two-hop substitution only. Models keep requested vertex IDs
+while replacing outgoing relationships. Compute physical, single-step
+and, when distinct and finite, recursive hypotheses. Also compute graft
+parent overrides alone and combined with replacement. Preserve all
+matching models separately for each result, including ties. X-same
+does not select a precedence rule in advance. Unmatched results remain
+unestablished. The actual native graph is reconstructed only from
+identity-checked bodies and compared to the independently declared
+closure, regardless of which effective hypothesis matches.
+
+### Reader and environment matrix
+
+Each group runs 14 commands. Use full IDs in sorted catalog order for
+both mixed batches, including affected originals, substitutes and
+unaffected controls. Compare the following observations separately.
+
+- cat-file --batch-all-objects with --batch-check and with --batch,
+  requested --batch and --batch-check, individual -t, -s and explicit
+  type body at the focus ID.
+- rev-parse --verify at the focus and at the nested tip with ^{}.
+  rev-list --parents and log --format=%H:%P use the explicitly named
+  commit tips. rev-list --objects --no-object-names and fsck use the
+  ordinary root IDs including the nested tag. No --all walk or implicit
+  replacement roots. Compare commit parent lists in order and object
+  closure as a set. for-each-ref separately observes the whole namespace.
+- Logs, walks, peeling, type, size, ref enumeration and fsck never
+  establish raw native edges. Even a matching requested batch header
+  must be checked against the hash of the returned body.
+
+Profiles start with a rebuilt environment. The private inventory helper
+gets the selected mapping only during the call. No parent Git variables
+are copied. Keep C locale, private HOME and temporary storage, a discovery
+ceiling, system and global configuration and system attribute suppression,
+no prompting, empty allowed protocols, optional locks off and lazy fetch
+disabled where supported. There are no remotes, alternates, promisor
+stores, hooks or configured external filters. No network dependency.
+
+| Profile | Replacement controls | Legacy graft input |
+| --- | --- | --- |
+| enabled | Environment switch absent, no flag | Default |
+| env | GIT_NO_REPLACE_OBJECTS=1 | Default |
+| option | --no-replace-objects only | Default |
+| both | Both switches | Default |
+| empty | Neither | GIT_GRAFT_FILE=info/empty |
+| isolated | Both switches | GIT_GRAFT_FILE=info/empty |
+| alternate | GIT_REPLACE_REF_BASE=refs/experiment/ only | Default |
+| alternate-off | Same base with environment suppression | Default |
+
+Setup uses env. Every case runs enabled, both and isolated. Graft cases
+also run env. R-set, O-equal, G-order, X-different and X-same run the
+first six profiles. E-alternate adds the last two. The empty file is
+created and checked inside each repository. Only the exact SHA-512 of
+the C-locale deprecation notice measured in the Ubuntu empty-file pilot
+is accepted as benign. A different Apple diagnostic needs independent
+review. Raw stderr remains available. A positive control must first
+show substituted bodies or grafted ancestry before inferring suppression.
+Inherent insensitivity is a separate observation.
+
+### Bounds and rejection controls
+
+The matrix has 150 groups per format, or 4,200 reader calls total.
+Allow 7,000 direct calls including setup, 360 seconds for the invocation
+window, 10 seconds per call and two seconds for process-group cleanup.
+Cap stdin and each output at 512 KiB per call and cumulative command
+streams at 32 MiB. Limit individual child file writes and snapshot reads
+to 2 MiB, Linux child address space to 512 MiB, and check 512 entries
+and 8 MiB apparent temporary size after calls. There is no Darwin address
+cap, OS sandbox, global descendant or memory quota or hard filesystem
+cleanup deadline. Fixed fixtures and a trusted executable are essential.
+
+Each format runs 26 controls covering physical identity, both directions
+of substitution, equal size, type, size and reported ID faults, parent
+order, labeled tree and tag edges, missing and extra inventory, framing,
+changed ancestry, incomplete evidence, unknown diagnostics, inactive
+positive controls and inherited feature variables. Supported cases require
+baseline integrity and adequate isolated evidence. Unsupported negative
+cases preserve rejection and observations without inferring general
+recursion, metadata or diagnostic semantics.
