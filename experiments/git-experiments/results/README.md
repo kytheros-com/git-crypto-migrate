@@ -1334,3 +1334,142 @@ The private root was removed and repeat output creation refused.
    production pack reader. RC-008 and OC-015–018 still require a complete
    backend contract. Review RC-004–005 and RCT-011–012 isolation,
    observation and resource gaps separately.
+
+## physical-inventory-experiment-v1
+
+[Ubuntu Git 2.43.0 evidence](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-physical-inventory.json)
+· [Method and reproduction](../#physical-inventory)
+· [Offline audit](../audit_physical_inventory.py)
+
+**Experimental PASS. Production admission rejected. Qualification
+unestablished.** The initial Linux x86-64 VM completed all three
+priorities for both formats. No supported live fixture exposed an
+independently validated logical object absent from both ordinary Git
+interfaces. This result is limited to the enumerated synthetic cases.
+
+| Measurement | SHA-1 | SHA-256 |
+| --- | ---: | ---: |
+| Priority rows (1 / 2 / 3) | 6 / 5 / 1 | 6 / 5 / 1 |
+| Frozen storage variants | 18 | 18 |
+| Captures measured with Git | 13 | 13 |
+| Inspection rejections before Git | 5 | 5 |
+| Physical occurrences in measured captures | 172 | 172 |
+| Logical object observations | 155 | 155 |
+| Enumerated and found by exact ID | 155 | 155 |
+| Observed hidden objects | 0 | 0 |
+| Synthetic rejection checks | 66 | 66 |
+
+Counts sum repeated catalogs across fixtures. In the standard nonempty
+catalog ten of thirteen logical objects were reachable. The loose and
+pack overlap gave sixteen occurrences, while overlapping packs gave
+twenty-four. Both yielded thirteen logical IDs. Whole, disjoint, mixed,
+loose, OFS_DELTA and REF_DELTA storage agreed with the oracle. Empty
+captures returned no objects. Every live disposition set was empty.
+
+The 80 Git commands comprised two build probes and three commands per
+capture. The report contains 159 distinct compressed streams and 89,315
+cumulative command stream bytes. Peak sampled apparent temporary storage
+was 152,907 bytes. The archive is 1,613,193 bytes. No resource failure
+was observed. The private root was gone after execution. Exclusive
+creation refused an existing output. All six independent prerequisite
+wait statuses matched expectations. No candidate fatal trap was observed.
+This retains the RCT-011 gaps in complete attempt observation, hard
+aggregate resource enforcement and cleanup timing.
+
+### Physical rejections and synthetic policy observations
+
+Withholding the single-object pack index blocked ingestion even though
+the selected history remained loose. The orphan index, truncated pack,
+unindexed duplicate and loose ID mismatch also failed before Git in
+each format. These observations establish rejection only. They say
+nothing about Git's behavior against the rejected storage. A conflicting
+same-ID pair, incomplete observations and timeout classifications were
+injected controls. No collision or actual timeout was required.
+
+For the policy controls, model absence of one known unreachable blob
+using the inspected catalog. Exclusion left it in resolution. Comparing
+the smaller catalog with that case yielded identical final scope and
+snapshot, but a previously unique scoped prefix acquired a second
+repository match. The fixed one-digit test policy used `2` for SHA-1
+and `B` for SHA-256. The scoped matches began `273f43` and `baa653`,
+and the excluded matches began `2d3ceb` and `bd0d19` respectively.
+Both metadata and blob probes reported ambiguity. The excluded full
+ID alone produced preservation without a retained occurrence. Mixed-case
+scoped full IDs remained unique and over-width inputs were ignored.
+These fixed token probes do not qualify a production text scanner.
+
+Inclusion of the merge and its hidden parent produced the same ten
+vertices as selecting main, with different approved roots. Omitting
+the parent's decision or excluding that parent failed. A parent already
+required by the base closure could not receive an exclusion. With no
+selected main or base roots, exclusion gave zero scoped objects and
+inclusion gave one. No synthetic finding authorizes a hidden-object
+storage profile.
+
+### Stale authorization and verification boundaries
+
+| Mutation | Commitments changed | Simulated validation and execution |
+| --- | --- | --- |
+| Duplicate copy or whole-to-OFS repack | Physical | Reject old approval |
+| Changed ordinary profile or discovery of a required parent | Physical | Reject old approval |
+| Additional unreachable logical ID | Resolution and physical | Reject old approval |
+| Deselect main with actual HEAD unchanged | Snapshot and physical | Reject old approval |
+| Model absence and explicit exclusion of an existing unreachable ID | Physical, plus changed action list | Reject old approval |
+| Change EXCLUDE to INCLUDE | Snapshot and physical, plus changed action list | Reject old approval |
+| Withhold pack index | Complete physical commitment unavailable | Reject before commitment |
+
+Each gate also rejected independent substitution of each of the three
+digests and action-only tampering. The header deliberately propagates
+snapshot and resolution changes into the physical commitment. Tests
+of individual binding fields isolate that dependency from genuine
+repository mutations. Historical controls distinguished recorded-only
+checking, indeterminate required evidence, an independently supplied
+matching fixture census and a contradictory census. Real contemporaneous
+historical completeness requires evidence beyond this simulation.
+
+### Evidence review
+
+The root contains `formats`, `commands`, `streams`, runtime identity,
+module digests, probe statuses and bounds. Decode each stream with
+strict base64 and zlib, then verify its raw SHA-512 key. Commands have
+one-based sequence numbers and input, output and error keys. Each
+format separates oracle objects and construction order from `runs`.
+Each run has original file keys, physical snapshots and either a rejection
+or inspection evidence, exact copy extents, a command range, responses
+and a live result. `controls.rows` lists cases and rejection reasons.
+`controls.states` includes baseline references as well as hypothetical
+inputs. Inspect `inputs.mode` to distinguish their origins. V denotes the
+final native closure. Each commitment links to its own raw stream.
+
+The offline audit recomputed stream and module digests, native object
+identities, index IDs and physical extent counts, command order and
+expected byte streams, set equations, snapshot framing, both collection
+digests and simulated approval hashes. It checked classification outcomes
+and replayed rejection logic. Fixture regeneration and control replay
+reuse experiment code. The independent checks use separate byte,
+index, graph and commitment calculations. The audit rejected temporary
+copies altered in stream content, sequence, physical count, exclusion
+set, decision, rejection status, missing negative control and commitment.
+The published archive remained unchanged.
+
+### Assurance and complexity review
+
+No normative edit is proposed from these results. RC-010 allows the
+tested profile to require equality between the logical and discovered
+sets. DR-040 consequently had no live case here. A concrete supported
+exception remains unestablished. Unexpected absence must block admission.
+The RCT-011 full-body alternative cannot eliminate RC-010's independent
+full-ID observation. Operational independence of the gates, complete
+storage characterization beyond this restricted grammar, faithful views,
+actual signed approvals, verifier independence, historical evidence
+and the earlier isolation gaps remain open.
+
+No new external dependency was needed. The restricted inspection and
+ordinary Git profiles require no recovery path, index creation tool,
+alternate reader, history walker or collective approval mechanism.
+A production profile guaranteeing full visibility can check an empty
+disposition set without implementing recovery. Keep complete independent
+physical accounting, full-ID lookup, conservative resolution and all
+three commitment checks. The Python fixture pack builder, duplicate
+comparison implementations and fault injection serve experimentation.
+They need no place in the ordinary migration path.

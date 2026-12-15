@@ -1,3 +1,5 @@
+[Physical inventory (RCT-015)](#physical-inventory) · [Ubuntu results](results/#physical-inventory-experiment-v1)
+
 [Isolated object capture (RCT-011 follow-up)](#isolated-object-capture) · [Results](results/#execution-capture-v1) · [Platform](../../docs/platform-requirements.md)
 
 [Defensive execution isolation (RCT-011)](#defensive-execution-isolation) · [Results](results/#execution-isolation-v1)
@@ -1525,3 +1527,124 @@ assessments use the earlier experiments, without replaying writes here.
 RC-008 lists candidates. No unique minimal ref command set is qualified
 while OC-018 discovery and representability remain open. Reducing the
 command set must preserve independent checks and stage-specific gates.
+
+# Physical inventory
+
+The [RCT-015 experiment](physical_inventory.py) follows the
+[three-priority proposal](physical-inventory-proposal.md). The
+[Ubuntu results](results/#physical-inventory-experiment-v1) distinguish
+actual Git observations, independently inspected storage, synthetic
+decision controls and application admission. See DR-039–040, the
+[inventory model](../../docs/mathematical-model.md#physical-inventory-and-disposition),
+[AF-026–027](../../docs/artifact-formats.md#physical-evidence-and-individual-dispositions),
+OC-019, RC-007/010, RCT-005/011/015, VR-024 and VT-036–037.
+
+## Reproducing RCT-015
+
+Use the [Linux reference installation](../../docs/platform-requirements.md)
+with physical_inventory.py, execution_capture.py, execution_isolation.py,
+object_isolation.py and object_inventory.py together. From the project
+root the publication and offline check commands are
+
+```sh
+python3 -B experiments/git-experiments/physical_inventory.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-physical-inventory.json
+python3 -B experiments/git-experiments/audit_physical_inventory.py \
+  experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-physical-inventory.json
+```
+
+Use a fresh path in both commands for repeats. Exclusive creation failure
+or CLI misuse exits 2, failed exploration exits 1 and experimental PASS
+exits 0. Run the [auditor](audit_physical_inventory.py) with assertions
+enabled on this trusted experimental archive only. It has no Git calls.
+It checks specific reference outcomes and bound module identities.
+Changes require review before comparing a later run.
+
+Retain the [RCT-011 controls](#safety-boundary-before-git) including all
+six prerequisite children, executable and environment checks, child
+Landlock and seccomp restrictions, process groups and bounded pipes.
+Only two build probes run outside the captures. Git gets no write
+grant to any repository. The supervisor builds frozen synthetic subjects
+and separate private copies. No original-source Git invocation, repairs,
+reconstructed indexes, external services or signing infrastructure.
+Limits are 180 seconds, 256 Git invocations, ten seconds per invocation,
+two seconds for process-group cleanup, 512 KiB per command stream,
+32 MiB cumulative command streams, 512 MiB child address space, 2 MiB
+per file, 512 temporary entries and 8 MiB sampled apparent temporary
+storage. Serialized evidence has a separate 32 MiB ceiling. These
+fixture limits establish no production object-count cutoff.
+
+## Physical inspection and discovery
+
+Use the [capture study grammar](#physical-evidence-and-minimal-capture)
+and its direct fixture construction. Check the initial oracle independently
+against source layout, config, loose frames, original index and pack
+checksums, IDs, entry extents, CRCs, compression and known two-level
+delta instructions. Retain the original path and offset of each copy,
+including immediate delta base extent. Reconcile counts by logical ID
+and compare decoded frames for overlapping copies. Preserve frozen
+source snapshots even for negative fixtures. Reject unsupported input
+at inspection. No repair or recovery attempt is part of this study.
+
+For supported stores copy only admitted object files, generate controlled
+bare config and unborn HEAD, and verify exact files independently. Run
+`rev-parse --show-object-format` for corroboration. Then compare
+`cat-file --batch-all-objects --batch-check` with `cat-file --batch`
+over sorted full IDs **from physical inspection**, including unreachable
+members. No listing result selects the lookup population. Compare
+framing, fields, bytes, recomputed hashes and labeled native relationships.
+Check successful command completion separately. A missing listing row
+alone cannot establish a hidden object. Unexpected absence from both
+interfaces fails the tested live profile.
+
+The following twelve rows run per format. Primary physical cases include
+controlled variants. The policy rows reuse existing inspection records,
+avoiding unnecessary new Git subjects. Layouts alternate across the
+primary physical rows and invert between formats. Priority 3 holds the
+baseline layout fixed for byte comparisons.
+
+| Priority | Row | Evidence and controls |
+| --- | --- | --- |
+| 1 | indexed | Whole and disjoint local packs. Mutate occurrence coverage, logical image, discovery, roots, closures and partition. |
+| 1 | missing-index | A single unreachable object is packed separately from the loose selected history. Withhold its index in a separate frozen variant. |
+| 1 | damaged | Orphan index and truncated archive. Both must fail inspection. |
+| 1 | duplicates | Three loose copies alongside a full pack, two overlapping packs, and an unindexed duplicate variant. |
+| 1 | conflict | Real wrong loose pathname claim and separately injected different frames asserted to share an ID. No actual hash collision claimed. |
+| 1 | observations | Loose, OFS, REF, mixed and empty. Inject disagreement, duplicate output, partial and truncated responses, unexpected absence and incomplete timeout evidence. |
+| 2 | absent | Model an unreachable blob absent from both interfaces and separately a required parent. Test invalid exclusion and use as an ordinary root. |
+| 2 | prefix | Compare a smaller catalog against the same scoped graph plus an excluded match. Check message and blob policy, mixed case, full IDs and over-width tokens. |
+| 2 | closure | With the tree as base root, include a merge reaching a second hidden object. Reject exclusion or missing action, then include both. Select main and require renewed approval without surplus actions. |
+| 2 | decisions | Reject absent, repeated, contradictory, unknown, wildcard, collective and invalid decisions, mapping errors and changed manifest actions. |
+| 2 | empty | Leave actual HEAD unselected. Explicit exclusion preserves empty scope. Inclusion adds a blob root. Missing decisions fail. |
+| 3 | stale | Compare separate frozen copies, repacking, index loss, changed logical inventory, scope, access profile, discovery and actions. Exercise historical evidence loss. |
+
+## Binding and verification controls
+
+The live and simulated sets use the same object catalog. Check the
+physical occurrence map and its logical image before ordinary discovery.
+Check equality of enumeration and found IDs, the hidden complement,
+base closure, decision domain, individual partition, exact explicit
+roots, final closure and exclusion complement. Compare graph traversal
+with a fixed point over parsed structures. Policy rows marked synthetic
+change recorded visibility without changing any actual Git result.
+A hypothetical decision case cannot expand the live admission profile.
+
+Compute snapshot v2 including actual HEAD, selected main when applicable,
+explicit roots and scoped frames. Independently commit the sorted AF-011
+projection and AF-026 header, original files and logical records under
+their SHA-512 domains. The header binds both other digests. Hashes use
+the specified framed domains, LF-terminated collection records and
+compact sorted JSON over the fixed ASCII schema subset. Store original
+commitment bytes by stream key. The experimental policy descriptions
+are fixture bindings, without any production policy registration.
+
+For stale-input tests, hash the three digest bindings and exact AF-027
+actions in a separate `experiment/rct015-approval/v1` projection under
+the project prefix. At each simulated validation and execution gate,
+reinspect frozen object bytes, reuse the recorded discovery inputs and
+recompute the commitments. Reject changed bindings and accept matching
+ones. Reject index loss before decoding that pack. Separately substitute
+one digest or just the actions to detect a missing binding check. These
+are unsigned controls. They do not perform authorization cryptography,
+repeat a real migration stage, implement a full plan or produce a manifest.
+Mapping tests compare the proposed source domain and actions only.
