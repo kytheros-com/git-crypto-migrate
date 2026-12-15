@@ -58,3 +58,7 @@ storage with independent reader evidence and a fresh pruning control.
 The [v2 reader correction](git-experiments/#independent-unicode-readers-in-v2)
 separates exact storage, path access, native resolution and verification.
 It can replay the original MacBook supplement alongside a fresh live run.
+
+[Complete physical reference discovery](git-experiments/#complete-physical-reference-discovery)
+investigates RCT-009. It compares blind Git scans, supplied-name queries
+and a bounded files-backend inspection against a predeclared inventory.

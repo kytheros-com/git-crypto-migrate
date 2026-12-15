@@ -1,3 +1,5 @@
+[Complete physical reference discovery (RCT-009)](#complete-physical-reference-discovery)
+
 [HEAD and exact reference representations (RCT-007)](#head-and-exact-reference-representations)
 
 [Direct and symbolic reference state (RCT-006)](#direct-and-symbolic-reference-state)
@@ -733,3 +735,163 @@ lists the affected shared stages and blocks both candidates. It does
 not itself fail execution. An invalid or missing run leaves the comparison
 incomplete and fails execution. The summary also lists live reader
 disagreements and dangling warnings separately from archived events.
+
+## Complete physical reference discovery
+
+Can documented Git readers discover every physical record without a
+list of names? Can independent files-backend inspection account for the
+difference? See [Ubuntu evidence and findings](results/#physical-reference-discovery).
+This is RCT-009 exploration only. RCT-008 is deferred. Both source-like
+reads and isolated construction assume quiescence and exclusive control.
+No live migration, worktrees, other backends or production reader.
+
+Apply [DR-001, 005, 006, 019, 026–028](../../docs/design-requirements.md),
+the [named graph and snapshot](../../docs/mathematical-model.md),
+[OC-015–018](../../docs/git-object-codecs.md),
+[RC-003–008 and RCT-009](../../docs/runtime-capability-requirements.md)
+and [VR-003, 005, 015, 023 and VT-034](../../docs/verification-requirements.md).
+The eligibility calculation assumes selection of all supported ordinary
+names, with actual HEAD always checked. It addresses ref conditions only.
+Excluded records remain inventoried and require isolation from ingestion,
+resolution and verification. No result qualifies an executable, substitutes
+for OC-017 preflight or supplies a snapshot commitment.
+
+### Reproduction
+
+Use Python 3.10+ and transfer both `reference_discovery.py` and
+`reference_state.py` unchanged. Run from the project root on the MacBook
+with a new output file. This run is outstanding.
+
+```sh
+python3 -B experiments/git-experiments/reference_discovery.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-discovery.json
+```
+
+The Ubuntu VM command was
+
+```sh
+python3 -B experiments/git-experiments/reference_discovery.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-discovery.json
+```
+
+The fixed profiles are Linux Git 2.43.0 and Darwin Apple Git 2.50.1
+(Apple Git-155). See report identity and module hashes. No input
+repository argument exists. Exit 0 means experimental PASS, 1 indicates
+failure and 2 covers CLI or exclusive output creation errors.
+
+### Documented interfaces and limits of the contract
+
+Use the [2.43.0 manuals](https://github.com/git/git/tree/v2.43.0/Documentation)
+and [2.50.1 manuals](https://github.com/git/git/tree/v2.50.1/Documentation)
+as upstream references. Apple behavior requires separate measurements.
+
+- [Repository layout](https://git-scm.com/docs/gitrepository-layout/2.43.0)
+  identifies HEAD, refs and packed-refs, including detached and unborn
+  possibilities. [pack-refs](https://git-scm.com/docs/git-pack-refs)
+  describes packed fallback when a loose ref is absent and retention with
+  --no-prune. Neither supplies a complete hostile-input grammar, rules for
+  corrupt shadowing, duplicate priority, bogus peeled caches or a safe
+  filesystem walk. Legacy symlink representations are outside this trial.
+- [for-each-ref](https://git-scm.com/docs/git-for-each-ref/2.43.0)
+  without patterns emits refname, objectname, objecttype and symref with
+  NUL separators and LF records. No star dereference. Compare symref with
+  the immediate edge without assuming equality. [show-ref](https://git-scm.com/docs/git-show-ref/2.43.0)
+  with and without --head emits native ID and name. Neither promises raw
+  records or shadow copies. Also test [root inclusion](https://github.com/git/git/blob/v2.50.1/Documentation/git-for-each-ref.adoc)
+  and [refs verify --strict](https://github.com/git/git/blob/v2.50.1/Documentation/git-refs.adoc)
+  on the newer profile. [fsck](https://git-scm.com/docs/git-fsck/2.43.0)
+  checks objects and connectivity and can expose bad pointers. Treat both
+  verifiers as diagnostic. No assumed exhaustive diagnostic vocabulary.
+- [rev-parse](https://git-scm.com/docs/git-rev-parse/2.43.0)
+  --is-bare-repository tests recognition with GIT_DIR set. Only after
+  all blind calls, use --verify -q --end-of-options without peeling,
+  show-ref --verify and --exists, [symbolic-ref](https://git-scm.com/docs/git-symbolic-ref/2.43.0)
+  with explicit recursion modes and [check-ref-format](https://git-scm.com/docs/git-check-ref-format/2.43.0)
+  on refs/ names without normalization. Exact-name verification, existence,
+  one-hop or recursive name retrieval, syntax and revision translation
+  answer different questions. None discovers its supplied argument.
+- Construction uses [init](https://git-scm.com/docs/git-init),
+  [hash-object](https://git-scm.com/docs/git-hash-object),
+  [cat-file](https://git-scm.com/docs/git-cat-file),
+  [update-ref](https://git-scm.com/docs/git-update-ref) --no-deref,
+  symbolic-ref and pack-refs. Empty template, bare repository, explicit
+  native format and main, files requested and queried on Apple, default
+  files layout checked physically on Ubuntu. Independently frame and hash
+  seven objects, compare every batch body, type and length, and check
+  absence of the all-ones ID. No replacement interpretation, including
+  during post-construction batch read-back of C in U.
+
+### Fixture and inspection profile
+
+Build all manifests for a format before creating its repositories. Each
+has a fresh temporary directory. P and C are separate commits, C a child
+of P. Default HEAD points to main at C. The manifest specifies file bytes,
+direct IDs, symbolic names, terminal states and overrides independently
+of discovery. Explicit expected cycle and dangling paths avoid relying on
+Git recursion. Use Git writers for regular records, pack before adding
+overrides, keep identical copies with --no-prune. Create exceptional loose
+records exclusively at fixed fixture paths, including cycles, through-HEAD
+aliases, invalid endpoints, pseudorefs and malformed data. Remove the
+fresh HEAD for missing or injected HEAD cases. Write anomalous packed
+files exclusively from predeclared lines. No direct-write migration
+profile is implied.
+
+| Family | Cases per format | Contents |
+| --- | ---: | --- |
+| V | 1 | main, a at P, b to a, z to b, team/東京, shared C, light, inner and outer nested annotated tags, origin/main remote and structural notes |
+| B | 2 | Missing all-ones tip, then branch blob, remote tag and notes tree |
+| D | 3 | Single absent target, shared absence with two-hop chain, alias through unborn HEAD |
+| C | 3 | Self, pair, three-cycle with incoming fourth vertex |
+| L | 4 | All intermediate names through 4, 5, 8 and 9 symbolic edges |
+| M | 14 | Empty, one digit short, nonhex, other format width, space plus junk, wrong prefix, empty target, double-dot target, CRLF, trailing space/tab, missing LF, dot component, embedded space, .lock |
+| P | 10 | Packed branch and nested tag with peeled C, truncated suffix, nonhex, invalid name, identical and conflicting duplicates, orphan peel, wrong peel, false sorted order, extra invalid header |
+| O | 5 | Packed P beneath identical P, newer C, symbolic main, malformed data or dangling alias |
+| H | 10 | Local, symbolic branch chain, detached commit, unborn without main, absent, malformed, missing object, cycle, tag namespace, detached blob |
+| U | 1 | replace/C pointing to P, stash, custom, ORIG_HEAD and MERGE_HEAD, all excluded from selection |
+
+Walk refs recursively with byte paths, lstat and no symlink traversal,
+plus fixed HEAD, packed-refs, ORIG_HEAD and MERGE_HEAD. Compare the entire
+file map to the manifest, then independently open the intended paths
+before the first Git reference reader. Compare the walk again after
+queries. No Unicode conversion of spelling, case folding or path aliases
+are admitted. Only these synthetic roots are covered. Directory entries,
+absence, unreadable paths, unsupported types and limit errors remain
+distinct. A FIFO control exercises rejection without opening the pipe.
+The known-path check is safe only in these exclusively controlled trees.
+
+The candidate requires lowercase native hex or literal `ref: ` and an
+exact target, each with one LF. HEAD is allowed as an edge for analysis.
+Apply ordinary name grammar separately. Packed input requires the exact
+generated sorted, fully peeled header and unique ascending valid names.
+Verify peeled IDs from independent tag edges. Reject the entire packed
+interpretation on any violation. Retain bytes and any independently
+understood loose subgraph. Mask a packed name even on an invalid loose
+copy, recording uncertainty. Traverse immediate edges until repetition,
+absence or a native endpoint. Depth counts traversed edges, including
+the closing edge on repetition. Distinguish incoming chains from cycle
+members. Missing HEAD is a known absence that blocks admission.
+Noncanonical forms outside this deliberately narrow profile block here
+pending qualification. OC-018 does not itself prescribe that grammar.
+
+### Bounds and controls
+
+Reuse the RCT-006 isolated runner and catalog. The environment is rebuilt
+from the report template with the temporary parent substituted for
+`<root>`. Git has 10 seconds per call within a 300 second invocation
+window, 6,000 direct calls, 512 KiB each for input and each output pipe,
+16 MiB cumulative stream bytes, 2 MiB per written file and 512 MiB child
+address space on Linux only. Check 512 temporary entries and 8 MiB
+apparent size after calls. Kill the process group on timeout with a
+two-second wait. Inspection caps are 128 entries, 12 slashes and
+8,192 bytes per file plus one overflow byte. TemporaryDirectory cleans
+each fixture. No hard aggregate memory, descendant, storage or cleanup
+deadline, Darwin address cap, executable dependency binding or OS
+sandbox. Trusted binaries and finite isolated fixtures are essential.
+
+The controls exercise exact and divergent maps, wrong tips and edges,
+cycle and depth errors, shadowing, duplicates, invalid framing, silent
+omission of dangling and cyclic names, incomplete failure diagnostics,
+unsupported types, overflow and false completeness. Reader response
+differences remain observations. Missing capture, fixture or graph
+disagreement, unexpected admission, broken positive enumeration,
+malformed framed responses and resource failures fail execution.

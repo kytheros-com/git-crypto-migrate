@@ -482,3 +482,182 @@ distinct observations. A null resolved value cannot acquire an ID through
 verification. The MacBook v2 run remains open, including the retained
 stage, repeatability across pruning tracks and the readers never reached
 by the original failed cases. No qualification or policy change follows.
+
+#### Live MacBook v2 run
+
+The [Apple Git 2.50.1 report](macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-unicode-followup-v2.json)
+closes the live question above. Rechecking SHA-512 over decompressed
+streams, counting command rows (including metadata), comparing shared
+snapshots without command offsets and pairing raw responses by
+reader_commands gives 2,394 calls, 24 scenarios, 108 snapshots and
+12 matched pruning pairs (zero differing or incomplete). Execution
+passed. All 24 candidates were blocked, none exact. Historical failures
+and archive replay dispositions stand.
+
+With precomposition disabled, the second write left C accessible through
+both direct spellings but only the first spelling was a directory entry.
+Alias1 named the second spelling. Retaining loose directs preserved
+accidental resolution to C even with packed storage present. Pruning
+removed that pathname access. In both orders and formats, on both tracks,
+the unchanged loose alias1 then disappeared from ordinary enumeration.
+In all eight cases rev-parse failed with a dangling warning and quiet
+verification failed. Both symbolic-ref modes returned status zero and
+the exact stored target plus LF despite the absent terminal direct name.
+Following a symbolic chain to a name does not prove object resolution.
+
+With default or true, the pruned direct inventory contained only the
+precomposed spelling at C. For the decomposed argument in all 16 such
+snapshots, quiet rev-parse --verify returned 1 while quiet show-ref
+--verify returned 0. Both streams were empty for both readers. Verification
+therefore supplied neither a native ID nor evidence of exact membership.
+The two aliases named the precomposed spelling. Path equivalence and
+spelling changes are observable, but the data cannot locate normalization
+inside Git or attribute the split to a particular internal lookup path.
+
+## Physical reference discovery
+
+[Ubuntu 24.04.5 VM, Git 2.43.0](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-discovery.json)
+passed RCT-009 **experimental execution** with 4,892 Git calls, 297
+distinct streams and 20 controls. See the [recipe and matrix](../#complete-physical-reference-discovery).
+The SHA-1 and SHA-256 runs had the same counts.
+
+| Independent disposition | Per format |
+| --- | --- |
+| Execution | 53 PASS |
+| Physical bytes | 53 exact inventories, including unreadable-by-Git states |
+| Logical interpretation | 28 complete, including known defects, 25 incomplete |
+| Git plumbing | Physical completeness unestablished throughout |
+| Candidate inspection | 28 interpreted, 25 captured and rejected |
+| Ref policy | 10 eligible, 1 eligible with exclusions, 42 blocked |
+| Bare repository recognition | 51 yes, 2 no |
+
+### What the Ubuntu commands distinguished
+
+**No tested interface, individually or in combination, established
+physical discovery.** Compare H-local with M-dot and M-lock. Adding a
+valid ID in either .hidden or a.lock changed no exit status, stdout or
+stderr across recognition, for-each-ref, both show-ref scans and fsck.
+Given the exact name, show-ref --exists succeeded for each. Even
+H-detached produced the same five responses as H-local at the same
+commit. A blind algorithm restricted to these observations cannot
+distinguish the inputs. Additional successful lookups cannot repair
+the missing discovery step.
+
+- **V and B.** Enumeration preserved native tag tips. For z to b to a,
+  the symref field reported a, while --no-recurse returned b. The
+  missing all-ones ID passed revision translation and existence lookup.
+  The object batch check reported missing. All three listing commands
+  failed. Wrong-type tips were enumerable, including a branch at a blob.
+  Existence, name syntax, actual type and namespace policy need separate
+  checks.
+- **D, C and L.** Successful listings silently omitted dangling aliases,
+  cycle members, the incoming chain and links 5 through 9 where present.
+  Immediate queries exposed edges. fsck reported errors but those
+  diagnostics did not reconstruct the graph. The alias through unborn
+  HEAD remained unresolved despite recursive name retrieval. The
+  inspector counted every edge, distinguishing depth 5 and 8 failures
+  on this Git from depth 9 exceeding OC-015 itself. Depth 4 resolved.
+- **M.** Empty, short, nonhex, wrong-width, bad-prefix and space-in-name
+  cases produced warnings with successful for-each-ref and failed
+  show-ref scans. Empty and invalid targets vanished from successful
+  listings. Immediate symbolic reads returned LF alone or the double-dot
+  target plus LF. CRLF, trailing whitespace, no LF and space followed by
+  junk all yielded the direct ID in ordinary listings and passed fsck.
+  All 14 cases were rejected by the candidate grammar.
+- **P.** Truncation, nonhex, orphan peel and extra header stopped scans
+  with fatal packed-file errors. Partial output, including HEAD, does
+  not make this individual omission. The invalid name generated a
+  warning and a successful partial for-each-ref. Both duplicates were
+  visible as repeated names, even with conflicting IDs. In the conflict
+  case for-each-ref emitted C then P and revision lookup returned P.
+  Falsely sorted records included b in enumeration but revision lookup
+  missed b. Both duplicate cases, false order and the wrong peeled ID
+  passed fsck. The inspector rejected all nine anomalous files without
+  assigning an authoritative packed graph. Correct peeling in P-valid
+  was checked separately from the unpeeled native tag tip.
+- **O.** The identical pair yielded one logical name. The newer loose C
+  and the symbolic loose edge to main each took precedence over P.
+  Malformed and dangling loose copies hid P from for-each-ref, with a
+  warning only for the malformed one. The malformed case blocked graph
+  completion. The dangling graph was known and inadmissible. Neither
+  justifies reviving the older packed tip.
+- **H.** Only absent and malformed HEAD failed recognition. Existing
+  local, chained, detached commit and immediate unborn local branch were
+  eligible. Missing object, cycle, tag namespace and blob were recognized
+  yet blocked. The unborn case had no branch record and empty ordinary
+  enumeration. OC-016 still applies if HEAD is excluded.
+- **U.** All three unsupported ordinary names were enumerable. Neither
+  root pseudoref appeared in the listings. Supplied-name revision queries
+  reached both. Reading C still returned C's original physical payload
+  with replacement disabled. These isolated exclusions did not block
+  the fixture. Interference with ingestion, isolation, resolution or
+  verification would require rejection.
+
+### Reading reference-discovery-v1
+
+This compact sorted JSON uses one-based command sequence numbers.
+Metadata commands live at the root. For each
+`formats[format].scenarios[id]`, inspect the following fields.
+
+- `manifest.files` maps exact UTF-8 fixture names to exact record text
+  including line endings. Encode with UTF-8 without normalization.
+  `packed`, `loose`, `expected`, `issue`, `policy` and anomalous packed
+  lines describe intent. The latter include repeated names and unnamed
+  fragments. No authoritative endpoint is asserted for malformed records.
+- `physical.files_hex` preserves actual bytes even on packed parse
+  failure. `entries` and `errors` describe walk coverage.
+  `logical.graph`, `shadowed`, `errors`, `blocks` and `excluded` are
+  separate from physical evidence. A graph with errors is partial.
+  `candidate`, `plumbing`, `runtime_failures`, `admission` and
+  `execution` answer different questions.
+- `commands` records argv, observed_status and stream keys. Encode the
+  fixed argv strings as UTF-8. For a stream key k in stdin, stdout,
+  stderr or object payload_sha512, recover bytes and verify the digest
+  using Python with the JSON loaded as report.
+
+```python
+import base64, hashlib, zlib
+raw = zlib.decompress(base64.b64decode(report["streams"][k], validate=True))
+assert hashlib.sha512(raw).hexdigest() == k
+```
+
+- `discovery` preserves ordered rows, duplicates, differences, omissions
+  and failure flags. Names are compared against the union of physical
+  names, including administrative names outside some interfaces' scope.
+  Unnamed fragments remain in physical bytes. Omission on failed scans
+  only means absent from observed rows. Diagnostic-only commands have
+  no inventory rows. Diagnostic mentions are literal stderr substring
+  hints, never a completeness test. The format-level
+  `indistinguishable_from_local` compares statuses and both streams.
+- `enumerated` includes partial rows. `physical_only` means absent from
+  that union before queries. `lookup_only_among_git` records the subset
+  subsequently reached by any successful non-grammar lookup, including
+  --exists. `physical_without_git_success` records the remainder.
+  `queries` and `lookup_summary` compare supplied-name observations
+  to available graph fields. Match of two absent values establishes no
+  cause. Consult the raw command keyed by operation/name for precise
+  failure status, warnings and framing.
+
+### Qualification issues and recommendation
+
+No normative contradiction was identified. Under OC-018 and RCT-009,
+keep admission blocked without a separately specified and demonstrated
+inspection contract. For files, specify byte-exact root coverage and
+directory traversal, isolation and file-type checks, finite bounds,
+treatment of unexpected entries and read errors, loose grammar,
+packed headers, ordering, duplicates, peeled consistency and override
+semantics, and independent graph and native-object checks reconciled
+with Git. Require rejection on incomplete evidence. This recommendation
+concerns supplementary inspection alongside required plumbing. It does
+not authorize direct production writes.
+
+The tested grammar reliably flagged the injected anomalies within the
+matrix. Git errors can justify rejection for particular states but do
+not guarantee exhaustive identification. Neither the grammar nor Git's
+tolerance of alternative encodings establishes a general storage ABI.
+The results depend on this executable, OS and temporary filesystem.
+On macOS check exact directory spelling, recognition, recursion depth,
+packed tolerance, exclusions, diagnostic behavior and whether the two
+additional readers distinguish the Ubuntu counterexamples. Even if
+they do, raw storage coverage and undocumented semantics remain open.
+No RCT-009 MacBook result is claimed.
