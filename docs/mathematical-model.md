@@ -21,11 +21,13 @@ Named refs form a separate table indexed by exact name bytes. A direct ref selec
 
 ## Physical inventory and disposition
 
+### General model
+
 Fix the source format, a quiescent storage snapshot and qualified inspection and ordinary access profiles. The following sets refer to that **same original state**. The access profile may use a faithful isolated view. Inspection and Git access use the existing storage without repair or reconstruction of missing metadata. Reject unsupported storage before forming the decision set.
 
 * $P$ contains distinct physical object occurrences, keyed by store, container and extent. A loose frame and two entries in different packs give three occurrences. Account separately for all containers, indexes, dependencies and metadata affecting interpretation. Let $U$ contain unidentified, incomplete or unsupported storage evidence, including unresolved ranges or dependencies. An incomplete walk or unknown boundary itself leaves an unresolved obligation in $U$. An empty list after a failed scan cannot establish $U=\varnothing$.
 * Ordinary qualified physical inspection, independent of Git discovery, gives a partial map $d:P\rightharpoonup L$ to logical objects, identified by exact native frames. For admission require a complete supported storage census, $U=\varnothing$, $\operatorname{dom}d=P$ and $L=d(P)$. For any two occurrences, equality of native IDs SHALL be equivalent to byte equality of the decoded frames. Check every claimed identity too. Distinct encodings of identical frames retain all occurrences but one logical object. Reject divergent frames under one ID, mismatched claims and unresolved copies even if another copy reads correctly. These conditions concern physical identity. Transformation requires further semantic validation.
-* Use $h_S$ for the native source hash on all of $L$, including objects outside the scoped graph. Identify each validated object with its unique full ID only after checking the frame invariant. Let $E$ contain independently matched objects from successful complete ordinary enumeration and $F$ those successfully retrieved by ordinary full-ID lookup over **all** $h_S(L)$. Require exact type, length, identity and payload agreement wherever returned. For an admitted baseline require $E=F=D\subseteq L$, with no unexpected results, duplicate logical rows or unresolved outcomes. Disagreement blocks admission. A failed command or omitted test does not prove absence. Let $H=L\setminus D$ be independently validated objects absent from both. Require $D\cap H=\varnothing$ and $D\cup H=L=d(P)$. Independently establish the right-hand side from every original occurrence before classifying discovery. The partition is a consistency check only. A negative Git result supplies no identity or bytes. Admit a nonempty $H$ only where the ordinary qualified inspection and Git access contracts establish the difference and all applicable transformation obligations without recovery. Otherwise reject. A profile that guarantees Git visibility for all supported objects requires $D=L$ and $H=\varnothing$.
+* Use $h_S$ for the native source hash on all of $L$, including objects outside the scoped graph. Identify each validated object with its unique full ID only after checking the frame invariant. Let $E$ contain independently matched objects from successful complete ordinary enumeration and $F$ those successfully retrieved by ordinary full-ID lookup over **all** $h_S(L)$. Require exact type, length, identity and payload agreement wherever returned. For an admitted baseline require $E=F=D\subseteq L$, with no unexpected results, duplicate logical rows or unresolved outcomes. Disagreement blocks admission. A failed command or omitted test does not prove absence. Let $H=L\setminus D$ be independently validated objects absent from both. Require $D\cap H=\varnothing$ and $D\cup H=L=d(P)$. Independently establish the right-hand side from every original occurrence before classifying discovery. The partition is a consistency check only. A negative Git result supplies no identity or bytes. A future separately qualified profile could admit a nonempty $H$ only where the ordinary qualified inspection and Git access contracts establish the difference and all applicable transformation obligations without recovery. Otherwise reject. A profile that guarantees Git visibility for all supported objects requires $D=L$ and $H=\varnothing$.
 
 Use $N(R)$ for least closure of roots $R$ under all local native edges. Reject missing or invalid required targets. Let $T$ be the resolved selected tips and $B$ the separately listed ordinary additional roots, $B\subseteq D$. Compute
 
@@ -35,6 +37,19 @@ I\mathbin{\dot\cup} X=A,\qquad V_S=N(T\cup B\cup I).
 $$
 
 For the frozen decision set $A$ require a total single-valued function $f:A\to\{\mathrm{INCLUDE},\mathrm{EXCLUDE}\}$ keyed by full native ID. Its respective inverse images are $I$ and $X$. No decision is admissible outside $A$. A requested hidden additional root outside $V_0$ enters through INCLUDE. Hidden objects already required in $V_0$ are mandatory. The final explicit root set is exactly $B\cup I$. Require $V_0\subseteq V_S\subseteq L$, $X\cap V_S=\varnothing$ and $H\setminus V_S=X$. Thus an inclusion reaching another member of $A$ requires that object's own INCLUDE even if redundant as a root. Reject any intersection with EXCLUDE. Recompute from the base after edits. Neither $D\setminus V_S$ nor a second physical copy generates an extra disposition. Empty $V_S$ requires empty $V_0$ and $I$, with every member of $H$ explicitly excluded. See DR-039–040 and AF-026–027.
+
+### Mandatory initial-release restriction
+
+For each repository independently establish complete supported physical inspection and require
+
+$$
+U=\varnothing,\quad \operatorname{dom}d=P,\quad E=F=D=L=d(P),\quad
+H=A=I=X=\varnothing.
+$$
+
+Obtain $E$ from complete ordinary Git enumeration and $F$ from exact full-ID requests over the independently established $h_S(L)$. Require successful observations and exact agreement with the inspected frames under RC-010. Equality of counts, matching omissions or equality of incomplete observations cannot satisfy this predicate. Even an explained absence fails the initial profile. This is a per-input admission check. No finite fixture study establishes universal discovery completeness.
+
+The only disposition function is the empty function. Both plan and manifest require the literal empty array. The explicit root set remains $B\subseteq L$ and $V_S=V_0=N(T\cup B)$. Ordinary additional roots may select objects unreachable from named refs. $L\setminus V_S$ can be nonempty even when $H$ is empty. In particular an empty migration scope does not imply an empty inventory. Resolution still uses every object in $L$. The general nonempty decision rules and their synthetic controls confer no initial-release permission.
 
 ## Native structural isomorphism
 
@@ -66,7 +81,7 @@ $$
 C_R(s)=\{x\in V_R:s\preceq h_S(x)\},\qquad C_S(s)=C_R(s)\cap V_S.
 $$
 
-A full-width match is equality of native IDs and hence unique or absent under the admission invariant. For shorter tokens, a single member of $X$ can change a singleton match in $V_S$ into a repository-wide ambiguity. Changing only dispositions leaves $C_R$ fixed for the same token and may change $C_S$ and the regions scanned.
+A full-width match is equality of native IDs and hence unique or absent under the admission invariant. For shorter tokens a member of $L\setminus V_S$ can change a singleton match in $V_S$ into a repository-wide ambiguity. This includes members of $X$ in the general model. Changing only dispositions leaves $C_R$ fixed for the same token and may change $C_S$ and the regions scanned.
 
 Here $h_S$ is the source identifier function. Retain an individual recognition record if and only if $C_S(s)\ne\varnothing$. When it is empty, preserve the text by policy and omit both the recognition and decision record for that occurrence. Scan coverage is determined over applicable original regions independently of which records are retained. If both sets are singletons, propose translation for metadata, subject to review. Otherwise, a nonempty $C_S(s)$ and multiple repository-wide matches make the occurrence ambiguous. Metadata review can select an in-scope target or preserve the text. Blob occurrences remain diagnostic. Both the reviewed candidate sets and the decision are evidence. Scope expansion changes $V_S$ and requires revalidation of closure, candidate membership and dependencies.
 

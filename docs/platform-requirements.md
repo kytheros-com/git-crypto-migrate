@@ -130,6 +130,9 @@ bound access profile. A transfer that reindexes or normalizes the source
 cannot stand in for that evidence. Apply DR-039–040 on physical and
 virtualized Linux x86-64 alike. Repository recovery is outside the initial release. Reject storage
 that ordinary qualified physical inspection cannot establish in full.
+Require the per-repository equality of DR-039 independently on either
+host type. Reject any failure of ordinary enumeration or exact full-ID
+retrieval to cover the complete logical inventory.
 Do not add dependencies, rebuild indexes or repair a transferred copy
 to obtain admission.
 

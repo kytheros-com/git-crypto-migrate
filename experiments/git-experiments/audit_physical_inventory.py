@@ -49,49 +49,117 @@ def inflate(data, limit):
     return raw
 
 
+def decode_pack(fmt, path, raw, idx, objects, streams):
+    """Read the fixture pack sequentially. No builder, inspection code or index-derived bases."""
+    width = hashlib.new(fmt).digest_size
+    assert raw[:8] == b"PACK\0\0\0\2" and len(raw) >= 12+width
+    count = int.from_bytes(raw[8:12], "big")
+    assert 0 < count <= 32
+    end = len(raw)-width
+    trailer = hashlib.new(fmt, raw[:end]).digest()
+    assert raw[end:] == trailer and path == "objects/pack/pack-"+trailer.hex()+".pack"
+    entries, offsets, bodies, crcs = {}, {}, {}, {}
+    kinds = {1: "commit", 2: "tree", 3: "blob", 4: "tag", 6: "OFS_DELTA", 7: "REF_DELTA"}
+    pos = 12
+
+    def octet():
+        nonlocal pos
+        assert pos < end, "truncated pack header"
+        pos += 1
+        return raw[pos-1]
+
+    for _ in range(count):
+        start = pos
+        part = octet()
+        code = (part >> 4) & 7
+        assert code in kinds
+        size, shift = part & 15, 4
+        while part & 128:
+            assert shift < 32
+            part = octet()
+            size += (part & 127) << shift
+            shift += 7
+        assert size <= 524288
+        entry = dict(offset=start, representation=kinds[code], stored_size=size, depth=0)
+        if code == 6:
+            # Only short distances occur in the two-level fixture chains.
+            distance = octet()
+            assert 0 < distance < 128 and start-distance in offsets
+            base = offsets[start-distance]
+            entry.update(base_offset=start-distance, base=base)
+        elif code == 7:
+            assert pos+width < end
+            base = raw[pos:pos+width].hex()
+            pos += width
+            assert base in bodies, "base must be an earlier member of this pack"
+            entry.update(base_id=base, base=base)
+        entry["header_hex"] = raw[start:pos].hex()
+        # The end of this one zlib stream determines the next physical offset.
+        z = zlib.decompressobj()
+        body = z.decompress(raw[pos:end], size+1)
+        assert z.eof and not z.unconsumed_tail and len(body) == size
+        stop = end-len(z.unused_data)
+        assert stop > pos
+        pos = stop
+        if code in (6, 7):
+            previous = bodies[base]
+            assert len(previous) == 4 and len(body) == 6
+            assert body[:5] == bytes([4, 4, 0x90, 3, 1]), "unsupported delta program"
+            body = previous[:3]+body[5:]
+            kind = entries[base]["kind"]
+            entry["depth"] = entries[base]["depth"]+1
+            assert entry["depth"] <= 2
+        else:
+            kind = kinds[code]
+        framed = f"{kind} {len(body)}".encode()+b"\0"+body
+        oid = hashlib.new(fmt, framed).hexdigest()
+        assert oid not in entries and oid in objects and framed == native(objects[oid], streams)
+        entry.update(kind=kind, length=len(body), payload_sha512=sha(body), span=pos-start)
+        entries[oid], offsets[start], bodies[oid] = entry, oid, body
+        crcs[oid] = zlib.crc32(raw[start:pos])
+    assert pos == end, "pack extent"
+
+    assert idx[:8] == b"\xfftOc\0\0\0\2" and len(idx) == 1032+count*(width+8)+2*width
+    assert idx[-2*width:-width] == trailer and idx[-width:] == hashlib.new(fmt, idx[:-width]).digest()
+    order = sorted(entries)
+    assert struct.unpack_from(">256I", idx, 8) == tuple(
+        sum(int(k[:2], 16) <= b for k in order) for b in range(256))
+    stop = 1032+count*width
+    assert idx[1032:stop] == bytes.fromhex("".join(order))
+    assert struct.unpack_from(f">{count}I", idx, stop) == tuple(crcs[k] for k in order)
+    assert struct.unpack_from(f">{count}I", idx, stop+4*count) == tuple(entries[k]["offset"] for k in order)
+    return entries
+
+
 def check_copies(run, fmt, objects, files, streams):
-    """Independently account for loose paths and v2 index IDs, offsets, CRCs and extents."""
-    w = hashlib.new(fmt).digest_size
-    actual = {}
-    for path, raw in files.items():
-        if not path.startswith("objects/") or path.endswith(".idx"):
+    """Reconcile all recorded fields with actual physical occurrences."""
+    packs, copies = {}, {}
+    for path, raw in sorted(files.items()):
+        if not path.startswith("objects/"):
             continue
+        if path.endswith(".idx"):
+            assert path[:-4]+".pack" in files
+            continue
+        name = base64.b64encode(path.encode()).decode()
         if not path.endswith(".pack"):
             oid = path[8:].replace("/", "")
+            assert path == "objects/"+oid[:2]+"/"+oid[2:]
             assert inflate(raw, 524288) == native(objects[oid], streams)
-            actual[path, 0] = oid, len(raw), "LOOSE"
+            copies.setdefault(oid, []).append(dict(path=name, offset="0", length=str(len(raw)), encoding="LOOSE"))
             continue
-        idx = files[path[:-5]+".idx"]
-        n = int.from_bytes(raw[8:12], "big")
-        assert raw[:8] == b"PACK\0\0\0\2" and idx[:8] == b"\xfftOc\0\0\0\2"
-        assert raw[-w:] == idx[-2*w:-w] == hashlib.new(fmt, raw[:-w]).digest()
-        assert idx[-w:] == hashlib.new(fmt, idx[:-w]).digest()
-        assert n == int.from_bytes(idx[1028:1032], "big") and len(idx) == 1032+n*(8+w)+2*w
-        ends = 1032+n*w
-        keys = [idx[i:i+w].hex() for i in range(1032, ends, w)]
-        assert keys == sorted(set(keys))
-        crcs = struct.unpack_from(f">{n}I", idx, ends)
-        offsets = struct.unpack_from(f">{n}I", idx, ends+4*n)
-        records = sorted(zip(offsets, keys, crcs))
-        assert records[0][0] == 12
-        for j, (offset, oid, crc) in enumerate(records):
-            end = records[j+1][0] if j+1 < n else len(raw)-w
-            assert end > offset and zlib.crc32(raw[offset:end]) == crc
-            code = raw[offset] >> 4 & 7
-            kind = {6: "OFS_DELTA", 7: "REF_DELTA"}.get(code, "WHOLE")
-            entry = run["inspection"]["packs"][path][oid]
-            assert (entry["offset"], entry["span"]) == (offset, end-offset)
-            assert entry["payload_sha512"] == objects[oid]["payload_sha512"]
-            actual[path, offset] = oid, end-offset, kind
-    expected = {}
-    for k, copies in run["copies"].items():
-        for copy in copies:
-            path = base64.b64decode(copy["path"]).decode()
-            key = path, int(copy["offset"])
-            assert key not in expected
-            expected[key] = k, int(copy["length"]), copy["encoding"]
-    assert actual == expected and len(actual) == run["occurrences"]
-    assert Counter(o for o, _, _ in actual.values()) == run["inspection"]["copies"]
+        entries = decode_pack(fmt, path, raw, files[path[:-5]+".idx"], objects, streams)
+        packs[path] = entries
+        for oid, entry in entries.items():
+            copy = dict(path=name, offset=str(entry["offset"]), length=str(entry["span"]), encoding="WHOLE")
+            if entry["depth"]:
+                copy.update(encoding=entry["representation"],
+                            base=dict(path=name, offset=str(entries[entry["base"]]["offset"])))
+            copies.setdefault(oid, []).append(copy)
+    counts = {k: len(group) for k, group in copies.items()}
+    # Compare serialized values to distinguish JSON booleans, integers and floats.
+    assert encode(run["inspection"]) == encode(dict(packs=packs, copies=counts)), "physical inspection mismatch"
+    assert encode(run["copies"]) == encode(copies), "physical Copy mismatch"
+    assert set(copies) == set(objects) and run["occurrences"] == sum(counts.values())
 
 
 def check_state(section, state, streams):
@@ -164,15 +232,17 @@ def check_state(section, state, streams):
             assert header[profile]["digest"] == "sha512:"+sha(encode(values))
         for path, key in sorted(run["fixture"].items()):
             r = rows.pop(0)
-            assert base64.b64decode(r["path"]).decode() == path and r["digest"] == "sha512:"+key
-            assert int(r["length"]) == len(streams[key])
+            role = ("PACK" if path.endswith(".pack") else "INDEX" if path.endswith(".idx") else
+                    "LOOSE" if path.startswith("objects/") else "METADATA")
+            assert r == dict(record="FILE", path=base64.b64encode(path.encode()).decode(), role=role,
+                             length=str(len(streams[key])), digest="sha512:"+key)
         assert len(rows) == len(seen)
         for k, r in zip(sorted(seen), rows):
             obj = objects[k]
             assert r == dict(record="OBJECT", object=fmt+":"+k, type=obj["kind"], length=str(obj["length"]),
                              enumerated=k in enum, lookup="FOUND" if k in enum else "MISSING",
                              base_reachable=k in before, reachable=k in scope, copies=run["copies"][k],
-                             frame_digest="sha512:"+sha(native(obj, streams)))
+                             frame_digest="sha512:"+sha(native(obj, streams))), "inventory OBJECT mismatch"
     assert hashes == {k: v["digest"] for k, v in bound.items()}
     projection = encode(dict(bindings=hashes, dispositions=actions))
     assert state["simulated_approval"] == signed_input_hash("experiment/rct015-approval/v1", projection)
@@ -261,8 +331,9 @@ def audit(path):
                 counts["blocked"] += 1
                 continue
             subset = {k: objects[k] for k in run["oracle_ids"]}
-            assert files == experiment.source_files(fmt, run["bare"], subset, tip, style)
+            assert run["result"]["run"] == name
             check_copies(run, fmt, subset, files, streams)
+            assert files == experiment.source_files(fmt, run["bare"], subset, tip, style)
             ids = sorted(subset)
             assert sorted(run["copies"]) == ids == run["observations"]["enumeration"] == run["observations"]["lookup"]
             assert run["observations"]["mode"] == "live" and run["observations"] == run["result"]["inputs"]
@@ -272,7 +343,9 @@ def audit(path):
                 key = r["requested"]
                 assert key == r["reported"] == r["rehashed"] and r["physical"]
                 assert r["payload_sha512"] == objects[key]["payload_sha512"]
-                assert r["structure"] == objects[key]["structure"]
+                assert r["structure"] == r["expected"] == objects[key]["structure"]
+                assert r["kind"] == objects[key]["kind"] and r["size"] == objects[key]["length"]
+                assert r["original_id_with_other_bytes"] is False
             listing = body = requests = b""
             for k in ids:
                 head, data = native(objects[k], streams).split(b"\0", 1)

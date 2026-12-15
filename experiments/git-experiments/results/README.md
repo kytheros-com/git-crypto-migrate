@@ -1473,3 +1473,59 @@ physical accounting, full-ID lookup, conservative resolution and all
 three commitment checks. The Python fixture pack builder, duplicate
 comparison implementations and fault injection serve experimentation.
 They need no place in the ordinary migration path.
+
+### RCT-015 follow-up offline pack audit
+
+This is a separate review of the [original archive](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-physical-inventory.json)
+at d35e75a. Its 1,613,193 bytes still have SHA-512
+`9734dc80019a9c9219633c10ca7a66dd877cf446bf0ba29eaf495a8e9f076c50fa7cdf51e40eb07c71b1432d259346e1d1e951d4da901d3876792b15a2f7e357`.
+No live Git probe was repeated.
+
+The original auditor accepted a temporary report with a SHA-1 ref
+fixture REF_DELTA base_id changed to forty zeroes. Its index and CRC
+checks established pack byte integrity but left the decoded base claim
+unchecked. The unchanged archive passed the [strengthened auditor](../audit_physical_inventory.py).
+Across supported runs it checked 138 packed entries per format, including
+132 whole objects, four OFS_DELTA and two REF_DELTA occurrences. Counts
+include repeated fixtures. All 159 archived streams and 80 command
+records passed the offline checks.
+
+The independent decoder walks forward from the pack header. It obtains
+the encoded header, stored size, representation and base from original
+bytes, and finds the next entry using the exact end of the zlib stream.
+It resolves bases only among already reconstructed entries of this pack.
+It derives depth and inherited type, applies the fixed delta instructions,
+rehashes the resulting frame and compares actual bytes with the oracle.
+It cross-checks index order, cumulative fanout, offsets, CRCs and both
+trailers. It compares complete inspection records and derives the full
+Copy arrays, including the actual base path and offset, for comparison
+with both the inspection evidence and committed physical inventory rows.
+Fixture regeneration and policy replay still reuse experiment code.
+Neither supplies the independent pack reconstruction.
+
+From the project root, run these checks with assertions enabled.
+
+```sh
+python3 -B experiments/git-experiments/audit_physical_inventory.py \
+  experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-physical-inventory.json
+python3 -B experiments/git-experiments/test_audit_physical_inventory.py
+```
+
+The [regression controls](../test_audit_physical_inventory.py) rejected
+96 altered temporary reports. Each format and delta encoding had 16
+inspection mutations and eight Copy or collection mutations. These cover
+wrong base ID or offset at both levels, chain depth, type, representation,
+size, header, span, native ID, length, digest, omitted or redirected base
+and incorrect physical locations. Coordinated edits redirected the second
+delta to the first whole object and adjusted the recorded header, depth
+and Copy base. Both possible bases have the same copied prefix. The
+unchanged payload alone could not expose this substitution.
+
+The audit is limited to trusted experimental inputs and the existing
+bounded v2 fixtures, short OFS distances, earlier local bases, two delta
+levels and the single four-byte copy/insert grammar. Rejected storage
+remains outside the decoder. This checks internal consistency and does
+not attest to historical execution or qualify production storage.
+The [initial admission predicate](../../../docs/mathematical-model.md#mandatory-initial-release-restriction)
+requires independent equality on every repository. The historical
+nonempty decision controls remain tests of the general model only.
