@@ -32,6 +32,11 @@ def digest(data):
     return hashlib.sha512(data).hexdigest()
 
 
+def ns(value):
+    check(type(value) is int and value > 0, "positive integer nanoseconds")
+    return value
+
+
 def audit(r):
     check(set(r) == set("""authority bytes child_peak_kib cleanup_ns commands distribution execution
           faults fixtures gates git_sha512 interpreter interpreter_digest isolation_prerequisites
@@ -52,13 +57,14 @@ def audit(r):
                         for m in modules}, "modules")
     check(re.fullmatch(r"/tmp/tmp[a-z0-9_]{8}", r["root"]), "root")
     check(all(0 < r[k+"_peak_kib"] for k in ("parent", "worker", "child")), "memory")
-    elapsed = r["watchdog"]["elapsed_ns"]
-    control = r["watchdog_control"]["elapsed_ns"]
+    elapsed = ns(r["watchdog"]["elapsed_ns"])
+    control = ns(r["watchdog_control"]["elapsed_ns"])
     same(r["watchdog"], dict(elapsed_ns=elapsed, wait=0, killed=False), "watch")
     same(r["watchdog_control"], dict(elapsed_ns=control, wait=9, killed=True), "watch test")
     check(500000000 <= control < 2500000000 and elapsed < 180000000000
-          and 0 < r["cleanup_ns"] < 2000000000, "deadline")
-    total_ns = r["cleanup_ns"]
+          and ns(r["cleanup_ns"]) < 2000000000, "deadline")
+    outside_ns = r["cleanup_ns"]
+    inside_ns = 0
     same(r["probes"], dict(inside=0, outside=768, write=768, execute=768, socket=159, fork=159), "probes")
     streams = {}
     expanded = 0
@@ -88,7 +94,7 @@ def audit(r):
     fds = ["0", "1", "2", "3"]
 
     def command(folder, args, stdin, stdout, name=None, result=None):
-        nonlocal total, total_ns
+        nonlocal total, outside_ns
         cwd = r["root"]+"/"+folder
         snap = fixtures[folder]["snapshot"] if folder != "metadata" else {}
         env = dict(HOME=cwd, TMPDIR=cwd, GIT_CEILING_DIRECTORIES=cwd, LC_ALL="C",
@@ -97,9 +103,9 @@ def audit(r):
                    GIT_ATTR_NOSYSTEM="1", GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0", PATH="/nonexistent",
                    GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="fixture@example.invalid",
                    GIT_COMMITTER_DATE="1700000000 +0000", GIT_ASKPASS="", GIT_PAGER="cat")
-        t = r["commands"][len(commands)]["elapsed_ns"]
+        t = ns(r["commands"][len(commands)]["elapsed_ns"])
         check(0 < t < 10**10, "Git duration")
-        total_ns += t
+        outside_ns += t
         row = dict(argv=FLAGS+args, sequence=len(commands)+1, environment=env, before=snap, after=snap,
                    cwd=cwd, profile="candidate", writable=False, observation="no fatal trap observed",
                    observed_status=0, stdin=ref(stdin), stdout=ref(stdout), stderr=ref(b""),
@@ -113,7 +119,7 @@ def audit(r):
         total += len(stdin)+len(stdout)
 
     def fault(name, result, out=b"", err=b"", mode="send", size=0, files=None, status=0):
-        nonlocal total, total_ns
+        nonlocal total, outside_ns, inside_ns
         f = r["faults"][len(faults)]
         limit = 65536 if mode == "dual" else 4096
         stop = None
@@ -127,11 +133,15 @@ def audit(r):
             check(f["wait"] in (0, 9) and f["eof"][int(bool(err))] is False, "overflow")
             status, eof = f["wait"], f["eof"]
             check(len(eof) == 2 and all(type(x) is bool for x in eof), "EOF")
-        duration = f["elapsed_ns"]
-        check(0 < f["spawn_ns"] <= duration and (duration >= 500000000) == (stop == "timeout")
-              and 0 < f["reap_ns"] and 0 < f["cleanup_ns"]
-              and f["reap_ns"]+f["cleanup_ns"] < 2000000000, "fault timing")
-        total_ns += duration+f["reap_ns"]+f["cleanup_ns"]
+        duration = ns(f["elapsed_ns"])
+        check(ns(f["spawn_ns"]) <= duration and (duration >= 500000000) == (stop == "timeout")
+              and ns(f["reap_ns"])+ns(f["cleanup_ns"]) < 2000000000, "fault timing")
+        # Spawn is inside elapsed. Reap and directory removal follow it.
+        trial_ns = duration+f["reap_ns"]+f["cleanup_ns"]
+        if name in ("sum0", "sum1", "sum2"):
+            inside_ns += trial_ns
+        else:
+            outside_ns += trial_ns
         files = files or {}
         snapshot = {k: [0o100600, ref(b"x"*n)] for k, n in files.items()}
 
@@ -261,21 +271,41 @@ def audit(r):
                         row["retained"] = row["stream"]
             gates.append(row)
     same(r["gates"], gates, "gate")
-    late = r["late_cleanup"]["elapsed_ns"]
+    late = ns(r["late_cleanup"]["elapsed_ns"])
     check(late == r["faults"][faults.index("sha1/nonzero")]["cleanup_ns"], "paired delay")
-    stage = r["substage"]["elapsed_ns"]
+    stage = ns(r["substage"]["elapsed_ns"])
     same(r["late_cleanup"], dict(primary="execution", secondary="cleanup", command="sha1/nonzero",
                                  limit_ns=10000000, elapsed_ns=late, removed=True), "cleanup")
     same(r["substage"], dict(elapsed_ns=stage, limit_ns=10000000, result="resource"), "substage")
-    check(12000000 <= late < 2000000000 and 12000000 <= stage < elapsed and total_ns < elapsed,
-          "elapsed")
+    # The cleanup delay is already inside sha1/nonzero. The substage
+    # sleep follows all three trials. Only the whole substage enters watch.
+    check(late >= 12000000, "cleanup delay")
+    check(stage >= inside_ns + 12000000, "substage containment")
+    check(elapsed >= outside_ns + stage, "watchdog containment")
     check(len(commands) == len(r["commands"]) and len(faults) == len(r["faults"])
           and len(commands)+len(faults) < 256 and total == r["bytes"] <= 33554432, "accounting")
     check(used == set(streams), "unused evidence")
 
 
 def controls(r):
+    # Compute test cutoffs independently from the flat list of intervals.
+    intervals = {f["name"]: sum(f[k] for k in ("elapsed_ns", "reap_ns", "cleanup_ns"))
+                 for f in r["faults"]}
+    nested = sum(intervals["sum"+str(i)] for i in range(3))
+    flat = r["cleanup_ns"] + sum(intervals.values()) + sum(c["elapsed_ns"] for c in r["commands"])
+    stage_min = nested + 12000000
+    watch_min = flat - nested + r["substage"]["elapsed_ns"]
+    for key, bound in (("substage", stage_min), ("watchdog", watch_min)):
+        edge = copy.deepcopy(r)
+        edge[key]["elapsed_ns"] = bound
+        audit(edge)  # No invented overhead or double counting.
     mutations = [
+        ("substage", "elapsed_ns", 12000000), ("substage", "elapsed_ns", stage_min-1),
+        ("watchdog", "elapsed_ns", flat+1), ("watchdog", "elapsed_ns", watch_min-1),
+        ("faults", 0, "spawn_ns", r["faults"][0]["elapsed_ns"]+1),
+        ("faults", 0, "reap_ns", 2000000000-r["faults"][0]["cleanup_ns"]),
+        ("late_cleanup", "elapsed_ns", r["late_cleanup"]["elapsed_ns"]+1),
+        ("commands", 0, "elapsed_ns", 0.5),
         ("commands", 4, "result", "complete"), ("commands", 3, "observed_status", 1),
         ("commands", 2, "temporary_bytes", 0), ("commands", 1, "sequence", 7),
         ("faults", 0, "result", "complete"), ("faults", 0, "removed", False),

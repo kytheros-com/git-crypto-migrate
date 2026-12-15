@@ -1537,3 +1537,7 @@ and [method, limits and independent audit](../subprocess-failures.md).
 The run completed 28 Git commands and 69 synthetic subprocess cases.
 The offline auditor rejected 23 altered reports. Experimental success
 includes expected failures and confers no migration authority.
+
+The [subsequent offline review](../subprocess-failures.md#corrective-review-after-publication)
+strengthened timing checks and rejected 31 mutations against the same
+evidence. Separate classifier tests cover both object formats.

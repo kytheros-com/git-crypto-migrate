@@ -233,3 +233,61 @@ qualification. A dedicated quota-backed workspace could bound transient
 storage but adds provisioning and filesystem semantics to qualify. Neither
 solves uninterruptible waits. Neither is assumed mandatory or introduced
 here. No new production dependency is proposed.
+
+## Corrective review after publication
+
+This offline review supersedes the original auditor count above. The
+published JSON and all five digest-bound runner modules remain unchanged.
+The historical runner's classify function can accept a missing known member
+when required is false. The original live negative controls used independently
+absent IDs, so they did not exercise that defect. Use the separate
+[corrected classifier](subprocess_responses.py) and
+[record-level tests](test_subprocess_responses.py) for the revised rule.
+No new subprocess observations or production capability are claimed.
+
+### Time containment
+
+All recorded durations must be positive integer nanoseconds. For each
+synthetic trial let T = elapsed + reap + cleanup. Spawn is a prefix of
+elapsed. The reap measurement begins at the end of elapsed, and directory
+cleanup starts after reap and inspection. Time between these intervals
+is unmeasured. The delayed cleanup observation aliases the SHA-1 nonzero
+trial's cleanup exactly and includes its 12 ms sleep. Count it once.
+The separate watchdog sleeper precedes the worker watch and contributes
+nothing to its duration. Injected clock values are decision inputs only.
+
+* The substage covers three sequential trials and then a 12 ms sleep.
+  Its duration S must satisfy S ≥ T(sum0) + T(sum1) + T(sum2) + 12,000,000.
+  The recorded trials total 25,160,425 ns. The minimum is 37,160,425 ns
+  and the measurement was 53,450,638 ns.
+* The worker watch W covers sequential Git envelopes, synthetic trials
+  outside the substage, S itself and final worker cleanup. W must be at
+  least their sum. Replacing the nested trial subtotal in the old flat
+  bound gives 3,789,887,528 − 25,160,425 + 53,450,638 = 3,818,177,741 ns.
+  The measurement was 4,682,149,103 ns.
+
+The revised auditor accepted both exact minima in separate temporary
+records. It rejected each minimum minus one nanosecond and the reported
+12,000,000 and 3,789,887,529 ns substitutions. Four further mutations
+cover spawn containment, reap plus cleanup at the exclusive deadline,
+inconsistent duplicate cleanup measurements and fractional nanoseconds.
+All 31 mutations were rejected. These inequalities establish internal
+consistency only. They cannot authenticate a clock, reconstruct gaps or
+distinguish all coordinated changes to durations.
+
+### Response controls
+
+Run the original offline audit command above and then run
+`python3 -B test_subprocess_responses.py -v` from this directory.
+
+All 27 checks per format passed. A missing independently present ID or
+a missing required result causes disagreement even alongside a valid
+negative. Only a complete independent census can support a negative for
+an absent ID. An empty census is distinct from unavailable evidence.
+Validate the whole reply before accepting a negative or disagreement.
+Malformed frames fail protocol checks. Failed execution takes precedence
+over apparent output, and missing observations or unexpected diagnostics
+preclude a conclusive lookup. No lookup alone establishes a dangling
+native target. That conclusion still requires independent physical and
+structural evidence. The corrected model assumes validated blob inputs
+and separate isolation, resource and cleanup gates.
