@@ -4,7 +4,7 @@ SHALL, SHOULD and MAY have the meanings in the [design requirements](design-requ
 
 ## Physical representation and admissibility
 
-**OC-001.** Codecs consume uncompressed payloads. Controlled Git plumbing handles loose, packed and delta storage. Independently check retrieval type, length and identifier against the request and the hash of ASCII type, one space, ASCII decimal byte length, NUL and exact payload. SHA-1 identifiers are 20 raw bytes or 40 hexadecimal digits. SHA-256 identifiers are 32 raw bytes or 64 hexadecimal digits. Physical parsing, semantic validation, transformation, signature handling and storage are separate operations. Enforce resource bounds on parsing and on all derived views.
+**OC-001.** Codecs consume uncompressed payloads. Controlled Git plumbing handles loose, packed and delta access, supplemented by independent storage accounting under OC-019. Independently check retrieval type, length and identifier against the request and the hash of ASCII type, one space, ASCII decimal byte length, NUL and exact payload. SHA-1 identifiers are 20 raw bytes or 40 hexadecimal digits. SHA-256 identifiers are 32 raw bytes or 64 hexadecimal digits. Physical parsing, semantic validation, transformation, signature handling and storage are separate operations. Enforce resource bounds on parsing and on all derived views.
 
 **OC-002.** For admitted payloads and authoritative representations require both $S(P(p))=p$ and $P(S(r))=r$. Authoritative structures retain exact bytes, order, multiplicity and delimiters. Derived views and source ranges SHALL be reproducible from that representation. Parsing SHALL perform no normalization, sorting, re-encoding or field discard.
 
@@ -103,6 +103,14 @@ Before migration signing, test the complete intended destination namespace in is
 
 **OC-018.** Admission requires a documented and demonstrated contract. A successful enumeration alone cannot establish complete physical discovery of malformed, broken, dangling or cyclic refs. Qualify each backend and representation or reject it. If plumbing cannot establish completeness, a separately documented physical inspection profile is required. No such contract is established here. Open investigations are listed with the [runtime requirements](runtime-capability-requirements.md#outstanding-investigations).
 
+## Object storage evidence
+
+**OC-019.** Establish the supported physical boundary independently of refs, Git discovery and migration scope. Account for every occurrence and dependency under DR-039, RC-010 and AF-026. Require bounded, complete, unambiguous inspection of storage locations and format metadata. For loose objects verify path claims, complete decompression, canonical native framing and hash. For packs establish container identity, version, count, checksum, exact extents, entry kinds and sizes, complete compression streams, delta bases, chain bounds, reconstructed frames and identity. Cross-check applicable indexes including correspondence, names, ordering, offsets and checksums against actual pack contents. Reject gaps, surplus entries, unverifiable associations, unknown storage, ambiguous dependencies and conflicting copies. A storage base can lie outside native closure. Excluding it from migration cannot dispense with its validation or availability for reconstruction.
+
+Reject a missing pack index or an orphan index before disposition, even if another copy is readable. An intact-looking archive, a trailer or a negative Git result cannot establish the missing evidence. Do not rebuild indexes, salvage entries, repair storage or infer missing bytes in any view. Normal decoding of fully supported compressed and delta representations with all dependencies present remains required. Only objects already validated in full by that same ordinary inspection process can receive DR-040 decisions. If the storage contract cannot explain a discovery difference or a required scoped operation cannot be performed through its qualified interface, reject the repository.
+
+Validate frame identity even outside scope. An identified frame can still be semantically unsupported. Apply OC-002–014 to all applicable scoped originals after closure expansion. Exclusion cannot waive any required native target, actual HEAD validation, physical conflict or storage dependency. Structural IDs use exact field grammar and required target checks. Only eligible textual regions use DR-010–012. Gitlinks, pointer content IDs and opaque signature data do not become local edges through inventory membership.
+
 ## Specification vectors
 
 These are byte-grammar expectations, not implementation test results. `LF`, `CRLF`, `NUL`, `SP` denote literal bytes. `X_n` is byte 0x11 repeated n times and `Y_n` is byte 0x22 repeated n times. Tree fixtures assume independently supplied targets of the required types. Use both applicable widths for each tree fixture.
@@ -133,4 +141,4 @@ These are byte-grammar expectations, not implementation test results. `LF`, `CRL
 | Empty | `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391` | `473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813` |
 | 00ff0d0a | `00822ce7dfc6f27759b94e2c7dfd26f25afbac9d` | `c91e299ceb108a892b1bc9df9571128d27f635aa72356ce213c715189460e2ea` |
 
-Traceability. OC-001–OC-005 implement DR-002, DR-005 and DR-007–DR-009. OC-006–OC-014 implement DR-009–DR-018 and DR-027. OC-015–OC-018 implement DR-004–DR-007, DR-019–DR-022 and DR-024–DR-028. See the [criterion and fixture traceability](verification-requirements.md#codec-and-runtime-traceability).
+Traceability. OC-019 implements DR-005, DR-019, DR-024, DR-028 and DR-039–040. OC-001–OC-005 implement DR-002, DR-005 and DR-007–DR-009. OC-006–OC-014 implement DR-009–DR-018 and DR-027. OC-015–OC-018 implement DR-004–DR-007, DR-019–DR-022 and DR-024–DR-028. See the [criterion and fixture traceability](verification-requirements.md#codec-and-runtime-traceability).

@@ -19,6 +19,23 @@ Parallel edge occurrences are distinct even when they share endpoints. Gitlinks 
 
 Named refs form a separate table indexed by exact name bytes. A direct ref selects an immediate vertex. A symbolic ref selects an immediate name and resolves independently through an admitted, acyclic chain. The named-reference graph is separate from the native object graph. Selected names are closed under existing immediate symbolic targets. The only admitted unresolved endpoint is unborn HEAD pointing directly to an absent local branch. Represent that endpoint by $\bot$, outside the native vertex set. Only resolved selected refs and explicit roots generate the native scope, which may be empty. Lightweight tags are named refs in this table. Referenced annotated tags are vertices. Roots can be shared, and the object graph may contain disconnected components or histories with multiple parentless commits.
 
+## Physical inventory and disposition
+
+Fix the source format, a quiescent storage snapshot and qualified inspection and ordinary access profiles. The following sets refer to that **same original state**. The access profile may use a faithful isolated view. Inspection and Git access use the existing storage without repair or reconstruction of missing metadata. Reject unsupported storage before forming the decision set.
+
+* $P$ contains distinct physical object occurrences, keyed by store, container and extent. A loose frame and two entries in different packs give three occurrences. Account separately for all containers, indexes, dependencies and metadata affecting interpretation. Let $U$ contain unidentified, incomplete or unsupported storage evidence, including unresolved ranges or dependencies. An incomplete walk or unknown boundary itself leaves an unresolved obligation in $U$. An empty list after a failed scan cannot establish $U=\varnothing$.
+* Ordinary qualified physical inspection, independent of Git discovery, gives a partial map $d:P\rightharpoonup L$ to logical objects, identified by exact native frames. For admission require a complete supported storage census, $U=\varnothing$, $\operatorname{dom}d=P$ and $L=d(P)$. For any two occurrences, equality of native IDs SHALL be equivalent to byte equality of the decoded frames. Check every claimed identity too. Distinct encodings of identical frames retain all occurrences but one logical object. Reject divergent frames under one ID, mismatched claims and unresolved copies even if another copy reads correctly. These conditions concern physical identity. Transformation requires further semantic validation.
+* Use $h_S$ for the native source hash on all of $L$, including objects outside the scoped graph. Identify each validated object with its unique full ID only after checking the frame invariant. Let $E$ contain independently matched objects from successful complete ordinary enumeration and $F$ those successfully retrieved by ordinary full-ID lookup over **all** $h_S(L)$. Require exact type, length, identity and payload agreement wherever returned. For an admitted baseline require $E=F=D\subseteq L$, with no unexpected results, duplicate logical rows or unresolved outcomes. Disagreement blocks admission. A failed command or omitted test does not prove absence. Let $H=L\setminus D$ be independently validated objects absent from both. Require $D\cap H=\varnothing$ and $D\cup H=L=d(P)$. Independently establish the right-hand side from every original occurrence before classifying discovery. The partition is a consistency check only. A negative Git result supplies no identity or bytes. Admit a nonempty $H$ only where the ordinary qualified inspection and Git access contracts establish the difference and all applicable transformation obligations without recovery. Otherwise reject. A profile that guarantees Git visibility for all supported objects requires $D=L$ and $H=\varnothing$.
+
+Use $N(R)$ for least closure of roots $R$ under all local native edges. Reject missing or invalid required targets. Let $T$ be the resolved selected tips and $B$ the separately listed ordinary additional roots, $B\subseteq D$. Compute
+
+$$
+V_0=N(T\cup B),\qquad A=H\setminus V_0,\qquad
+I\mathbin{\dot\cup} X=A,\qquad V_S=N(T\cup B\cup I).
+$$
+
+For the frozen decision set $A$ require a total single-valued function $f:A\to\{\mathrm{INCLUDE},\mathrm{EXCLUDE}\}$ keyed by full native ID. Its respective inverse images are $I$ and $X$. No decision is admissible outside $A$. A requested hidden additional root outside $V_0$ enters through INCLUDE. Hidden objects already required in $V_0$ are mandatory. The final explicit root set is exactly $B\cup I$. Require $V_0\subseteq V_S\subseteq L$, $X\cap V_S=\varnothing$ and $H\setminus V_S=X$. Thus an inclusion reaching another member of $A$ requires that object's own INCLUDE even if redundant as a root. Reject any intersection with EXCLUDE. Recompute from the base after edits. Neither $D\setminus V_S$ nor a second physical copy generates an extra disposition. Empty $V_S$ requires empty $V_0$ and $I$, with every member of $H$ explicitly excluded. See DR-039–040 and AF-026–027.
+
 ## Native structural isomorphism
 
 An accepted migration supplies bijections $F_V:V_S\to V_D$ and $F_E:E_S\to E_D$, collectively $F$, with
@@ -43,11 +60,13 @@ The free category $\mathcal{P}(G)$ has vertices as objects, finite directed path
 
 ## Semantic graphs and construction dependencies
 
-Let $V_R$ be the eligible, locally accessible resolution domain and $V_S$ the migration domain, with $V_S\subseteq V_R$. Apply the declared recognition and eligibility policy to each occurrence. For a recognized token $s$, with case-insensitive prefix relation $\preceq$, define
+For the initial profile $V_R=L$, independently of discovery, reachability and disposition. Eligibility rules select occurrences and cannot filter matching objects by access or scope. Apply the declared recognition and eligibility policy to each occurrence. For a recognized token $s$, with case-insensitive prefix relation $\preceq$, define
 
 $$
 C_R(s)=\{x\in V_R:s\preceq h_S(x)\},\qquad C_S(s)=C_R(s)\cap V_S.
 $$
+
+A full-width match is equality of native IDs and hence unique or absent under the admission invariant. For shorter tokens, a single member of $X$ can change a singleton match in $V_S$ into a repository-wide ambiguity. Changing only dispositions leaves $C_R$ fixed for the same token and may change $C_S$ and the regions scanned.
 
 Here $h_S$ is the source identifier function. Retain an individual recognition record if and only if $C_S(s)\ne\varnothing$. When it is empty, preserve the text by policy and omit both the recognition and decision record for that occurrence. Scan coverage is determined over applicable original regions independently of which records are retained. If both sets are singletons, propose translation for metadata, subject to review. Otherwise, a nonempty $C_S(s)$ and multiple repository-wide matches make the occurrence ambiguous. Metadata review can select an in-scope target or preserve the text. Blob occurrences remain diagnostic. Both the reviewed candidate sets and the decision are evidence. Scope expansion changes $V_S$ and requires revalidation of closure, candidate membership and dependencies.
 
@@ -67,7 +86,7 @@ Hash collision resistance supports the use of content identifiers and snapshot c
 
 ## Source snapshot commitment
 
-The initial implementation uses snapshot profile v2. The preceding draft v1 had only the domain, format and the three counted sequences below, with full-width IDs in all ref records. Its bytes and domain retain their old meaning. v2 adds an actual HEAD record and supports the admitted unresolved endpoint. Source and destination use the same v2 domain and encoding.
+The initial implementation uses snapshot profile v2. For the source use the final explicit roots and final closure under DR-040. For the destination use their mapped images. The preceding draft v1 had only the domain, format and the three counted sequences below, with full-width IDs in all ref records. Its bytes and domain retain their old meaning. v2 adds an actual HEAD record and supports the admitted unresolved endpoint. Source and destination use the same v2 domain and encoding.
 
 Let `u64` encode an unsigned 64-bit integer in big-endian order and `frame(b) = u64(len(b)) || b`. Encode every counted sequence as a `u64` count then its records. ASCII literals and lexicographic unsigned raw byte ordering apply. Reject overflow, duplicates in keyed sequences and out-of-profile values. Compute SHA-512 of the following concatenation.
 
@@ -81,7 +100,7 @@ A ref record concatenates the framed name, framed ASCII kind (`direct` or `symbo
 
 ## Composition
 
-For composable scopes, identify the intermediate codomain with the next domain by verified snapshot and object correspondence, including the named-ref and external-reference scope. Then
+Recompute the census and dispositions independently for each migration. Composition carries only the mapped scope. An earlier disposition conveys no authority at a later hop. For composable scopes, identify the intermediate codomain with the next domain by verified snapshot and object correspondence, including the named-ref and external-reference scope. Then
 
 $$
 F_{02}=F_{12}\circ F_{01}.
@@ -109,7 +128,7 @@ Here $F$ is verified migration of the source snapshot to the authenticated desti
 
 Exact verification computes the destination commitment from current selected refs, mapped roots, actual HEAD and scoped object bytes. Historical verification uses manifest-authenticated historical ref records, actual historical HEAD and mapped roots to enumerate the historical closure from available physical objects and recompute the same commitment. Current ref movement does not change those historical records. New objects outside the historical closure add no vertices to the historical comparison. Missing objects or mandatory evidence limit the resulting claims.
 
-The scoped source commitment covers $V_S$. Historical claims about $C_R(s)$ additionally require authenticated evidence of the eligible resolution environment at planning time, sufficient to establish all relevant matches, including absence of further matches. Candidate lists alone do not establish completeness. The approved plan and signed manifest bind the applicable resolution evidence separately from the unchanged snapshot framing. Validation and execution SHALL recompute the scoped snapshot and resolution inventory commitments and require strict equality. The operator SHALL maintain source quiescence from ingestion through execution. Historical verification can recompute candidates relative to a preserved inventory. Authenticating that inventory and checking the candidate sets leave historical capture completeness as a separate evidence requirement. Scanning an evolving source reports current candidates and cannot by itself establish the historical candidate sets.
+The scoped source commitment covers $V_S$. Historical claims about $C_R(s)$ additionally require authenticated evidence of the eligible resolution environment at planning time, sufficient to establish all relevant matches, including absence of further matches. Candidate lists alone do not establish completeness. The approved plan and signed manifest bind the applicable resolution evidence separately from the unchanged snapshot framing. The third commitment under AF-026 binds physical evidence and both closure classifications. Neither snapshot v2 nor the resolution projection distinguishes loss of an index or a second copy with the same logical inventory. Validation and execution SHALL independently recompute all three commitments and require strict equality to the authorized inputs. The operator SHALL maintain source quiescence from ingestion through execution. Historical verification can recompute candidates relative to a preserved inventory. Authenticating that inventory and checking the candidate sets leave historical capture completeness as a separate evidence requirement. Scanning an evolving source reports current candidates and cannot by itself establish the historical candidate sets.
 
 ## Transformation verification acceptance
 
@@ -126,6 +145,6 @@ $$
 \operatorname{CompleteAndJustified}(E).
 $$
 
-$\operatorname{CompleteAndJustified}(E)$ requires the verifier to derive $\mathcal V_T$ from the specification and applicable external policy, independently establish applicability for every criterion, and produce exactly one result for each criterion in $\mathcal V_T$. Each criterion outside $\mathcal A_T$ SHALL receive NOT_APPLICABLE with independent evidence and an explicit justification. The unconditional criteria, including canonical bindings and plan authorization, SHALL remain applicable even for an admitted empty object scope. Omitted or duplicate results, unresolved applicability, and unjustified inapplicability prevent success.
+$\operatorname{CompleteAndJustified}(E)$ requires the verifier to derive $\mathcal V_T$ from the specification and applicable external policy, independently establish applicability for every criterion, and produce exactly one result for each criterion in $\mathcal V_T$. Each criterion outside $\mathcal A_T$ SHALL receive NOT_APPLICABLE with independent evidence and an explicit justification. The unconditional criteria, including canonical bindings, recorded inventory reconciliation, disposition coverage and plan authorization, SHALL remain applicable even for an admitted empty object scope. Omitted or duplicate results, unresolved applicability, and unjustified inapplicability prevent success.
 
 An established applicable mandatory failure yields NOT_VERIFIED for a completed evaluation. Without such a failure, missing evidence or incomplete or unresolved results yield INDETERMINATE. An internal or operational error preventing completion yields OPERATIONAL_ERROR with any established results retained. VERIFIED covers only the transformation for the declared exact or historical objective. Qualification and operational findings do not determine this predicate. The verifier can establish it without the original migration executable when the required evidence and specifications remain available.

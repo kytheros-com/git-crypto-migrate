@@ -123,7 +123,15 @@ history, rewrite ref layout and omit unreachable data. Local cloning can
 share inodes or borrow objects. Even disabling hard links cannot attest
 to complete original metadata. An object-only capture serves one reader
 and cannot replace the authoritative source snapshot and resolution
-inventory of DR-019.
+inventory or the AF-026 physical inventory of DR-019. Preserve pack
+and index presence, exact bytes and duplicate occurrences across guest
+transfer. Establish discovery relative to the original storage under the
+bound access profile. A transfer that reindexes or normalizes the source
+cannot stand in for that evidence. Apply DR-039–040 on physical and
+virtualized Linux x86-64 alike. Repository recovery is outside the initial release. Reject storage
+that ordinary qualified physical inspection cannot establish in full.
+Do not add dependencies, rebuild indexes or repair a transferred copy
+to obtain admission.
 
 ### 4. Stage-specific direct cryptographic dependencies
 

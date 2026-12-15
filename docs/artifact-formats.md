@@ -2,7 +2,7 @@
 
 ## Scope and normative references
 
-SHALL denotes a requirement, SHOULD a recommendation, and MAY a permission. AF identifiers are stable. The [design requirements](design-requirements.md), [mathematical model](mathematical-model.md), and [verification requirements](verification-requirements.md) govern migration and acceptance. This document defines the initial implementation interchange profile, using v2 where the codec and HEAD refinement changes schemas or their interpretation. Earlier draft v1 identifiers retain their original meanings and are not accepted for these changed kinds by the initial implementation.
+SHALL denotes a requirement, SHOULD a recommendation, and MAY a permission. AF identifiers are stable. The [design requirements](design-requirements.md), [mathematical model](mathematical-model.md), and [verification requirements](verification-requirements.md) govern migration and acceptance. This document defines the initial implementation interchange profile, using v3 for the plan and affected artifact bindings under AF-026–027. Earlier versions retain their meanings. Reject superseded versions for changed kinds, including authorization of an older plan.
 
 - Structured JSON and canonical bytes follow [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) and [RFC 8785 JCS](https://www.rfc-editor.org/rfc/rfc8785).
 - Schema constraints use [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12).
@@ -56,19 +56,20 @@ A Locator is a case-sensitive, single relative filename in an explicitly supplie
 
 ## Commitments and signatures
 
-**AF-007.** For ASCII domain D, define `frame(b) = u64be(len(b)) || b`, where length counts bytes and is limited to U64. For a structured artifact use `SHA-512(frame(D) || JCS_UTF8(artifact))` over the entire object. For a collection use `SHA-512(frame(D) || collection_bytes)` over the entire LF-terminated stream, without a count prefix or per-record binary length. Store the result as a SHA-512 Digest. Use the [binary snapshot v2 commitment](mathematical-model.md#source-snapshot-commitment) for both repositories. It binds the actual HEAD and the selected scope with the new snapshot domain. The draft v1 framing remains distinct. The digest binds canonical content. Physical storage paths outside the content and editable presentation formatting have no effect.
+**AF-007.** For ASCII domain D, define `frame(b) = u64be(len(b)) || b`, where length counts bytes and is limited to U64. For a structured artifact use `SHA-512(frame(D) || JCS_UTF8(artifact))` over the entire object. For a collection use `SHA-512(frame(D) || collection_bytes)` over the entire LF-terminated stream, without a count prefix or per-record binary length. Store the result as a SHA-512 Digest. Use the [binary snapshot v2 commitment](mathematical-model.md#source-snapshot-commitment) for both repositories. It binds the actual HEAD and the selected scope with the new snapshot domain. The draft v1 framing remains distinct. The digest binds canonical content. External artifact locations and editable presentation formatting have no effect. Relative storage names inside AF-026 are committed data.
 
 | Purpose | Schema role | Schema and SHA-512 domain version | SSHSIG namespace version |
 | --- | --- | --- | --- |
 | snapshot | Binary profile | 2 |  |
-| plan | Artifact | 2 |  |
-| validation-report | Artifact | 2 |  |
-| authorization | Artifact | 2 | 1 |
-| manifest | Artifact | 2 | 1 |
-| verification-report | Artifact | 2 | 1 |
-| remediation-report | Artifact | 2 |  |
+| plan | Artifact | 3 |  |
+| validation-report | Artifact | 3 |  |
+| authorization | Artifact | 3 | 1 |
+| manifest | Artifact | 3 | 1 |
+| verification-report | Artifact | 3 | 1 |
+| remediation-report | Artifact | 3 |  |
 | runtime-capability-report | Artifact | 1 |  |
 | resolution-inventory | Collection | 1 |  |
+| physical-inventory | Collection | 1 |  |
 | recognition | Collection | 1 |  |
 | transformation-decision | Collection | 1 |  |
 | object-mapping | Collection | 1 |  |
@@ -78,7 +79,7 @@ A Locator is a case-sensitive, single relative filename in an explicitly supplie
 | diagnostic | Collection | 2 |  |
 | remediation-finding | Collection | 2 |  |
 
-Schema and domain versions use identical suffixes in this registry. The SSHSIG namespace versions remain unchanged, including when the canonical artifact identifies a v2 schema. Changed kinds SHALL NOT reuse a v1 kind, commitment domain or schema version. Runtime capability report has no earlier schema. Unchanged collection schemas and commitments remain v1.
+Schema and domain versions use identical suffixes in this registry. The SSHSIG namespace versions remain unchanged, including for v3 artifacts. Never reuse superseded kinds or domains. Snapshot v2 and existing collection encodings retain their registered versions. The unchanged resolution projection now has mandatory coverage checked against physical-inventory through the enclosing v3 artifacts.
 
 Domain separation distinguishes purposes using public constants. No digest or signature over an artifact or collection occurs inside its own committed bytes.
 
@@ -120,6 +121,8 @@ Records with the same diagnostic code MAY describe distinct locations or conditi
 | `codec_profile` | ProfileRef for the intended native object and reference codec. |
 | `diagnostics` | Diagnostic CollectionReference with applicable scoped conformance findings, including blockers in proposed plans. |
 | `inventory` | Resolution-inventory CollectionReference. |
+| `physical` | Physical-inventory CollectionReference under AF-026. |
+| `dispositions` | [ObjectDisposition] under AF-027. |
 | `recognition_policy` | Object `{profile: ProfileRef, policy: PolicyRef, minimum_hex_digits: U64}`. Minimum is positive and at most the source format width in hex digits, initially seven. Other eligibility and parameters are bound through the policy. |
 | `recognition`, `decisions`, `historical_signatures` | CollectionReferences of kinds recognition, transformation-decision and historical-signature respectively. |
 | `recognition_coverage` | [Coverage], keyed by check. Report examined and excluded original regions under the applicable scan policy and disclose any unavailable regions. |
@@ -133,11 +136,33 @@ The plan binds the complete applicable historical signature inventory and observ
 
 ## Resolution inventory and source consistency
 
-**AF-011.** A resolution-inventory record is `{object: OID, type: ObjectType}`, keyed by object. The inventory SHALL contain the complete eligible locally accessible source ID set under the bound policy, one record per ID, including eligible out-of-scope IDs. Scope membership is derived from native closure. Out-of-scope payloads need no retention solely for prefix matching. Inventory and snapshot are separate SHA-512 commitments.
+**AF-011.** A resolution-inventory record is `{object: OID, type: ObjectType}`, keyed by object. The inventory SHALL contain exactly the (object, type) projection of all AF-026 OBJECT records, one per logical ID, including undiscoverable and excluded IDs. Scope membership is derived from native closure. Out-of-scope payloads need no retention solely for prefix matching. This projected inventory, the scoped snapshot and the physical inventory have separate SHA-512 domains.
 
-For the initial profile the operator SHALL establish and maintain source quiescence from ingestion through completion of execution. The utility SHALL leave the source untouched, including refraining from source locking to enforce quiescence. Validation and execution SHALL each recompute the source snapshot and resolution inventory commitments. Any discrepancy in either invalidates the plan, including an unrelated out-of-scope inventory change. Execution SHALL abort on detected inconsistency or loss of quiescence and SHALL consume the exact validated source bytes through isolated capture or equivalent enforceable consistency. Matching observations cannot conclusively establish quiescence. Live migration and relaxed staleness policies are deferred.
+For the initial profile the operator SHALL establish and maintain source quiescence from ingestion through completion of execution. The utility SHALL leave the source untouched, including refraining from source locking to enforce quiescence. Validation and execution SHALL each recompute the source snapshot, resolution inventory and physical inventory commitments from independent source observations under DR-019. Any discrepancy in any of them invalidates the plan, including an unrelated out-of-scope inventory change. Execution SHALL abort on detected inconsistency or loss of quiescence and SHALL consume the exact validated source bytes through isolated capture or equivalent enforceable consistency. Matching observations cannot conclusively establish quiescence. Live migration and relaxed staleness policies are deferred.
 
 Historical verification SHALL distinguish authentication of the recorded inventory, candidate completeness relative to that inventory, and completeness of capture against the actual historical environment. Independently rescan source regions and recompute candidate sets against the authenticated inventory if available. Establish historical capture completeness independently with sufficient evidence under the applicable policy, or disclose the gap and withhold claims that require it. A current scan of an evolving source is evidence about that scan's environment.
+
+## Physical evidence and individual dispositions
+
+**AF-026.** Commit the physical-inventory collection under AF-006–007 using `git-crypto-migrate/physical-inventory/v1`. Emit exactly one HEADER, then FILE records in raw path order, then OBJECT records in OID order. Count all records. Even an empty logical store requires the header and applicable file evidence. Use the closed branches below. Digests in this collection are SHA-512.
+
+| Record | Fields |
+| --- | --- |
+| HEADER | `record: "HEADER", repository: RepositoryIdentifier, format: ObjectFormat, snapshot: Digest, inventory: Digest, inspection: PolicyRef, ordinary: PolicyRef, base_roots: [OID]` |
+| FILE | `record: "FILE", path: Bytes, role: LOOSE/PACK/INDEX/METADATA, length: U64, digest: Digest` |
+| OBJECT | `record: "OBJECT", object: OID, type: ObjectType, length: U64, frame_digest: Digest, enumerated: Boolean, lookup: FOUND/MISSING, base_reachable: Boolean, reachable: Boolean, copies: [Copy]` |
+
+Match header identity, format, snapshot v2 digest and AF-011 digest to the plan source and inventory. The policy references select immutable, digest-checked specifications of the exact storage boundary, source layout, dependencies, evidence encoding, access interfaces, ordinary view, supported implementations and result interpretation. The inspection policy covers ordinary independent physical validation. The ordinary access policy covers Git discovery on a faithful view. Reject evidence dependent on reconstructed indexes, repaired storage or speculative interpretation. Bind all additional profile-required evidence through AF-010 prerequisites. Keep transient stage observations in AF-025.
+
+FILE covers every original object container, pack index and other file relevant to format, storage or ordinary discovery, including redundant copies. Use unique, nonempty, repository-relative raw path bytes under the inspection policy. Require unambiguous literal component boundaries, no traversal or aliasing. These evidence names supply no access authority. Hash exact file bytes without framing. The complete path set commits presence and absence under the bound census rules. Require profile-defined accounting of directories, pack/index associations, non-object bytes and all dependencies. Reject an unrepresentable state.
+
+A Copy is `{path: Bytes, offset: U64, length: U64, encoding: LOOSE/WHOLE/OFS_DELTA/REF_DELTA, base?: Extent}`. An Extent is `{path: Bytes, offset: U64}`. Require a nonempty copies array for each OBJECT, keyed by (path, offset), unique also across objects. Require positive in-bounds nonoverlapping encoded extents in the matching FILE, the full file for LOOSE and complete entries for PACK. Require base exactly for deltas, identifying the actual independently verified base occurrence. Reconcile all physical entries and indexes, reject unresolved or cyclic bases. Storage dependencies confer no native reachability.
+
+OBJECT binds one logical native ID, type, uncompressed length and SHA-512 of the exact native Git frame under OC-001. Independently recompute the Git hash and this digest from each decoded copy, comparing frames byte for byte before consolidation. Require complete ordinary observations under RC-010. Only true/FOUND and false/MISSING are admissible. MISSING denotes a completed ordinary negative lookup for this independently identified object. It cannot stand for unavailable evidence. Derive the two reachability flags from the [base and final closures](mathematical-model.md#physical-inventory-and-disposition). Validate all source OIDs in the declared format. Recompute the entire canonical collection and its projection during validation and execution. A repack, dropped index or changed discovery status can invalidate approval with unchanged snapshot and resolution digests.
+
+**AF-027.** An ObjectDisposition is `{object: OID, action: INCLUDE/EXCLUDE}`. Use full source OIDs in ascending order. Reject duplicate keys even for identical actions. Require a corresponding independently validated AF-026 OBJECT under the ordinary inspection contract. The HEADER base_roots set is in unique source OID order and records the model's ordinary explicit roots before disposition. Derive base scope also using the selected resolved refs in the plan. For an executable plan the disposition keys SHALL equal exactly the set of false/MISSING objects outside that base scope. An empty array is valid for execution exactly when that set is empty. Proposed incomplete decisions block validation. If physical evidence cannot be completed, report a blocking ingestion failure without fabricating an inventory or executable plan.
+
+Recompute the final root set as base_roots union every INCLUDE object. Compare it to source.scope.roots and independently reconstruct both closures, classification flags and the EXCLUDE disjointness check. Enforce DR-040 and AF-013 before authorization and repeat before execution. Each ID and its action are canonical plan content covered by AF-015. Changing either requires fresh authorization. The signed manifest repeats the exact individual records and inventory references. Check total mapping on the final closure, mapped INCLUDE roots and absence of any EXCLUDE source key in mappings, substitutions as selected targets or destination root derivations. Excluded IDs may still occur as repository candidates. No destination counterpart or global absence proof is implied for an excluded object.
 
 ## Recognition and transformation decisions
 
@@ -148,7 +173,7 @@ Historical verification SHALL distinguish authentication of the recorded invento
 | recognition (RecognitionRecord) | `{occurrence: OccurrenceIdentifier, token: Bytes, repository_candidates: [OID], scope_candidates: [OID]}` | Occurrence |
 | transformation-decision (TransformationDecision) | `{occurrence: OccurrenceIdentifier, action: PRESERVE/TRANSLATE/UNRESOLVED, target?: OID}` | Occurrence |
 
-**AF-013.** Candidate arrays are sets in OID order. The scope set SHALL equal the intersection of the complete repository candidate set with source scope. The decoded token SHALL exactly equal the selected source range. The recognition collection SHALL retain an individual record if and only if an eligible recognized occurrence has a nonempty in-scope candidate set. An empty repository candidate set and a nonempty repository set containing only out-of-scope candidates both produce no record. Every retained record includes both complete sets, including eligible out-of-scope matches. Independently rescan the applicable original regions and reject omitted required records, spurious records, incorrect sets and unauthorized decisions. Aggregate coverage SHALL distinguish examined and excluded regions even when the collection is empty. Strict inventory equality under AF-011 applies even when changes affect no retained records. A metadata occurrence with at least one in-scope candidate SHALL have exactly one decision. A zero in-scope occurrence is unconditionally preserved and SHALL have no decision record. Blob records SHALL have no decision record or dependency. The reviewer MAY preserve an automatic proposal. Only TRANSLATE requires and admits target, which SHALL be an in-scope candidate. UNRESOLVED blocks execution. Reject incompatible or overlapping substitutions in one original field. Replace each recognized hex token authorized for translation with all lowercase hex digits of the destination ID, without algorithm prefix unless a separately specified field grammar calls for it. Preserve surrounding bytes. The recognition specification defines detailed token and splice algorithms.
+**AF-013.** Candidate arrays are sets in OID order. Apply DR-010–012 to the complete AF-011 projection for every eligible token through full width. Join candidates to AF-026 by OID for discovery and reachability. EXCLUDE and ordinary absence never remove a repository candidate. The scope set SHALL equal the intersection of the complete repository candidate set with source scope. The decoded token SHALL exactly equal the selected source range. The recognition collection SHALL retain an individual record if and only if an eligible recognized occurrence has a nonempty in-scope candidate set. An empty repository candidate set and a nonempty repository set containing only out-of-scope candidates both produce no record. Every retained record includes both complete sets, including eligible out-of-scope matches. Independently rescan the applicable original regions and reject omitted required records, spurious records, incorrect sets and unauthorized decisions. Aggregate coverage SHALL distinguish examined and excluded regions even when the collection is empty. Strict inventory equality under AF-011 applies even when changes affect no retained records. A metadata occurrence with at least one in-scope candidate SHALL have exactly one decision. A zero in-scope occurrence is unconditionally preserved and SHALL have no decision record. Blob records SHALL have no decision record or dependency. The reviewer MAY preserve an automatic proposal. Only TRANSLATE requires and admits target, which SHALL be an in-scope candidate. UNRESOLVED blocks execution. Reject incompatible or overlapping substitutions in one original field. Replace each recognized hex token authorized for translation with all lowercase hex digits of the destination ID, without algorithm prefix unless a separately specified field grammar calls for it. Preserve surrounding bytes. The recognition specification defines detailed token and splice algorithms.
 
 ## Validation report
 
@@ -158,9 +183,9 @@ Historical verification SHALL distinguish authentication of the recorded invento
 | --- | --- |
 | `validator` | Tool. |
 | `plan` | Plan ArtifactIdentifier. A report of this kind requires an identifiable canonical plan. Parse failures before identification are stage diagnostics. |
-| `source_snapshot?`, `inventory_digest?` | Independently recomputed SHA-512 Digests, omitted only when recomputation did not yield a value with the cause reported. |
+| `source_snapshot?`, `inventory_digest?`, `physical_digest?` | Independently recomputed SHA-512 Digests, omitted only when recomputation did not yield a value with the cause reported. |
 | `policies` | Object `{validation: PolicyRef, trust: PolicyRef, authorization: PolicyRef, resources: PolicyRef}`. Authorization policy is an input to consistency checks. |
-| `results` | [ObligationResult], keyed by `id`, as defined below. Validation policy SHALL identify the complete required check set, including schema/binding, source, resolution, recognition, feature and dependency checks. |
+| `results` | [ObligationResult], keyed by `id`, as defined below. Validation policy SHALL identify the complete required check set, including schema/binding, source, physical discovery, dispositions, resolution, recognition, feature and dependency checks. |
 | `diagnostics` | Diagnostic CollectionReference. |
 | `conclusion` | VALID, INVALID, INDETERMINATE, or OPERATIONAL_ERROR. |
 
@@ -168,7 +193,7 @@ Use INVALID for established blocking invalidity, INDETERMINATE for insufficient 
 
 ## Plan authorization evidence
 
-**AF-015.** The authorization schema is `{plan: plan ArtifactIdentifier, authority: AuthorityIdentifier, mechanism: "SSHSIG", policy: PolicyRef, approved_at: Timestamp, key: KeyIdentifier}`, plus the artifact header. All fields are required. The record identifies the approver independently of the migration authority. The detached SSHSIG signature under AF-008 is mandatory evidence and is supplied separately. The initial profile uses ECDSA P-384 under `git-crypto-migrate/authorization/v1`. Future versions MAY admit other authorized signature profiles.
+**AF-015.** The authorization schema is `{plan: plan ArtifactIdentifier, authority: AuthorityIdentifier, mechanism: "SSHSIG", policy: PolicyRef, approved_at: Timestamp, key: KeyIdentifier}`, plus the artifact header. All fields are required. The record identifies the approver independently of the migration authority. Its signed plan binding is the explicit operator approval of each AF-027 object decision in that plan. Require authority for those choices under the external policy. No separate unsigned list conveys approval. The detached SSHSIG signature under AF-008 is mandatory evidence and is supplied separately. The initial profile uses ECDSA P-384 under `git-crypto-migrate/authorization/v1`. Future versions MAY admit other authorized signature profiles.
 
 Execution SHALL independently establish all of the following before invoking the migration signer or constructing migrated objects.
 
@@ -176,7 +201,7 @@ Execution SHALL independently establish all of the following before invoking the
 2. Authenticity of the canonical authorization record and detached signature.
 3. Authorization of the approving authority, algorithm and actual key under the applicable external policy, with policy binding consistent with the plan.
 4. Equality of the authorized plan digest and the exact canonical plan digest supplied for execution.
-5. Consistency of the source snapshot and complete resolution inventory with the approved plan.
+5. Independent consistency of all three source commitments and exact AF-027 disposition coverage with the approved plan.
 6. Satisfaction of all applicable construction prerequisites, including this stage’s mandatory RC probes and isolated OC-017 namespace preflight.
 
 The migration signer SHALL remain uninvoked if any gate fails. Signing the authorization record is a separate operation and authenticates the approval statement. A correctly signed invalid plan remains ineligible for execution. The independent verifier SHALL check the signature, exact plan binding and applicable external authorization using public evidence. External policy MAY impose separation of duties. A single appropriately authorized key MAY serve all the relevant roles.
@@ -190,6 +215,7 @@ The migration signer SHALL remain uninvoked if any gate fails. Signing the autho
 | `producer` | Tool. |
 | `plan`, `authorization` | ArtifactIdentifiers of plan and authorization respectively. Authorization SHALL bind the same plan and satisfy external policy. |
 | `source`, `destination` | Snapshot each. Source equals plan source. Destination matches intended repository and format, and its scope follows from mapped roots and refs. Its actual HEAD SHALL match the authorized intent and the applicable preserved or administrative relationship. |
+| `inventory`, `physical`, `dispositions` | Same types and exact values as AF-010, including empty sets. |
 | `head_intent` | HeadIntent identical to the plan. Source and destination snapshots contain original source HEAD and actual destination HEAD respectively. PRESERVE indicates a mapped HEAD and CONFIGURE dispositions indicate administrative configuration. |
 | `provenance_identity` | Object `{name: Text, email: Text}`, restricted byte-for-byte by OC-010 and attributed to the manifest authority under external policy. Use these bytes and migrated_at to reconstruct each inserted block at the position specified by OC-011. |
 | `authority`, `key`, `migrated_at` | AuthorityIdentifier, KeyIdentifier and Timestamp respectively. Compare authority and time with declared provenance under applicable profile. |
@@ -199,7 +225,7 @@ The migration signer SHALL remain uninvoked if any gate fails. Signing the autho
 | `coverage` | [Coverage], keyed by check. Disclose limitations and include functional limitations under DR-029. |
 | `validation?` | A pre-execution validation-report ArtifactIdentifier, if cited. It SHALL bind the same plan. |
 
-The plan transitively binds the inventory, recognition, preservation decisions and prerequisite policies. The manifest SHALL record applicable recognition coverage in its coverage field. It binds applied substitutions directly and SHALL use the same historical signature collection content as the approved plan. AF-018 governs any change to the approved historical signature evidence. The manifest gives no assurance of correctness without independent verification.
+The plan additionally binds recognition, preservation decisions and prerequisite policies. The manifest SHALL record applicable recognition coverage in its coverage field. It binds applied substitutions directly and SHALL use the same historical signature collection content as the approved plan. AF-018 governs any change to the approved historical signature evidence. The manifest gives no assurance of correctness without independent verification.
 
 **AF-017.** Mapping and application records use these keys and schemas.
 
@@ -209,7 +235,7 @@ The plan transitively binds the inventory, recognition, preservation decisions a
 | named-reference-mapping | `{source: Ref, destination: Ref}` | Source name bytes |
 | applied-substitution | `{occurrence: OccurrenceIdentifier, token: Bytes, source_target: OID, destination_object: OID, destination_target: OID, replacement: Bytes}` | Occurrence |
 
-Object mapping SHALL be total over source scope, injective, surjective onto destination scope, and type-preserving. Check both key spaces before accepting a keyed representation. Derive native edge mappings from vertex mappings and exact native labels, positions and relationships. Ref records SHALL cover each selected name exactly once on each side, equal the corresponding scope records, preserve name, kind and symbolic target, and resolve to mapped objects or preserve UNBORN exactly. Administrative HEAD SHALL have no mapping record and SHALL be verified against the plan and actual committed HEAD. Additional roots SHALL map exactly. Applied substitution records SHALL cover exactly TRANSLATE decisions, repeat the authoritative original token, resolve targets and containing objects through the mapping, and encode exactly the required replacement bytes. The verifier SHALL derive and check all destination bytes, including unchanged spans, under the codec, splice, provenance and signature profiles.
+Object mapping SHALL be total over source scope, injective, surjective onto destination scope, and type-preserving. Check both key spaces before accepting a keyed representation. Derive native edge mappings from vertex mappings and exact native labels, positions and relationships. Ref records SHALL cover each selected name exactly once on each side, equal the corresponding scope records, preserve name, kind and symbolic target, and resolve to mapped objects or preserve UNBORN exactly. Administrative HEAD SHALL have no mapping record and SHALL be verified against the plan and actual committed HEAD. Additional roots SHALL map exactly, including every INCLUDE object. Enforce AF-027 against mapping keys and applied substitutions. Applied substitution records SHALL cover exactly TRANSLATE decisions, repeat the authoritative original token, resolve targets and containing objects through the mapping, and encode exactly the required replacement bytes. The verifier SHALL derive and check all destination bytes, including unchanged spans, under the codec, splice, provenance and signature profiles.
 
 **AF-018.** Historical-signature records are `{source: OID, classification: UNSIGNED/SIGNED/MALFORMED/UNSUPPORTED, signatures: [SignatureObservation]}`, keyed by source and covering every scoped commit and annotated tag plus any other scoped object with detected signature structures under the applicable profile. A SignatureObservation has `{ordinal: U64, location: ByteRange, layout: Text, algorithm?: Text, signer?: AuthorityIdentifier, key?: KeyIdentifier, outcome: INVALID/VALID_UNTRUSTED/VALID_TRUSTED/UNVERIFIABLE, disposition: PRESERVE/REPLACE/BLOCKED, reason?: Text}`. The array is in zero-based contiguous ordinal order determined by the signature profile. Location addresses the original raw object payload and has positive length and checked bounds. UNSIGNED requires an empty array, SIGNED requires one or more records. MALFORMED or UNSUPPORTED MAY have no individually recoverable records and SHALL block affected scope under the initial profile. Apply OC-012–OC-013 to admitted layouts and classify unsupported or malformed representations separately from verification outcomes. Individual blocked dispositions prevent execution. Omit algorithm, signer or key only when inapplicable or unavailable under the historical profile. A missing value due to unavailable evidence or an UNVERIFIABLE result requires a reason. Verify layout, outcomes, trust and authorized dispositions independently, including signed mergetag detection. Exact layouts, key schemes outside AF-003 and historical evidence requirements belong to the signature profiles.
 
@@ -223,8 +249,9 @@ Execution SHALL use the historical evidence bound by the plan. Any change to a c
 | --- | --- |
 | `verifier` | Tool. |
 | `manifest`, `plan` | Manifest and plan ArtifactIdentifiers respectively. Bind the evaluated inputs, including when claimed identities cannot be authenticated. |
-| `specification` | ProfileRef with `id: "git-crypto-migrate/transformation-verification/v2"` and `version: "2"`, identifying the criterion registry and acceptance condition in this specification. |
+| `specification` | ProfileRef with `id: "git-crypto-migrate/transformation-verification/v3"` and `version: "3"`, identifying the criterion registry and acceptance condition in this specification. |
 | `objective` | `exact` or `historical`. |
+| `inventory_digest?`, `physical_digest?` | Independently checked collection digests. Report any missing value and cause. Use coverage entries keyed by `recorded-inventory` and `historical-census` to distinguish the two claims under VR-024. |
 | `source_snapshot?`, `destination_snapshot?` | SHA-512 Digests of the independently evaluated snapshots. Omit a value only if unavailable, with cause recorded. |
 | `policies` | Object `{verification: PolicyRef, trust: PolicyRef, authorization: PolicyRef, resources: PolicyRef}`. |
 | `results` | [ObligationResult], keyed by criterion ID (`VR-NNN-NN`). Include exactly one result per mandatory T criterion in the applicable specification and policy for a completed evaluation. External policy SHALL preserve mandatory specification criteria. The verifier derives this set and determines applicability independently. Manifest assertions cannot select or waive criteria. An incomplete result set precludes VERIFIED. |
@@ -238,7 +265,7 @@ An AssuranceFinding is `{id: Text, outcome: PASS/FAIL/INDETERMINATE/NOT_APPLICAB
 
 Under the [formal transformation acceptance condition](mathematical-model.md#transformation-verification-acceptance), VERIFIED requires a complete set of mandatory results, every applicable one PASS, and independently established inapplicability for the rest. NOT_VERIFIED requires an established applicable mandatory failure. INDETERMINATE applies in the absence of such failure when missing evidence, results or unresolved applicability preclude success. OPERATIONAL_ERROR classifies an internal or operational verifier failure preventing completion. Preserve established failures in its results. An optional detached verification attestation may accompany a completed report. It authenticates attribution and conclusions under AF-008. It changes neither the criteria nor the evidence needed to establish them. Verification SHALL require only public evidence and no signing access or original migration executable. Human-readable reports SHALL state that VERIFIED covers the declared transformation and objective. Utility qualification, original operational compliance and functional equivalence are outside that conclusion.
 
-**AF-020.** Exact verification evaluates current selected destination refs, actual destination HEAD and closure with mapped additional roots. Historical verification reconstructs authenticated historical ref, HEAD and root records and recomputes closure and commitments with available physical objects independently of current tips. Distinguish those observations explicitly. Reports SHALL disclose unavailable source or destination objects, prior resolution or authentication evidence, and evidence retention limitations. Later changes fall outside historical claims. An external manifest does not keep unreachable Git objects alive. Neither archive creation nor source or destination republication is required.
+**AF-020.** Exact verification evaluates current selected destination refs, actual destination HEAD and closure with mapped additional roots. Historical verification reconstructs authenticated historical ref, HEAD and root records and recomputes closure and commitments with available physical objects independently of current tips. Distinguish those observations explicitly. Reports SHALL disclose unavailable source or destination objects, physical census, disposition, prior resolution or authentication evidence, and evidence retention limitations. Later changes fall outside historical claims. An external manifest does not keep unreachable Git objects alive. Neither archive creation nor source or destination republication is required.
 
 ## Remediation report
 
@@ -255,12 +282,13 @@ A remediation-finding record is `{sequence: U64, code: Text, nature: Text, occur
 **AF-022.** The following arrows run from consumers to bound inputs. Brackets indicate optional inputs. Each CollectionReference adds a required edge to its collection bytes, including empty collections.
 
 ```text
-plan          -> source snapshot, inventory, recognition, decisions,
+plan          -> source snapshot, resolution and physical inventories, dispositions,
+                 recognition, decisions,
                  historical signatures, diagnostics, policies, declared prerequisites
 validation    -> plan, validation policies, available recomputed commitments
 authorization -> exact canonical plan, authorization policy
 manifest      -> plan, authorization, source and destination snapshots,
-                 manifest collections, [validation]
+                 both inventories, dispositions, manifest collections, [validation]
 verification  -> manifest, plan, policies, evaluated commitments when available,
                  report collections
 remediation   -> manifest, destination snapshot, findings, [verification]
@@ -306,7 +334,7 @@ Object mapping record M1:
 Authorization artifact A is the following exact UTF-8 line without LF. A and B are encoding and digest vectors for signed-authorization record contents. Their plan and policy digests and key fingerprint are synthetic. Detached signatures are absent, so neither vector is authenticated authorization.
 
 ```json
-{"approved_at":"2000-02-29T23:59:59Z","authority":{"scheme":"example","value":"reviewer"},"key":{"fingerprint":"sha256:0101010101010101010101010101010101010101010101010101010101010101","key_algorithm":"ecdsa-sha2-nistp384","scheme":"openssh-public-key-blob"},"kind":"git-crypto-migrate/authorization/v2","mechanism":"SSHSIG","plan":{"digest":"sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","kind":"git-crypto-migrate/plan/v2","schema_version":"2"},"policy":{"digest":"sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","id":"example","version":"1"},"schema_version":"2"}
+{"approved_at":"2000-02-29T23:59:59Z","authority":{"scheme":"example","value":"reviewer"},"key":{"fingerprint":"sha256:0101010101010101010101010101010101010101010101010101010101010101","key_algorithm":"ecdsa-sha2-nistp384","scheme":"openssh-public-key-blob"},"kind":"git-crypto-migrate/authorization/v3","mechanism":"SSHSIG","plan":{"digest":"sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","kind":"git-crypto-migrate/plan/v3","schema_version":"3"},"policy":{"digest":"sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","id":"example","version":"1"},"schema_version":"3"}
 ```
 
 Authorization artifact B is A with the exact ASCII substring `2000-02-29T23:59:59Z` replaced by `2000-03-01T00:00:00Z`.
@@ -320,10 +348,10 @@ Each input to SHA-512 is the listed 8-byte hex length, immediately followed by t
 | resolution-inventory | `000000000000002a` | I1 + LF + I2 + LF | `eb6cc73fea00d6d03855e62fd3ae5e915a21558983e6f8965b8c05867ef943edd18f42468b49326cde6d1079692aeab3e4cfa4ff7c80cf29e75d2b80affef1da` |
 | object-mapping | `0000000000000024` | Empty | `2d9771ec4c5716ec2c75ff4dd830d34f26ec3ac8077d7cfa72f91542515ca83cd1f1986901746dc38a32de708ebeaef5d1d051a7062f1d0cb3446544af49ec51` |
 | object-mapping | `0000000000000024` | M1 + LF | `426e524e191433a1e051230c200e13102f0e4b2a6a2079c8bed95ed6c07731afc65a466f1e6f5b2b7554e409adebfc067f93b319a6aa731041e3b091fd7d4103` |
-| authorization | `0000000000000023` | A | `7bf8b1ff04f3ce42d0d1f25f13c8540ca94ddc7818637661d0bd09cee302ce7e6cdfcaeed0b11a2949f314390f8542399d34e490c78e9268639a412c682685bb` |
-| authorization | `0000000000000023` | B | `de6de936a50c1517529611bc459d157fc2061ca9e33c12bc49107d49e00a722c23988e36ba6568b735990b42cdec1be83117c0e3fc6e8e9cdfe5b468147cf5d8` |
+| authorization | `0000000000000023` | A | `f5d241796771884de849c5bf27eec5d537b671e0c65b44f7a2d375fb6b9e9f4518aa141f08d711ef3523c7b4386d4fc564e47c58c85b81382fb11597d435dae4` |
+| authorization | `0000000000000023` | B | `420af9d4493e32802289edf566898d6f64ff88fd89cadd0694630a0472b1dc3a3d3e119af56b99d13b5e60ac74a586fed3720f5ec151d957482286a44822a491` |
 
-The empty stream is valid for collections with zero expected records. In the table, empty inventory and empty mapping isolate domain separation on identical payloads. An I1 record with final LF removed, replaced with CRLF, or followed by an additional LF SHALL fail. I2 followed by I1 fails ordering, and I1 twice fails uniqueness. A reference to I1 with count `"2"`, or with the empty inventory digest and count `"1"`, fails. A missing referenced decision collection prevents plan validity even with an expected count of zero.
+The empty stream is valid for collections with zero expected records. For an empty repository AF-026 still requires HEADER and applicable FILE records. Reject a zero-count physical-inventory, a v2 plan presented under a v3 authorization, duplicate disposition IDs, collective actions or a manifest that drops an excluded object. In the table, empty inventory and empty mapping isolate domain separation on identical payloads. An I1 record with final LF removed, replaced with CRLF, or followed by an additional LF SHALL fail. I2 followed by I1 fails ordering, and I1 twice fails uniqueness. A reference to I1 with count `"2"`, or with the empty inventory digest and count `"1"`, fails. A missing referenced decision collection prevents plan validity even with an expected count of zero.
 
 For a seven-byte commit message `abcdef0`, offset `"0"` and length `"7"` with `message` address the full token. Reject length `"0"`, offset `"1"` with length `"7"`, or offset `"18446744073709551615"` with length `"1"`. Reject commit `content`, tree `message`, and unknown selector `subject`. Reject a record with an empty in-scope set and detect any omitted required record by rescanning. Reject a TRANSLATE target outside the recorded in-scope set, a scope candidate absent from the repository set, a decision on a blob occurrence, and overlapping approved edits. Verify emitted IDs and token bytes against actual evidence. Reject authorization with a missing detached signature, correct fingerprint and incorrect declared public-key algorithm, or an otherwise valid signature under an unauthorized key or algorithm. Reject a manifest prerequisite on its own completed verification report and a manifest containing its own signature property.
 
@@ -353,6 +381,7 @@ S2 and S3 have identical empty ref and object mappings. Changing administrative 
 | AF-016–AF-018 | DR-006–DR-009, DR-011, DR-014–DR-029, DR-034 | VR-003–VR-013, VR-015–VR-019; VT-001, VT-002, VT-006, VT-007, VT-009, VT-010, VT-012, VT-017–VT-021, VT-028–VT-029 |
 | AF-019–AF-021 | DR-021–DR-023, DR-029–DR-031, DR-033–DR-038 | VR-013–VR-014, VR-017–VR-022; VT-012, VT-014, VT-021, VT-023–VT-027, VT-030 |
 | AF-022–AF-024 | DR-001, DR-004–DR-005, DR-019–DR-023, DR-031, DR-035–DR-038 | VR-001–VR-004, VR-012–VR-014, VR-017–VR-022; VT-008, VT-009, VT-011, VT-013, VT-016, VT-022–VT-027 |
-| AF-025 | DR-002, DR-004–DR-005, DR-022, DR-031, DR-034, DR-038 | VR-023, VT-035, RCT-001–RCT-014 |
+| AF-026–AF-027 | DR-004, DR-006, DR-010–012, DR-019–022, DR-037, DR-039–040 | VR-003, VR-007, VR-017, VR-024, VT-036–037, RCT-015 |
+| AF-025 | DR-002, DR-004–DR-005, DR-022, DR-031, DR-034, DR-038–040 | VR-023–024, VT-035–036, RCT-001–RCT-015 |
 
 Remaining specifications cover the [runtime interoperability investigations](runtime-capability-requirements.md#outstanding-investigations), remaining feature contracts, token recognition and blob coverage, historical signature profiles and tag boundaries, SSHSIG interoperability, policy document bindings, trust and key authorization, historical environment evidence and later verification evidence policy, execution isolation and finalization, complete resource defaults, CLI and exit statuses, external repository mapping, remediation algorithms and AI integrations. The diagnostic code registry and exact profile/policy identifiers depend on those specifications. Provisional schema examples and vectors do not constitute implementation acceptance testing.
