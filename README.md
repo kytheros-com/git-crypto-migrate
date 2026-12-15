@@ -9,6 +9,7 @@ The planned core covers complete repositories under the declared SHA-1 and SHA-2
 Execution requires digitally signed authorization of the exact validated plan. Independent verification can evaluate the current selected destination snapshot or reconstruct the authenticated historical snapshot using available evidence. A VERIFIED result covers the declared transformation. Utility qualification, execution assurance, and functional equivalence are outside that result. Publication and semantic remediation are separate operator-controlled operations. Gitlink translation is deferred. The initial design admits structural preservation of Git notes, with possible loss of functional associations.
 
 - [Design requirements](docs/design-requirements.md)
+- [Initial platform and dependencies](docs/platform-requirements.md)
 - [Mathematical model](docs/mathematical-model.md)
 - [Artifact formats](docs/artifact-formats.md)
 - [Git object codecs and named references](docs/git-object-codecs.md)

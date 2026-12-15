@@ -1,3 +1,5 @@
+[Isolated object capture (RCT-011 follow-up)](#isolated-object-capture) · [Results](results/#execution-capture-v1) · [Platform](../../docs/platform-requirements.md)
+
 [Defensive execution isolation (RCT-011)](#defensive-execution-isolation) · [Results](results/#execution-isolation-v1)
 
 [Physical object read isolation (RCT-010)](#physical-object-read-isolation)
@@ -1330,3 +1332,196 @@ loader identity, hook controls, file and network coverage, resource
 limits and cleanup on that host. Neither facility is assumed available
 or sufficient. There is no safe macOS execution command yet. The program
 stops before Git on Darwin.
+
+# Isolated object capture
+
+[execution_capture.py](execution_capture.py) tests the object reader in
+isolation. See the [Ubuntu measurements](results/#execution-capture-v1)
+and [Linux platform decision](../../docs/platform-requirements.md).
+The question is whether Git can read a controlled copy without ever
+opening the original repository, even for discovery or format selection.
+This follow-up exercises no destination writes and changes no requirements.
+
+Applicable contracts include DR-001–002, DR-005–006, DR-010, DR-019,
+DR-024, DR-027–028, OC-001, OC-015–018, RC-001–008, RCT-001, RCT-005,
+RCT-009–012, VR-001, VR-015, VR-017 and VT-017. Keep RCT-008 deferred.
+The resolution inventory includes eligible unreachable objects even
+when the migration scope is empty.
+
+## Reproduction and safety
+
+Use the same reference installation and [RCT-011 boundary](#safety-boundary-before-git).
+Keep execution_capture.py, execution_isolation.py, object_isolation.py
+and object_inventory.py together. From the project root, the publication
+command was
+
+```sh
+python3 -B experiments/git-experiments/execution_capture.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-execution-capture.json
+```
+
+Choose a fresh filename for repeats. Exit 0 covers successful exploratory
+checks, 1 covers failure or unavailable prerequisites, and 2 covers usage
+or exclusive creation failure. The program accepts no repository input.
+It pins the build and executable digest, reuses all six isolation controls,
+the exact environment, Landlock and seccomp adapters, snapshots, stream
+caps, process groups and timeouts. Every Git child has the read-only
+profile. Only version/build probes use the empty metadata directory.
+Every repository command uses a new controlled capture for its case.
+No Git process constructs fixtures. No source command, pack helper,
+remote, credential, checkout, signer or network destination is involved.
+
+Retain 180 seconds, six prerequisite children, 256 Git calls, 10 seconds
+per call, two seconds for process-group cleanup, 512 KiB per stream,
+32 MiB cumulative command data, 512 MiB child address space, 2 MiB file
+limit, 512 temporary entries and 8 MiB sampled apparent storage. Missing
+prerequisites or any mismatch stop dependent work. No weaker adapter is
+tried. Unmeasured attempts, transient mutations and aggregate resource
+and cleanup limitations remain as in the first experiment.
+
+## Authority and source format
+
+The [repository version contract](https://github.com/git/git/blob/v2.43.0/Documentation/technical/repository-version.txt),
+[configuration manual](https://git-scm.com/docs/git-config/2.43.0) and
+[repository layout](https://git-scm.com/docs/gitrepository-layout/2.43.0)
+distinguish the repository format version from the object hash algorithm.
+An omitted extensions.objectFormat defaults to SHA-1. An explicit
+declaration requires version 1. Reject unknown extensions even when an
+implementation might ignore them.
+
+For these fixtures inspect the frozen tree as physical bytes. A bare
+root has no .git entry. An ordinary root contains only its .git directory.
+Require real objects and refs directories, the exact symbolic HEAD
+`ref: refs/heads/main` followed by LF and optionally that single loose
+branch with a full lowercase native commit ID and LF. Preserve the
+source HEAD and direct tip evidence outside the capture. Absence of the
+branch gives an unborn HEAD. No discovery through gitfiles, parent
+directories, packed refs or shared administration is attempted.
+
+Accept at most 256 config bytes with this whole-file grammar. Each line
+ends with LF. Indentation is one literal tab. Braces denote choices.
+
+```text
+[core]
+	repositoryformatversion = {0|1}
+	filemode = true
+	bare = {true|false}
+[extensions]
+	objectformat = {sha1|sha256}
+```
+
+The last two lines form one optional unit. Match case, order, spaces,
+layout and final LF exactly. Reject all other keys, duplicates, includes,
+continuations, omissions of required fields and extra syntax. This
+intentionally excludes many valid Git installations. No unrestricted
+configuration interpreter or production source parser is proposed.
+
+The inspector receives only the source root. The original config and
+layout establish the candidate interpretation. Validate every physical
+frame and index under that interpretation. Only then compare the result
+with the independent fixture expectation and roots. No filename length,
+single tip, expected fixture ID or newly generated file selects the
+algorithm. In empty repositories the metadata stands alone. There is
+no object-based corroboration. In every case the subsequent
+[rev-parse query](https://git-scm.com/docs/git-rev-parse/2.43.0) checks
+Git's interpretation of the **generated** repository. It cannot
+authenticate the source declaration.
+
+## Physical evidence and minimal capture
+
+The fixture oracle extends the RCT-011 catalog with two unreachable
+four-byte variants. The final member of the delta chain is a reachable
+LF text blob. Two ordered parents, a merge, a labeled tree, the tracked
+configuration-like, pointer, binary and text blobs and an unrelated
+unreachable blob exercise the separation of closure from inventory.
+There are 13 distinct objects, ten reachable, in each nonempty case.
+
+Use the [Git pack format](https://git-scm.com/docs/gitformat-pack/2.43.0)
+and RCT-005 framing, physical entry inspection and batch checks.
+Python constructs loose zlib frames and pack/index pairs directly.
+An independent decoder reads only the declared format and physical files.
+It checks v2 signatures, widths, count (1–32), native trailers, pack
+name, sorted unique index IDs, cumulative fanout, CRCs, offsets, extent,
+storage header, compressed stream boundaries and decoded size. Rebuild
+whole objects and require each delta base to precede the entry in the
+same pack. Only the fixture's four-byte source/target, copy-three,
+insert-one instruction sequence and depth at most two are admitted.
+Validate OFS distances or REF native IDs, apply both levels and rehash
+the resulting native frames. Match actual membership, representation,
+depth, immediate base, type and bytes to the oracle. Require duplicate
+copies to agree. This restricted decoder supplies independent fixture
+evidence, without assuming a general pack contract or production decoder.
+
+| Style | Physical construction per format | Copies |
+| --- | --- | ---: |
+| loose | All loose | 13 |
+| whole | One nondelta pack | 13 |
+| ofs / ref | One pack per case, two consecutive OFS_DELTA or REF_DELTA entries at depths one and two | 13 each |
+| multi | Disjoint packs of six and seven | 13 |
+| mixed | Three loose and ten packed | 13 |
+| duplicate | Three loose also in a complete pack | 16 |
+| overlap | Two twelve-member packs sharing eleven IDs | 24 |
+| empty | Ordinary and bare, no objects or branch | 0 |
+
+Alternate the nonempty layouts and reverse them between formats. Use
+v0 default SHA-1, v1 default SHA-1 (whole), v1 explicit SHA-1 (ref,
+mixed), and v1 explicit SHA-256. SHA-1 and SHA-256 both cover ordinary
+and bare empty layouts.
+
+Copy only the admitted object files to freshly created, single-link
+regular files. Compare all relative file bytes and the exact directory
+set. Regenerate a bare config with version and bare flag plus only the
+required SHA-256 extension, no filemode setting. Generate unborn HEAD
+pointing at refs/heads/unborn and an empty refs directory. No source
+configuration, HEAD, branch, hooks, remotes, worktree, index, replacements,
+grafts, auxiliary indexes or unrelated metadata follow the objects.
+The source and capture have separate before/after snapshots. The
+restricted language rejects unsupported metadata rather than guessing
+which unknown files are harmless. Thin or forward-base packs, large
+offsets, other delta programs, alternates, shallow or promisor state,
+linked worktrees and other external dependencies remain outside it.
+
+## Reader comparison and command decisions
+
+[git-cat-file](https://git-scm.com/docs/git-cat-file/2.42.1), the manual
+applicable to Git 2.43.0, describes all-object enumeration including
+unreachable objects and alternate stores in default hash order, with
+replacement substitution bypassed. Exclude alternate stores first.
+Compare these exact subcommands under the shared RCT-011 global flags.
+
+* **A** runs `cat-file --batch-all-objects --batch-check`, validates
+  the listing and feeds the IDs to `cat-file --batch`.
+* **B** runs `cat-file --batch-all-objects --batch` with empty stdin.
+  It uses no A output. Check each framed header and body against the
+  independently known ordered set, including exact stream exhaustion.
+
+Both require exact bytes, type, length, native hash, labeled tree edges,
+ordered parent fields, independently rooted closure and the unreachable
+complement. Compare both parsed results. A storage inventory established
+outside these commands remains essential. Agreement between two Git
+calls cannot exclude a shared omission.
+
+The following is a proposed **object and ref** command budget for the
+architecture. Retain stage-specific probes separately. Signing and
+artifact operations have their own dependency contracts. Destination
+assessments use the earlier experiments, without replaying writes here.
+
+| Command | Disposition and reason |
+| --- | --- |
+| init --bare | Retain for controlled destination initialization and RC-007/RCT-001 qualification. No ingestion init needed for the synthetic reader. |
+| rev-parse --show-object-format | Retain for RC-007/RCT-001 and controlled format corroboration. Original-format binding under DR-024 remains open. |
+| cat-file | Retain both A forms for RC-007 and requested readbacks. B could remove a per-ingestion metadata pass after separate review. It cannot replace immediate per-write validation. |
+| hash-object -w --stdin --literally -t | Retain the RC-007 standard construction path after independent admissibility, collision, prerequisite and signature checks. |
+| check-ref-format | Retain the candidate RC-008 name cross-check without normalization. OC-017 independently requires exact grammar and preflight. |
+| update-ref --no-deref | Retain for direct refs and applicable detached HEAD construction. |
+| symbolic-ref | Retain for symbolic writes including administrative HEAD and --no-recurse immediate inspection. |
+| for-each-ref | Retain the proposed backend enumeration cross-check including packed refs. Independent complete physical discovery remains necessary. |
+| show-ref --verify | Retain individual direct inspection pending backend qualification. Potentially removable only if its evidence is independently covered and RC-008 is satisfied. |
+| pack-objects, verify-pack | Earlier fixture construction and supplementary pack checks. Neither needed by this reader. RCT-005 representation evidence remains required. |
+| fsck | Supplementary diagnostics only under RC-007. Omit from the proposed core. |
+| rev-list, log | Supplementary traversal comparisons. Omit from authoritative reconstruction under DR-005/027. |
+| pack-refs and transactional symbolic updates | Fixture preparation or deferred backend extensions. No production direct reference-file writes. |
+
+RC-008 lists candidates. No unique minimal ref command set is qualified
+while OC-018 discovery and representability remain open. Reducing the
+command set must preserve independent checks and stage-specific gates.

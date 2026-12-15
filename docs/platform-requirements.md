@@ -1,0 +1,151 @@
+# Initial execution platform and dependency policy
+
+## Approved boundary
+
+The initial qualification target is **Linux on x86-64**. Physical hosts
+and virtual machines face the same applicable qualification, runtime and
+per-operation gates. Native macOS and Windows execution and Linux ARM64
+qualification are deferred. Earlier Apple observations remain useful
+interoperability evidence. No additional CPU instruction extension,
+hardware-backed confidential computing, hypervisor or container runtime
+is required by this decision.
+
+Trust the operating system and execution host, including the applicable
+virtualization and storage boundary, to enforce the declared controls.
+Treat repositories and all source-controlled metadata as hostile data.
+Host compromise and a malicious hypervisor are outside this initial
+model. Host trust does not waive dependency identity, isolation,
+independent verification or hostile-input checks.
+
+Repository origin is independent of execution platform. Establish a
+supported, accurate capture before relying on a repository from any
+platform. Keep the source quiescent from ingestion through completion of
+execution. Never lock or modify it to obtain quiescence. Isolate
+destination construction under exclusive control, including staging,
+failure cleanup and preflight. Prevent direct and indirect aliasing.
+A matching digest cannot establish continuing quiescence.
+
+Prefer ordinary unprivileged operation and engineer for network-independent
+operation with locally provisioned dependencies, evidence and trust
+material. The prohibitions on implicit retrieval, remote access in probes
+and source-provided execution remain binding. Failure to establish a
+mandatory capability blocks the affected stage. No fallback to weaker
+isolation is authorized.
+
+This decision supplements the [design](design-requirements.md),
+[capability gates](runtime-capability-requirements.md), [codecs](git-object-codecs.md)
+and [verification criteria](verification-requirements.md). The inventories
+and proposals below describe engineering work and grant no qualification.
+
+## Reference installation and observed configuration
+
+For reproduction use the existing Ubuntu development VM, its system
+Python, installed Git, loader and libraries, libseccomp and private local
+temporary storage. Run the [RCT-011 recipe](../experiments/git-experiments/#defensive-execution-isolation)
+without elevation. These are facts from the [committed isolation report](../experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-execution-isolation.json)
+at fed143a.
+
+| Observation | Recorded value |
+| --- | --- |
+| Distribution, architecture, kernel release | Ubuntu 24.04.5 LTS, x86_64, 7.0.0-1021-gcp |
+| Python | 3.12.3, GCC 13.3.0 build |
+| Git | /usr/bin/git 2.43.0, x86_64, 8-byte long and size_t, shell path /bin/sh, no build commit reported |
+| Executable SHA-512 | `85c02d849dca27bef5e3afc80477c85616b33860330778c0b00a16358dec3dbc1469817d7227734c700e7d8ea5363ba71976fea64b1be8a2286899e025c5c7e6` |
+| Child controls | Landlock ABI 8 observed, ABI 5 floor in this adapter for handled rights through device ioctl, libseccomp.so.2 binding, no_new_privs, resource limits |
+| Runtime read grants | /lib64/ld-linux-x86-64.so.2, libc.so.6, libz.so.1 and libpcre2-8.so.0 under /lib/x86_64-linux-gnu, /etc/ld.so.cache, /dev/null, /dev/urandom |
+
+Read grants describe permitted paths. The archive does not identify
+every mapped library by digest, establish the exact libseccomp package
+version or demonstrate that every path is necessary. The shell path is
+build metadata and conveys no permission to run a shell. None of the
+observed package or kernel releases determines a supported minimum.
+
+An installation recipe identifies how to reproduce an environment.
+A qualified profile binds specific implementations and dependencies,
+documented contracts, effective controls, storage semantics, tested
+limits, positive and negative probes and failure dispositions. Recheck
+the actual executable and relevant environment at each applicable stage
+under RC-001–005. Changed bindings invalidate previous measurements.
+Neither a VM, container, distribution name nor kernel version establishes
+effective controls. The reference run rejected application admission.
+
+## Preliminary dependency inventory
+
+### 1. Proposed direct runtime dependencies
+
+| Dependency | Purpose, capability and stages | Existing alternative, design status and removal | Outstanding qualification |
+| --- | --- | --- | --- |
+| Python with standard library | All stages. Byte parsing, native hashing and framing, bounded file and subprocess I/O, orchestration and evidence. | DR-001 specifies Python. Prefer hashlib, zlib, struct, json, os, resource and selectors where adequate. No extra Python package proposed. Git cannot provide independent checks of its own output. | Bind interpreter and modules, byte and path fidelity, hash provider and policy, canonical encoding, memory and cleanup bounds, error paths and verifier independence. |
+| Git plumbing | Planning, validation, construction, verification and any stage using repository access. Format checks, physical object access, literal storage and qualified ref operations. | DR-002, DR-024, OC-001, OC-017 and RC-007–008 require plumbing. Python can independently inspect bytes but cannot replace these obligations. Some supplementary commands can be omitted. | Bind executable, loader, libraries and configuration to actual use. Qualify exact commands, formats, backend, operation limits, physical completeness, side effects and readbacks including OC-018. |
+| libseccomp via standard-library ctypes, candidate Linux adapter | Install child syscall policy before external tools in each invoking stage. | The assurance property is required by DR-005 and RC-004. This library is an experimental implementation choice. Python has no equivalent high-level standard API. A separately reviewed kernel interface could replace it only with equivalent architecture handling and tested enforcement. | Bind actual library and ABI, syscall and compatibility coverage, failure handling and interaction with existing filters. Qualify observation separately. Handwritten filters would add review costs. |
+
+### 2. Transitive runtime dependencies
+
+Account for the dynamic loader, C runtime, Git compression and regex
+libraries, Python extension modules and their compression, hash and
+cryptographic providers, and applicable crypto-tool dependencies. Resolve
+the actual closure on each installation. Keep identities, executable
+permissions, trust inputs and change detection bound to the qualified
+profile. A stable path or a digest of the main binary alone cannot do
+this. A library already used transitively needs a separate interface
+review if called directly.
+
+### 3. Kernel and filesystem capabilities
+
+Require enforceable read and write separation, process and executable
+control, network and descriptor confinement, independent observation of
+prohibited attempts and evidence loss, bounded resources and reliable
+termination and cleanup. The reference adapter uses Linux
+[Landlock](https://docs.kernel.org/userspace-api/landlock.html),
+[seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html),
+process groups, wait status and rlimits. Its x86-64 syscall numbers and
+rights masks belong to this adapter. Probe the actual ABI and effective
+policy. Equivalent implementations require separate qualification.
+Incomplete observation, startup and teardown deadlines and aggregate
+resource enforcement remain open. Do not require a particular tracing
+utility or permission to create namespaces on the strength of this VM.
+
+Verify literal path bytes, case and Unicode distinctions, safe traversal,
+link and mount alias handling, file types, lock and rename semantics,
+exclusive creation, capacity, durability and cleanup on the actual
+storage. Preflight the intended namespace there under OC-017. VM shared
+folders may translate names, merge case variants, project links, cache
+writes or expose host-side changes. Prefer private guest storage. Reject
+unestablished semantics even on a local disk.
+
+Transfer a quiescent source with byte-preserving names, contents and
+relevant relationships. Independently compare physical inventories,
+format, HEAD, loose and packed refs, objects including unreachable ones
+and any local storage dependencies before relying on the transfer.
+Never follow a redirected store during untrusted discovery. A normal
+[clone](https://git-scm.com/docs/git-clone/2.43.0) can select advertised
+history, rewrite ref layout and omit unreachable data. Local cloning can
+share inodes or borrow objects. Even disabling hard links cannot attest
+to complete original metadata. An object-only capture serves one reader
+and cannot replace the authoritative source snapshot and resolution
+inventory of DR-019.
+
+### 4. Stage-specific direct cryptographic dependencies
+
+| Dependency | Purpose and stages | Existing alternative, design status and removal | Outstanding qualification |
+| --- | --- | --- | --- |
+| OpenSSH SSHSIG tooling, proposed ssh-keygen interface | Authorization signing and checking, migration signing, applicable artifact and historical SSH verification. Public-only operation for verifiers. | DR-017, DR-032 and OC-014 require the initial OpenSSH profiles. Reuse one qualified implementation across applicable roles with distinct policy and key access. Neither hashlib nor ordinary Git plumbing supplies these obligations independently. Defer loading in stages with no SSH operation. | RC-009 and RCT-013, exact namespaces, P-384, role-specific hashes, key authority, payload recovery, negative probes and native interoperability. Keep migration signing unavailable to probes and verification. |
+| GnuPG for admitted historical OpenPGP profiles | Public historical signature checks where applicable, including revalidation and independent verification. | DR-017–018 require historical dispositions. GnuPG is the proposed implementation under RC-009/RCT-014. OpenSSH does not implement OpenPGP. Omit only where no such capability is required or an equivalent qualified implementation is selected. | Isolated public key material, no discovery or agent dependence, exact signed bytes, bounded diagnostics and status, trust distinguished from validity, malformed and missing-key cases. |
+
+### 5. Development and experimental dependencies
+
+The Python fixture programs, pinned Ubuntu installation, fixed paths,
+build digests and numeric experiment budgets support repeatability.
+The follow-up generates v2 packs and indexes with the standard library.
+Earlier pack-objects and verify-pack calls served fixture construction
+and cross-checks. No new utility, package, privileged service or container
+runtime is needed. Earlier strace and namespace availability checks
+conferred no assurance.
+
+### 6. Optional future dependencies
+
+Other signing providers, hardware key custody, confidential computing,
+specialized storage adapters, stronger observation or sandbox facilities
+and other architecture adapters need their own review if selected.
+Optional implementations do not make their required assurance properties
+optional. No installation or production dependency resolver is specified.

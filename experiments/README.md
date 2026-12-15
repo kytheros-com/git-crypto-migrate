@@ -1,5 +1,7 @@
 # Interoperability experiments
 
+[Initial execution platform](../docs/platform-requirements.md) · [Isolated object capture](git-experiments/#isolated-object-capture)
+
 [Git object storage and retrieval](git-experiments/) explores what a particular
 executable does with independently specified inputs. A discrepancy calls for
 review of the contract, fixture and environment. A passing run establishes

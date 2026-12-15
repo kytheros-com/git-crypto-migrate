@@ -1208,3 +1208,129 @@ stream nor unchanged final files prove the absence of attempts.
    qualify aggregate limits and cleanup under RC-005. Keep runtime
    qualification, per-stage gates and per-operation verification separate.
    No normative change, RCT-008 work or production implementation follows.
+
+## execution-capture-v1
+
+[Ubuntu 24.04.5 x86-64 Git 2.43.0 archive](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-execution-capture.json)
+· [Method, contracts and reproduction](../#isolated-object-capture)
+· [Platform and dependencies](../../../docs/platform-requirements.md)
+
+**Experimental PASS, application admission rejected.** All 20 synthetic
+source configurations agreed with the independent format and layout
+expectations. All 20 storage checks, inventories, payload comparisons,
+edge and closure reconstructions passed. Original source and capture
+inventories remained equal to their respective starting states. The Git
+children used only the empty build-probe directory or a read-only
+capture. There were no resource-limit failures. The six RCT-011 child
+controls reproduced their expected outcomes. The same incomplete
+attempt observation and enforcement limitations still block admission.
+
+### Measurements
+
+The two Git build probes and 20 capture format queries are shared
+overhead. The following comparison counts stdin, stdout and stderr
+before compression, including all four empty cases.
+
+| Reader | Git calls | Command stream bytes | SHA-1 per nonempty case | SHA-256 per nonempty case |
+| --- | ---: | ---: | ---: | ---: |
+| A, inventory plus requested bodies | 40 | 59,584 | 3,160 | 4,288 |
+| B, full-body enumeration | 20 | 35,744 | 1,982 | 2,486 |
+| Shared overhead | 22 | 259 | | |
+| Total | 82 | 95,587 | | |
+
+B saved 20 invocations and 23,840 stream bytes in these fixtures.
+This measures protocol volume. No latency or large-repository throughput
+advantage was established.
+
+Regular-file bytes below include pack indexes and administrative files
+where applicable. Object-store bytes exclude administration. The last
+row sums case measurements, counting repeated fixtures again.
+
+| Case | Source | Object store | Capture | Native payload | Copies / logical IDs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SHA-1 bare loose | 1,373 | 1,245 | 1,317 | 1,324 | 13 / 13 |
+| SHA-1 ordinary REF_DELTA | 2,842 | 2,679 | 2,751 | 1,324 | 13 / 13 |
+| SHA-256 ordinary OFS_DELTA | 3,165 | 2,976 | 3,084 | 1,516 | 13 / 13 |
+| SHA-256 bare overlapping packs | 6,015 | 5,827 | 5,935 | 1,516 | 24 / 13 |
+| SHA-256 ordinary empty | 124 | 0 | 108 | 0 | 0 / 0 |
+| All 20 cases | 52,612 | 49,586 | 51,386 | 22,720 | 236 / 208 |
+
+Peak sampled temporary size was 154,641 apparent bytes, including
+directory entries under the private root. This sample excludes the
+published report, transient unlinked input files and process memory.
+It cannot establish a continuous peak or substitute for a quota. These
+tiny delta fixtures test representation and reconstruction, not savings.
+
+### Audit and controls
+
+The JSON carries platform facts, executable and four module digests,
+probe wait statuses, budgets, environment, ordered command records,
+negative fixtures and case ranges. Resolve stream keys through
+`streams` by base64 decoding and inflating zlib, then compare SHA-512
+of the raw bytes. Snapshot values are mode and stream key, with null
+for a directory. Source entries under .git belong to ordinary layouts.
+The fixture oracle, source format decision, external roots, storage
+copy counts and decoded pack entries are distinct from A and B results.
+Each reader records its first one-based command number, count, stream
+bytes, parsed rows, reachable and unreachable sets and dispositions.
+Execution, isolation and application admission are separate decisions.
+
+The 39 rejection checks include 24 physical negative fixtures with
+zero Git calls. They cover metadata ambiguity and conflicts, version
+and extension rules, oversized or missing config, inclusion, wrong
+physical hash, missing HEAD or tip, unsupported storage and missing
+or damaged pack/index pairs. Recomputed index checksums allowed separate
+fanout, CRC and offset failures to reach their intended checks.
+The remaining controls cover a wrong format decision, absent/extra
+objects, falsely claimed delta depth, header ID/type/length changes,
+correct ID with altered bytes, omitted unreachable body, swapped parents,
+partial isolation, reduced verification, missing copied object,
+contamination and mutation. These injected errors test the harness.
+
+A separate post-run check decoded all 106 streams, checked module
+and Git identities, command order, status and byte counts, compared
+source and capture object files, counted loose hashes and index IDs,
+checked trailers, rebuilt the expected listings, request lines and
+both full body streams from native frames, and compared snapshots.
+The private root was removed and repeat output creation refused.
+
+### Conclusions and requirements for review
+
+1. Original-source Git invocation was unnecessary for the tested
+   physical reader. Separate complete ref discovery still needs its
+   own qualified backend. No general source equivalence follows.
+2. Original format was independently decidable in the closed grammar.
+   Empty stores depend entirely on supported metadata. Generated
+   capture settings and Git output corroborate only the derived view.
+3. Copying retained every tested loose, packed, OFS and REF representation
+   byte for byte, including depth-two chains and duplicates. Git's logical
+   responses alone say nothing about which copy supplied a body.
+4. B recovered the same data as A and could remove the ingestion metadata
+   pass technically. Keep the two-pass qualification and write readback
+   gates pending review.
+5. Establish complete physical discovery of every eligible store, validate
+   indexes against pack extents, bases and reconstructed objects, check
+   duplicate consistency and copied bytes, then reconcile every native ID.
+   Closure alone missed three eligible objects per nonempty fixture. A
+   qualified equivalent storage contract could supply this evidence.
+6. Retain the [proposed plumbing subset](../#reader-comparison-and-command-decisions).
+   No new destination operation is justified by this run.
+7. Pack helpers, history walks and fsck can stay outside ordinary object
+   ingestion. Replace distribution, release and absolute path assumptions
+   with qualified capability checks where possible. Keep executable,
+   library, architecture adapter, storage and policy bindings specific.
+   No additional package was required.
+8. Independent loss-detecting attempt observation, filesystem and process
+   mediation, trusted descriptor and loader closure, aggregate limits,
+   reliable cleanup and source-to-use binding remain unqualified.
+9. No direct conflict with the approved Linux boundary was found.
+   Review DR-024 and RCT-001 for acceptable original-format corroboration,
+   especially empty sources. RC-007 explicitly names A's interfaces for
+   qualification. A B-only qualification would conflict with it. Clarify
+   whether B can be the sole ingestion pass while A remains qualified,
+   and define independent completeness evidence under RC-005/RCT-005,
+   DR-019 and VR-017. OC-001 still assigns physical access to Git.
+   The fixture decoder does not authorize substituting an independent
+   production pack reader. RC-008 and OC-015–018 still require a complete
+   backend contract. Review RC-004–005 and RCT-011–012 isolation,
+   observation and resource gaps separately.
