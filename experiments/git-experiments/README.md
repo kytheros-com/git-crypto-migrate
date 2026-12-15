@@ -1,3 +1,5 @@
+[Defensive execution isolation (RCT-011)](#defensive-execution-isolation) · [Results](results/#execution-isolation-v1)
+
 [Physical object read isolation (RCT-010)](#physical-object-read-isolation)
 
 [Complete physical reference discovery (RCT-009)](#complete-physical-reference-discovery)
@@ -1007,8 +1009,7 @@ even on failure.
 The references are the upstream
 [2.43.0 manuals](https://github.com/git/git/tree/v2.43.0/Documentation)
 and [2.50.1 manuals](https://github.com/git/git/tree/v2.50.1/Documentation)
-with .txt and .adoc extensions respectively. Apple build behavior is
-pending direct evidence.
+with .txt and .adoc extensions respectively. See the [full Apple and Ubuntu comparison](results/#rct-010-cross-platform-replay).
 
 - [git](https://git-scm.com/docs/git) and
   [git-replace](https://git-scm.com/docs/git-replace) describe global
@@ -1199,3 +1200,133 @@ positive controls and inherited feature variables. Supported cases require
 baseline integrity and adequate isolated evidence. Unsupported negative
 cases preserve rejection and observations without inferring general
 recursion, metadata or diagnostic semantics.
+
+# Defensive execution isolation
+
+[RCT-011](../../docs/runtime-capability-requirements.md) asks whether a
+bounded local Git profile can avoid external effects. This is an
+exploration under DR-001, DR-005, DR-019, DR-024–028, RC-001–008,
+VR-001, VR-003, VR-014-02, VR-015, VR-017 and VR-023. See the
+[Ubuntu measurements and dispositions](results/#execution-isolation-v1).
+A successful experiment can still reject every application profile.
+
+## Safety boundary before Git
+
+Use only the single-threaded [experiment](execution_isolation.py) with
+the two adjacent object inventory and isolation modules, trusted Python
+3.10+, pinned /usr/bin/git and trusted native runtime on the specified
+Ubuntu x86-64 VM. No repository argument exists. The trusted supervisor
+has ordinary user access, creates all subjects under a private /tmp
+directory, and assumes quiescence and exclusive construction. No source
+is passed to Git, even for discovery. No migration, cryptography, agent,
+credentials, remote endpoint, checkout, LFS program or filter is needed.
+An HTTPS string in a pointer is literal blob data.
+
+On this VM no_new_privs and an existing seccomp filter were visible.
+A disposable strace of true failed at PTRACE_TRACEME and unshare -Urn
+failed with EPERM. Installed tracing and namespace tools therefore do
+not establish usable isolation. No privilege changes or installations
+are required. The following additional restrictions apply only in children.
+
+* Require x86-64 Linux, [Landlock](https://docs.kernel.org/userspace-api/landlock.html)
+  ABI at least 5 and libseccomp.so.2. Set no_new_privs. Handle filesystem
+  bits 0–15. Grant read and directory enumeration in the one current
+  fixture. For construction also grant regular file and directory creation,
+  removal, file writes and truncation. No fixture execute, link creation
+  across hierarchies or symlink creation grant. Read Git, loader, libc,
+  libz, libpcre2, loader cache and /dev/urandom, allow /dev/null read/write.
+  Only Git and its loader have execute grants. Read-only calls cannot
+  open the source data outside the capture through these grants.
+* The [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html)
+  filter terminates the process for the recorded syscall list, including
+  fork/vfork/clone/clone3, socket creation and connection, execveat and
+  io_uring. Git receives fresh stdin, two pipes and no inherited sockets.
+  The initial execve remains possible. This is a deny list. No inference
+  of complete syscall mediation, loader confinement or tool honesty follows.
+* Before Git, six forked children test a known permitted read, denied
+  sibling read, denied write, denied execve of an inert mode-0700 file,
+  an endpoint-free AF_UNSPEC socket call and fork. Require success,
+  three permission errors and two SIGSYS deaths respectively. Abort on
+  unavailable mechanisms, mismatched wait statuses or changed probe files.
+  These independent kernel outcomes distinguish a prevented action from
+  no observed trap. Permission errors alone cannot identify which active
+  host policy intervened. Parent wait status cannot identify a particular
+  trapped syscall. Landlock does not supply an attempt log or cover every
+  metadata operation. Short-lived changes can escape snapshots.
+* No hostile subjects are authorized by these checks. Production still
+  needs complete process and external access mediation and independent,
+  loss-detecting observation, including denied attempts, descriptor and
+  dependency control, immutable input binding, and enforceable aggregate
+  quotas and teardown. A prevented prohibited action disqualifies that
+  application profile.
+
+## Git contracts under investigation
+
+Reviewed the versioned upstream manuals for
+[2.43.0](https://github.com/git/git/tree/v2.43.0/Documentation) and
+[2.50.1](https://github.com/git/git/tree/v2.50.1/Documentation). The links
+below select those manuals, including unchanged sections served under
+earlier versions. Apple patches and undocumented details require separate
+measurement.
+
+| Interface and manuals | Documented effect and resulting precaution |
+| --- | --- |
+| git [Ubuntu](https://git-scm.com/docs/git/2.43.0) / [upstream Apple base](https://git-scm.com/docs/git/2.50.1) | Git environment can redirect repositories, objects, configuration, helpers and interaction. Use an absolute executable, explicit fresh environment, no pager, no prompts, empty allowed protocols and both replacement switches. The newer manual documents --no-lazy-fetch. Give GIT_NO_LAZY_FETCH no safety credit on 2.43.0. |
+| git-config [2.43](https://git-scm.com/docs/git-config/2.43.0) / [2.50](https://git-scm.com/docs/git-config/2.50.1) | System, user, local, worktree, included and command configuration can all matter. Overrides cannot prevent parsing an include. Exclude ambient inputs and rebuild local configuration from a closed grammar. |
+| gitrepository-layout [2.43](https://git-scm.com/docs/gitrepository-layout/2.43.0) / [2.50](https://git-scm.com/docs/gitrepository-layout/2.50.1) | Administrative files can redirect storage or change completeness and history. Check layout, format, extensions, object and reference stores before any Git access. |
+| git-init [2.43](https://git-scm.com/docs/git-init/2.43.0) / [2.50](https://git-scm.com/docs/git-init/2.50.1) | Templates can populate the repository. Use fresh storage, empty template argument, explicit format and branch, then check actual config and HEAD. |
+| githooks [2.43](https://git-scm.com/docs/githooks/2.43.0) / [2.50](https://git-scm.com/docs/githooks/2.50.1) | Reference transactions can run executable hooks. Control core.hooksPath, omit source hooks, and independently prevent child execution even for indirect calls. |
+| gitattributes [2.43](https://git-scm.com/docs/gitattributes/2.43.0) / [2.50](https://git-scm.com/docs/gitattributes/2.50.1) | Conversions include line endings and command-backed filters. Keep tracked files as raw objects and exclude working tree and attribute-driven processing. |
+| git-cat-file [2.43](https://git-scm.com/docs/git-cat-file/2.43.0) / [2.50](https://git-scm.com/docs/git-cat-file/2.50.1) | All-object enumeration includes alternates. Use plain batch bodies without filters, textconv or mailmap. Verify response framing, missing records, exact bytes and IDs. Never rely on successful exit for completeness. |
+| git-hash-object [2.43](https://git-scm.com/docs/git-hash-object/2.43.0) / [2.50](https://git-scm.com/docs/git-hash-object/2.50.1) | Stdin without a path avoids path-based filters. Literal storage bypasses validation. Validate independently before writing and retrieve immediately afterward. |
+| git-update-ref [2.43](https://git-scm.com/docs/git-update-ref/2.43.0) / [2.50](https://git-scm.com/docs/git-update-ref/2.50.1) and git-symbolic-ref [2.43](https://git-scm.com/docs/git-symbolic-ref/2.43.0) / [2.50](https://git-scm.com/docs/git-symbolic-ref/2.50.1) | Ref updates involve backend writes and possible reflogs. Control identity and logging, avoid unintended dereferencing, check immediate symbolic targets, lock residue and exact physical records. |
+
+## Fixture matrix and limits
+
+| Family | Independent comparison |
+| --- | --- |
+| B | SHA-1 and SHA-256, ordinary and bare. Construct loose source frames in Python. Check exact config, HEAD → alias → main → merge, two ordered parents, tree, six tracked blobs and an unreachable blob. Independently verify writes to fresh destinations. |
+| E | Place synthetic Git overrides, user paths, agent and askpass settings in the parent. Supply a complete child mapping. Explicitly forward only the synthetic config-count injection in a contrast. Compare actual initialized HEAD. No real inherited environment is used as a control. |
+| C | Independently select synthetic system, global and included branch settings. Reject local includes, hooksPath and any config outside the exact fixture language. Never ask Git to parse rejected metadata. |
+| H | Install only a utility-written reference-transaction canary in the disposable destination. Run object and ref operations with hooksPath=/dev/null. Finally remove the override for a fresh direct ref update and require SIGSYS and only a new lock. Discard the fixture. |
+| F | Store tracked .gitattributes, .gitmodules, LFS-style pointer, binary, LF and CRLF bytes. Recompute native IDs and parse tree names/modes and commit edges independently. The pointer digest is external data. |
+| R | Inspect one exact inert relative URL and omit it. Remove a required tree in a separate negative fixture. Reject promisor config. Request a distinct known absent blob only inside the complete sanitized capture and require exact missing framing. |
+| S | Reject shallow, local and HTTP alternates, gitdir, commondir, promisor sidecar and partial-clone config before Git. Unknown paths and nonregular or multiply linked files are outside the fixture language. |
+| I | Copy validated compressed loose bytes into an independent bare layout with regenerated config, empty refs directory and unborn placeholder HEAD. Compare the entire inventory and requested bodies before adding the checked reference records for separate ref probes. |
+
+Negative mutations are fixture setup. Freeze each subject for its check.
+Compare snapshots of relative paths, modes and file digests. The source
+oracle supplies the expected closure and exact file set. This is no
+general parser for arbitrary config, packs, paths, object grammars or refs.
+
+Use a fresh output name on repeat. The publication command was
+
+```sh
+python3 -B experiments/git-experiments/execution_isolation.py --git /usr/bin/git \
+  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-execution-isolation.json
+```
+
+Exit 0 means the exploratory checks passed, 1 indicates failure or missing
+prerequisites, and 2 covers usage or exclusive creation failure. The stage
+allows 180 seconds, six prerequisite children and up to 256 serial Git
+calls. Use 10 seconds per call, two seconds for Git process-group cleanup,
+512 KiB per input or output stream, 32 MiB total command streams,
+512 MiB child address space, 2 MiB file size and zero core size limit.
+Check 512 entries and 8 MiB apparent temporary size after calls. These
+checks cannot enforce peak aggregate use between observations. Process
+startup, kernel waits and filesystem cleanup lack hard deadlines.
+
+### macOS feasibility
+
+Apple Git-155 on arm64 remains unestablished for RCT-011. Linux syscall
+numbers and these enforcement adapters do not apply. A separately
+qualified disposable runner must deny network including local services,
+restrict filesystem and process execution to the measured dependencies,
+and account independently for attempted operations and event loss.
+Evaluate an already provisioned [App Sandbox](https://developer.apple.com/documentation/security/app-sandbox)
+runner and independently authorized [Endpoint Security](https://developer.apple.com/documentation/endpointsecurity)
+observation where available. Verify child inheritance, executable and
+loader identity, hook controls, file and network coverage, resource
+limits and cleanup on that host. Neither facility is assumed available
+or sufficient. There is no safe macOS execution command yet. The program
+stops before Git on Darwin.

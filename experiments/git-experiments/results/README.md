@@ -935,10 +935,8 @@ and checks for affected and independent roots. RC-007's inventory probe
 alone cannot validate a subsequent requested read. RCT-010's original
 bytes and native-edge requirement or safe rejection remains essential.
 
-The full Apple Git 2.50.1 run remains outstanding. Check actual variable
-handling, advice text, cycle and malformed-input responses, nested tag
-and replacement behavior, storage equivalence and combined precedence.
-See the [MacBook baseline pilot](#rct-010-macbook-baseline-pilot).
+The [completed comparison](#rct-010-cross-platform-replay) supersedes the
+[MacBook pilot](#rct-010-macbook-baseline-pilot) for full-run observations.
 Any further diagnostic variation requires review. No
 general conclusion follows for other builds, delta layouts, external
 stores, alternative reference backends or arbitrary metadata combinations.
@@ -1033,3 +1031,180 @@ A separate live Ubuntu regression run with temporary output passed
 4,855 calls and 68 controls per format. All parsed tables and group
 and case dispositions matched the published run. The published JSON
 was left intact.
+
+### RCT-010 cross-platform replay
+
+The [Ubuntu evidence](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-object-isolation.json)
+and [Apple Git-155 run 02](macos-27.2.1-macbook-arm64-apple-git-2.50.1-object-isolation-run02.json)
+both passed exploratory execution. Native Git SHA-256 blob IDs over the
+committed JSON files, including the final LF, matched the working files.
+
+| Measurement | Ubuntu | macOS |
+| --- | ---: | ---: |
+| Native blob | `eb0f51875f9edc11cce22243eaf1150e98c5a143feafe450a0b7ca314a5f6fa5` | `f91a3fb9b4be2b50c58d821f1302d1a76362c5b97f0284200144147761c08b18` |
+| Git invocations | 4,855 | 4,937 |
+| Cumulative command bytes | 6,493,244 | 6,495,921 |
+| Distinct streams | 428 | 431 |
+| Parsed tables | 68 | 68 |
+| Synthetic controls | 52 | 136 |
+| Cases / reader groups | 82 / 300 | 82 / 300 |
+| Physical inventories / all-body batches | 300 / 300 | 300 / 300 |
+
+Offline checks matched program digests to 2431e0e and 388995e respectively,
+verified the shared inventory helper and compared initial and final
+executable digests within each archive. Only the Ubuntu binary was
+locally available for rehashing. Decoded every base64/zlib stream and
+recomputed SHA-512, checked recorded output lengths and hashes, regenerated
+both catalogs and plans, and followed the contiguous one-based order from
+metadata through setup and the 14 readers per group. Apple adds one
+`rev-parse --show-ref-format` per case after format discovery, and selects
+files explicitly at init. The diagnostic revision adds 42 controls per format.
+
+Replaying archived responses with the diagnostic revision checked reader
+argv and input, rebuilt the tables and their sorted JSON SHA-512 keys,
+and reproduced group observations, before/after agreement, case decisions
+and summaries. This reuses the archived setup and snapshot evidence.
+It does not independently attest to historical host state.
+
+Both builds agreed on the per-format counts above. Across both formats
+per build, 60 groups returned authentic requested bodies with altered
+traversal, 14 substituted bodies with unchanged measured traversal,
+and 46 substituted bodies with altered traversal. An original header ID
+survived substitution in 64 rows. Rehash the complete native frame,
+then parse raw bodies to recover ordered parents, tree mode/name/target
+tuples and immediate typed tag targets. Neither traversal agreement nor
+a correct all-object inventory authenticates a requested body.
+
+Both builds demonstrated replacement suppression against active controls.
+Replacement switches alone leave graft effects possible. Controlled empty
+graft input restored the supported native cases. Retain conservative
+graft rejection. Each build recorded 802 exact notices under the
+[byte-specific rules](#rct-010-macbook-baseline-pilot). Per build, two
+baselines were eligible, 44 eligible excluding replacement semantics,
+20 rejected for grafts and 16 rejected as unsupported.
+
+**RCT-012 regression case.** Comparing corresponding setup and reader
+stdout after excluding platform metadata and the extra backend queries
+gave exactly four differences. In M-missing, SHA-1 and SHA-256 each
+differed under both `both` and `isolated`. Ubuntu `for-each-ref` exited
+128 with empty stdout. Apple exited 128 after emitting
+`refs/heads/main NUL <native tip> NUL commit LF` (spaces show boundaries).
+Both rejected the case. Preserve partial output for diagnosis. A failed
+command cannot establish complete authoritative evidence, even when
+every returned record parses and authenticates individually.
+
+Prefer isolated Git physical access plus independent native hashing,
+body parsing, ordered labeled edge reconstruction and physical inspection
+of the supported reference backend. Use Git history walks as supplementary
+observations. Continue to cross-check admitted refs through qualified
+plumbing. RCT-008 remains deferred.
+
+## execution-isolation-v1
+
+[Ubuntu 24.04.5 x86-64 Git 2.43.0 evidence](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-execution-isolation.json)
+· [RCT-011 safety boundary, manuals and recipe](../#defensive-execution-isolation)
+
+**Experimental PASS. Application admission rejected.** All four
+format/layout combinations completed. There were 179 Git invocations
+(171 candidate, four configuration contrasts, four terminal hook
+controls), 48,379 command stream bytes, 156 distinct streams and
+16 synthetic rejection controls. No RCT-011 claim is made for Apple Git.
+
+| Dimension | Observation and disposition |
+| --- | --- |
+| Isolation prerequisites | Landlock ABI 8 and child seccomp filters installed. Inside read succeeded. Sibling read, write and inert execute returned permission errors. Socket and fork controls died by SIGSYS. Partial coverage. |
+| Configuration control | Explicit system, global, include and config-count inputs selected system, global, included and injected respectively. The controlled init produced master despite synthetic parent overrides and a local HOME/.gitconfig. Selected construction explicitly uses initial. |
+| Prohibited execution attempts | No candidate fatal trap observed. Each hook control terminated by SIGSYS with empty output and only a new refs/heads/control.lock. Reject the interrupted profile even though containment worked. Exact syscall and all possible exec attempts remain unobserved. |
+| Prohibited external access attempts | No candidate fatal trap observed. No endpoint was contacted by the harness. File-open denials and all other attempts are not exhaustively observable. Incomplete. |
+| Object preservation | Eleven objects per case, including one unreachable blob. All eight full inventory and body comparisons and 44 immediate write readbacks agreed. Raw CRLF, LF, binary, pointer and configuration-like blobs survived. Separate ref checks confirmed the immediate alias and HEAD targets. |
+| Source immutability | All four frozen source inventories matched after capture and destination construction. All read-only command snapshots matched. No Git call used the source directory. This cannot rule out transient effects in general. |
+| Storage | Only exact loose fixture inputs measured positively. All 44 negative inspections rejected before Git. Each sanitized missing-ID query succeeded at the process level and reported missing. The requested absent object was rejected. |
+| Candidate admission | Reject all four. Attempt observation, isolation and resource qualification remain incomplete. Unknown evidence cannot authorize an operation. |
+
+### Reading and checking the report
+
+The report carries initial/final executable SHA-512, version and build
+output, module digests, limits and platform facts. The ordered commands
+contain argv, cwd, explicit launch environment, profile, write permission,
+observed status, stdin/stdout/stderr keys and physical snapshots. The
+environment is the mapping passed at launch. It does not attest to later
+internal changes by Git. Status -31 denotes signal termination here.
+The separate probes preserve raw waitpid statuses. Decode those with
+os.waitstatus_to_exitcode. The probe child uses exit 3 for PermissionError.
+
+Stream keys are SHA-512 of the bytes after base64 decoding and zlib
+decompression. Snapshot entries pair st_mode with a stream key or null
+for directories. Cases give inclusive one-based command ranges, object
+oracles, parsed relationships and before/after evidence including rejected
+variants. No timestamps or inode continuity are inferred from equal maps.
+The post-run audit checked module and executable digests, stream hashes,
+sequence, byte counts, statuses, rejection records and source equality,
+rehashed native frames and rebuilt the eight full batch byte streams.
+The private root was gone and exclusive creation refused a repeat output.
+
+The controls corrupt the launch environment, config exclusion, executable
+path, read snapshot, status and observation. They also remove and add
+inventory entries and alter a same-length body. A synthetic complete
+fact set exercises the positive decision path before individually
+injecting unavailable isolation, incomplete observation, a silent observer,
+prevented process and external attempts, execution failure and unsupported
+storage. These decision tests supplement the kernel controls. Neither
+a missing marker, a clean exit, a partial transcript, an empty stderr
+stream nor unchanged final files prove the absence of attempts.
+
+### Engineering conclusions
+
+1. Apply OS restrictions to every invocation, including discovery and
+   metadata queries. Initialization needs empty templates and controlled
+   config. Readers need storage and fetch isolation. Raw writes need
+   independent validation, confined temporary files and immediate readback.
+   Ref and HEAD changes need hook, lock and log controls. The sandboxed
+   init recorded core.symlinks=false in both layouts. Symlink creation
+   was outside the grant. A preliminary write without /dev/urandom read
+   permission failed obtaining temporary-file randomness. This dependency
+   is included in the published profile.
+2. A physical allowlist rejected shallow, partial-clone, promisor
+   configuration and sidecars, local and HTTP alternates, linked/common
+   storage metadata, local includes and hook redirection. A missing required
+   tree was detected against the known graph. Real ingestion must establish
+   that graph independently. Absence of marker files cannot prove closure.
+3. Omit ambient configuration, source includes, remote settings, hooks,
+   attributes outside stored objects, worktree, index, logs and external
+   stores for this fixture. The only remote exception measured was an
+   exact inert relative setting identified and dropped before Git.
+   Unknown configuration or required external storage warrants rejection.
+4. Retrieval and ordered graph reconstruction succeeded in the capture
+   before installing source refs. Keep a separate authoritative physical
+   ref inventory and add only checked records for the plumbing comparison.
+   Preserve all eligible objects for DR-019, including unreachable ones.
+5. Require independent filesystem, process, network, descriptor, resource
+   and lifetime enforcement, bound runtime dependencies and complete
+   observation with working positive controls. Existing host restrictions
+   and the measured child filters leave gaps described in the recipe.
+6. Git switches, recognized diagnostics and isolated successful examples
+   cannot qualify a runtime. In particular no missing-object request was
+   issued against promisor metadata. Filter and remote execution paths
+   were deliberately excluded. No suppression guarantee for such paths
+   follows from their absence.
+7. Keep Git away from untrusted source administration. Narrow the candidate
+   to independently admitted data, regenerated minimal configuration and
+   qualified storage/backend combinations. Keep physical native parsing
+   authoritative and history traversal supplementary. No application
+   profile qualifies on this evidence.
+
+### Separate requirements review
+
+8. No direct contradiction found. DR-028 permits excluding administration
+   while DR-024 preserves historical blobs and requires ordinary and bare
+   complete repositories including packed and delta storage. This
+   loose-only experiment leaves mandatory coverage open. Permanent omission
+   of required representations would require a scope amendment. DR-024
+   requires controlled Git format detection, so independently establish
+   admissible source metadata first and cross-check the derived capture.
+   Checking a regenerated config alone is circular evidence about the
+   original. Clarify the required binding between source inspection and
+   plumbing, the allowed config and storage grammar, the effect categories
+   and observation completeness needed by RC-004/RCT-011, and how to
+   qualify aggregate limits and cleanup under RC-005. Keep runtime
+   qualification, per-stage gates and per-operation verification separate.
+   No normative change, RCT-008 work or production implementation follows.
