@@ -1529,3 +1529,11 @@ not attest to historical execution or qualify production storage.
 The [initial admission predicate](../../../docs/mathematical-model.md#mandatory-initial-release-restriction)
 requires independent equality on every repository. The historical
 nonempty decision controls remain tests of the general model only.
+
+## subprocess-failures-v1
+
+[Ubuntu RCT-012 evidence](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-subprocess-failures.json)
+and [method, limits and independent audit](../subprocess-failures.md).
+The run completed 28 Git commands and 69 synthetic subprocess cases.
+The offline auditor rejected 23 altered reports. Experimental success
+includes expected failures and confers no migration authority.
