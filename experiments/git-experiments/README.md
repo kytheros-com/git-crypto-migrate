@@ -740,7 +740,7 @@ disagreements and dangling warnings separately from archived events.
 
 Can documented Git readers discover every physical record without a
 list of names? Can independent files-backend inspection account for the
-difference? See [Ubuntu evidence and findings](results/#physical-reference-discovery).
+difference? See [Ubuntu evidence and findings](results/#reference-discovery-v2).
 This is RCT-009 exploration only. RCT-008 is deferred. Both source-like
 reads and isolated construction assume quiescence and exclusive control.
 No live migration, worktrees, other backends or production reader.
@@ -756,7 +756,7 @@ Excluded records remain inventoried and require isolation from ingestion,
 resolution and verification. No result qualifies an executable, substitutes
 for OC-017 preflight or supplies a snapshot commitment.
 
-### Reproduction
+### Reproduction of reference-discovery-v2
 
 Use Python 3.10+ and transfer both `reference_discovery.py` and
 `reference_state.py` unchanged. Run from the project root on the MacBook
@@ -764,14 +764,14 @@ with a new output file. This run is outstanding.
 
 ```sh
 python3 -B experiments/git-experiments/reference_discovery.py --git /usr/bin/git \
-  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-discovery.json
+  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-reference-discovery-v2.json
 ```
 
 The Ubuntu VM command was
 
 ```sh
 python3 -B experiments/git-experiments/reference_discovery.py --git /usr/bin/git \
-  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-discovery.json
+  --output experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-discovery-v2.json
 ```
 
 The fixed profiles are Linux Git 2.43.0 and Darwin Apple Git 2.50.1
@@ -847,7 +847,7 @@ profile is implied.
 | P | 10 | Packed branch and nested tag with peeled C, truncated suffix, nonhex, invalid name, identical and conflicting duplicates, orphan peel, wrong peel, false sorted order, extra invalid header |
 | O | 5 | Packed P beneath identical P, newer C, symbolic main, malformed data or dangling alias |
 | H | 10 | Local, symbolic branch chain, detached commit, unborn without main, absent, malformed, missing object, cycle, tag namespace, detached blob |
-| U | 1 | replace/C pointing to P, stash, custom, ORIG_HEAD and MERGE_HEAD, all excluded from selection |
+| U | 7 | Original replace/C, stash, custom, ORIG_HEAD and MERGE_HEAD exclusions plus six dependency cases below |
 
 Walk refs recursively with byte paths, lstat and no symlink traversal,
 plus fixed HEAD, packed-refs, ORIG_HEAD and MERGE_HEAD. Compare the entire
@@ -872,6 +872,64 @@ the closing edge on repetition. Distinguish incoming chains from cycle
 members. Missing HEAD is a known absence that blocks admission.
 Noncanonical forms outside this deliberately narrow profile block here
 pending qualification. OC-018 does not itself prescribe that grammar.
+
+### V2 corrections and admission checks
+
+The [v1 evidence](results/#physical-reference-discovery) remains historical.
+V1 could drop an excluded vertex even when a required symbolic edge
+pointed to it. Both the supported name and HEAD could still resolve to a
+commit. DR-006 and OC-015 require recursive closure over immediate names.
+V2 walks forward separately from each supported name and actual HEAD,
+regardless of endpoint ID. It records each visited vertex once per path,
+stops at absence, repetition or a direct tip, and records all excluded
+vertices encountered. A required path through any such vertex blocks
+selection. No name is promoted and no edge is flattened. Independent
+exclusions still require isolation. Only OC-016 permits the immediate
+unborn local branch absence.
+
+The six additional repositories per format use X for `refs/custom/target`
+and a, b and main for local branches. Arrows denote immediate symbolic
+edges. The affected starts are declared in the oracle before construction.
+
+| Case | Relationships | Required starts blocked by X |
+| --- | --- | --- |
+| U-independent | X at P, main at C | None |
+| U-direct | a → X at P | a |
+| U-return | b → a → X → main at C | a and b |
+| U-head | HEAD → main → X at C | HEAD and main |
+| U-inbound | X → main at C | None |
+| U-shared | a → X at C, b → main at C | a only |
+
+V1 compared decoded packed names as Python strings. The suffix byte
+`80` sorts below `c3 a9` in unsigned byte order. UTF-8 with surrogateescape
+gives U+DC80 and U+00E9, reversing the comparison. V2 compares packed
+name fields directly as bytes. Internal tokens use reversible UTF-8
+with surrogateescape for exact equality, ASCII syntax and map keys.
+Name ordering, diagnostic substring checks and byte recovery use the
+original octets. Git arguments and known fixture paths require exact
+filesystem encoding. See [v2 decoding and findings](results/#reference-discovery-v2).
+
+The control suite exercises both native widths entirely in memory for
+mixed UTF-8 ordering, reversal, byte-identical duplicates, distinct
+precomposed and decomposed names, symbolic targets, reader responses,
+diagnostics and JSON round trips. These tests require no filesystem
+support for those spellings. They cannot establish that Git or a MacBook
+volume will accept them.
+
+V1 compared some missing values as equal regardless of failure status.
+V2 checks the exact immediate and recursive answers and revision ID
+for every required resolved or unborn vertex. Only a clean status 1
+and empty streams count as a quiet negative for the symbolic modes on
+a direct record or revision translation of unborn HEAD. Require existence,
+ordinary name syntax and verification of resolved tips. Check the three
+ordinary listings for supported resolved names, duplicates, unexpected
+names, types and tips. Allow the immediate or terminal name in the
+symref column, with the immediate edge independently mandatory through
+--no-recurse. Empty show-ref results can have status 1. Supplementary
+diagnostics and Apple-specific probes remain observations. The complete
+walk, known-path checks, oracle agreement and unchanged read-back must
+succeed. Failures default to blocked. Experimental execution and the
+hypothetical ref policy remain separate.
 
 ### Bounds and controls
 

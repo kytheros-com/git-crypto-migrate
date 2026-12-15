@@ -661,3 +661,84 @@ packed tolerance, exclusions, diagnostic behavior and whether the two
 additional readers distinguish the Ubuntu counterexamples. Even if
 they do, raw storage coverage and undocumented semantics remain open.
 No RCT-009 MacBook result is claimed.
+
+### reference-discovery-v2
+
+The [corrected Ubuntu Git 2.43.0 run](ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-reference-discovery-v2.json)
+passed with 5,466 Git calls, 331 distinct streams, 470,931 cumulative
+stream bytes and 48 controls. See the
+[v2 recipe and MacBook command](../#reproduction-of-reference-discovery-v2)
+and [corrections and fixture matrix](../#v2-corrections-and-admission-checks).
+
+| Disposition | SHA-1 | SHA-256 |
+| --- | ---: | ---: |
+| Execution PASS and exact physical capture | 59 | 59 |
+| Established graph interpretation | 34 | 34 |
+| Outside the inspection profile | 25 | 25 |
+| Recognized bare repository | 57 | 57 |
+| Eligible | 10 | 10 |
+| Eligible with exclusions | 3 | 3 |
+| Blocked | 46 | 46 |
+
+**No original v1 fixture changed disposition.** Comparing the 53 original
+IDs per format after decoding v2 confirmed identical manifests, physical
+inventories, recognition, logical completeness, candidate results,
+admission and execution. V1 lacked a supported dependency on an excluded
+name and the mixed byte-order counterexample. The two defects therefore
+escaped that matrix. The v1 report remains unchanged.
+
+In both formats the independent excluded direct reference and the
+excluded alias pointing into main remained eligible with exclusions.
+The four other new cases blocked solely on policy, despite successful
+resolution and complete interpretation. U-head implicated HEAD and main.
+U-return implicated both a and b even though the path returned to main.
+U-direct and U-shared implicated only a. In U-shared the path from b to
+main reached the same commit without traversing the excluded vertex.
+These results were checked separately from the evaluator by following
+the saved loose record bytes and comparing the raw immediate and revision
+responses. Stream digests, command sequencing, executable and module
+hashes were also rechecked.
+
+The v1 evidence layout above still applies with the following changes.
+
+- The schema is `reference-discovery-v2`. Encode every non-ASCII string
+  and any literal string beginning with `hex:` as `hex:` followed by its
+  full byte sequence in lowercase hexadecimal. This includes map keys,
+  record text, targets, command keys and argv. Decode once per JSON
+  string or key using the function below. Ordinary ASCII, file hex and
+  stream digests retain their earlier representation. JSON key order
+  has no reference ordering semantics.
+- `logical.required_paths` lists existing vertices reached from each
+  supported start, including HEAD. Consult the graph for missing or
+  repeated endpoints. `logical.excluded_dependencies` gives affected
+  starts and the excluded names reached. Compare with `manifest.affected`
+  on the new cases. `logical.blocks` records policy findings separately
+  from parser errors. Paths in a partial graph cannot prove closure.
+- `logical.interpretation` distinguishes established graphs, records
+  outside the profile and incomplete capture. A case interrupted before
+  interpretation retains execution failure and blocked admission.
+  `block_reasons` separates policy, interpretation, capture, recognition
+  and required-reader failures. Reasons can coexist. For example an
+  out-of-profile malformed HEAD also prevents repository recognition.
+- Review `query_failures` and `listing_failures` with the saved status,
+  stream presence and raw outputs. The older `matches_graph` field
+  compares values only. Two nulls alone cannot establish a clean miss.
+  The strict gates are experimental assumptions for these fixtures.
+
+```python
+def recover_bytes(field):
+    if field.startswith("hex:"):
+        return bytes.fromhex(field[4:])
+    return field.encode("ascii")
+```
+
+The in-memory vectors verify the corrected ordering and lossless reader
+and evidence handling without materializing invalid UTF-8 paths. The
+physical Unicode fixture remains the Japanese branch. Byte-exact path
+creation, normalization behavior and reader tolerance on Apple Git
+remain untested by this run. The unnamed Ubuntu scans still cannot
+distinguish H-local from M-dot, M-lock or H-detached. No normative
+conflict was found. DR-006 and OC-015 require the closure correction.
+OC-017 and OC-018 still require representability and a separately
+qualified storage contract. General exclusion safety, filesystem
+coverage and the accepted packed grammar remain open.

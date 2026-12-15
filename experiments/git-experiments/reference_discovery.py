@@ -30,6 +30,30 @@ PROCESSES = 6000
 EVIDENCE = 16 << 20
 
 
+def octets(text):
+    """Invert the internal, lossless representation of arbitrary byte strings."""
+    return text.encode("utf-8", "surrogateescape")
+
+
+def token(data):
+    return data.decode("utf-8", "surrogateescape")
+
+
+def ordered(names):
+    return sorted(names, key=octets)
+
+
+def evidence(value):
+    """Encode non-ASCII strings (including keys) and escape the marker itself."""
+    if isinstance(value, str):
+        return "hex:" + octets(value).hex() if not value.isascii() or value.startswith("hex:") else value
+    if isinstance(value, dict):
+        return {evidence(k): evidence(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [evidence(v) for v in value]
+    return value
+
+
 def fixtures(ids):
     """Declarative oracle. Values here are native IDs or immediate names."""
     p, c, blob, tag = (ids[k] for k in ("P", "C", "x", "outer"))
@@ -50,7 +74,7 @@ def fixtures(ids):
         if packed:
             files["packed-refs"] = HEADER + "".join(
                 v+" "+n+"\n"+("^"+c+"\n" if v == tag else "")
-                for n, v in sorted(packed.items()))
+                for n, v in sorted(packed.items(), key=lambda pair: octets(pair[0])))
         if bad_pack is not None:
             files["packed-refs"] = bad_pack
         graph = {}
@@ -74,8 +98,8 @@ def fixtures(ids):
         require(key not in plans, "duplicate scenario")
         plans[key] = dict(packed_names=[], files=files, loose=loose, packed=packed, expected=graph,
                           malformed_loose=list(raw or {}),
-                          shadowed=sorted(set(packed) & set(files)), issue=issue,
-                          excluded=list(exclude), injected=sorted(set(inject) | set(raw or {})),
+                          shadowed=ordered(set(packed) & set(files)), issue=issue,
+                          excluded=list(exclude), injected=ordered(set(inject) | set(raw or {})),
                           policy="block" if issue else "eligible-excluding" if exclude else "eligible")
 
     add("V", {A: p, B: A, Z: B, "refs/heads/team/東京": c,
@@ -159,7 +183,19 @@ def fixtures(ids):
     excluded = {"refs/replace/"+c: p, "refs/stash": c, "refs/custom/example": p,
                 "ORIG_HEAD": p, "MERGE_HEAD": c}
     add("U", excluded, exclude=excluded, inject=["ORIG_HEAD", "MERGE_HEAD"])
-    require(len(plans) == 53, "scenario count")
+    custom = "refs/custom/target"
+
+    def dependency(key, refs, affected=()):
+        add("U-"+key, refs, exclude=[custom], issue="excluded-target" if affected else None)
+        plans["U-"+key]["affected"] = list(affected)
+
+    dependency("independent", {custom: p})
+    dependency("direct", {custom: p, A: custom}, [A])
+    dependency("return", {custom: MAIN, A: custom, B: A}, [A, B])
+    dependency("head", {custom: c, MAIN: custom}, ["HEAD", MAIN])
+    dependency("inbound", {custom: MAIN})
+    dependency("shared", {custom: c, A: custom, B: MAIN}, [A])
+    require(len(plans) == 59, "scenario count")
     return plans
 
 
@@ -175,7 +211,7 @@ def inspect(root, limit=SIZE):
                 entries[name] = "directory"
                 with os.scandir(path) as children:
                     for child in children:
-                        visit(child.path, name+"/"+child.name.decode("utf8", "surrogateescape"),
+                        visit(child.path, name+"/"+token(child.name),
                               child.is_dir(follow_symlinks=False))
             elif not directory and stat.S_ISREG(mode):
                 entries[name] = "regular"
@@ -205,7 +241,7 @@ def inspect(root, limit=SIZE):
 
 def matches(observation, files):
     return (observation["complete"] and not observation["errors"] and
-            observation["files_hex"] == {n: v.encode().hex() for n, v in files.items()})
+            observation["files_hex"] == {n: octets(v).hex() for n, v in files.items()})
 
 
 def valid(name):
@@ -217,23 +253,24 @@ def valid(name):
 
 def unpack(raw, oid, objects):
     """Narrow sorted, fully peeled profile. Never salvage a partial map."""
-    lines = raw.split("\n")
-    require(lines.pop() == "" and lines.pop(0) == "# pack-refs with: peeled fully-peeled sorted ",
+    lines = raw.split(b"\n")
+    require(lines.pop() == b"" and lines.pop(0) == b"# pack-refs with: peeled fully-peeled sorted ",
             "packed framing")
     packed = {}
-    previous = ""
+    previous = b""
     while lines:
-        value, _, name = lines.pop(0).partition(" ")
+        field, _, name_bytes = lines.pop(0).partition(b" ")
+        name, value = token(name_bytes), field.decode("ascii")
         require(oid(value) and valid(name), "packed record")
         require(name not in packed, "duplicate")
-        require(name > previous, "order")
-        previous = name
+        require(name_bytes > previous, "order")
+        previous = name_bytes
         packed[name] = value
         require(value in objects, "unknown packed tip")
         if objects[value]["kind"] == "tag":
             while objects[value]["kind"] == "tag":
                 value = objects[value]["edges"][0]
-            require(lines and lines.pop(0) == "^"+value, "peeled mismatch")
+            require(lines and lines.pop(0) == b"^"+value.encode("ascii"), "peeled mismatch")
     return packed
 
 
@@ -257,10 +294,25 @@ def trace(graph, start, objects):
                 state=state, oid=value, kind=kind, excessive=len(path) > 8)
 
 
+def dependencies(graph, excluded):
+    """Walk forward from each required vertex, independent of OIDs and trace()."""
+    paths, blocked = {}, {}
+    for start in ordered(graph.keys() - excluded):
+        path = []
+        name = start
+        while name is not None and name not in path and name in graph:
+            path.append(name)
+            name = graph[name]["target"]
+        paths[start] = path
+        conflicts = [n for n in path if n in excluded]
+        if conflicts:
+            blocked[start] = conflicts
+    return paths, blocked
+
+
 def interpret(observation, width, objects):
     oid = re.compile("[0-9a-f]{%d}" % width).fullmatch
-    files = {n: bytes.fromhex(h).decode("utf8", "surrogateescape")
-             for n, h in observation["files_hex"].items()}
+    files = {n: bytes.fromhex(h) for n, h in observation["files_hex"].items()}
     errors, graph, packed = {}, {}, {}
     if "packed-refs" in files:
         try:
@@ -268,7 +320,8 @@ def interpret(observation, width, objects):
             graph.update({n: dict(direct=v, target=None) for n, v in packed.items()})
         except ValueError as exc:
             errors["packed-refs"] = str(exc)
-    for name, record in files.items():
+    for name, data in files.items():
+        record = token(data)
         graph.pop(name, None)
         if name not in ROOTS and not valid(name):
             errors[name] = "invalid name"
@@ -294,14 +347,21 @@ def interpret(observation, width, objects):
             blocks[n] = "endpoint-type"
         elif r["excessive"]:
             blocks[n] = "depth"
-    return dict(graph=resolved, packed=packed, shadowed={n: packed[n] for n in packed.keys() & files.keys()},
-                excluded=sorted(excluded), blocks=blocks, errors=errors,
-                complete=observation["complete"] and not errors)
+    paths, conflicts = dependencies(graph, set(excluded))
+    for start in conflicts:
+        blocks.setdefault(start, "excluded-target")
+    captured = observation["complete"] and not observation.get("errors")
+    interpretation = ("incomplete-capture" if not captured else
+                      "outside-profile" if errors else "established")
+    return dict(required_paths=paths, excluded_dependencies=conflicts, interpretation=interpretation,
+                graph=resolved, packed=packed, shadowed={n: packed[n] for n in packed.keys() & files.keys()},
+                excluded=ordered(excluded), blocks=blocks, errors=errors,
+                complete=interpretation == "established")
 
 
 def agrees(expected, actual):
     return (expected.keys() == actual.keys() and
-            all(all(actual[n].get(k) == v for k, v in row.items()) for n, row in expected.items()))
+            all(all(k in actual[n] and actual[n][k] == v for k, v in row.items()) for n, row in expected.items()))
 
 
 def parse(data, style, width):
@@ -311,19 +371,19 @@ def parse(data, style, width):
             if style == "each":
                 n, value, kind, sym = line.split(b"\0")
                 require(kind in (b"commit", b"blob", b"tree", b"tag"), "type")
-                row = dict(kind=kind.decode(), symref=sym.decode() or None)
+                row = dict(kind=kind.decode(), symref=token(sym) or None)
             else:
                 value, n = line.split(b" ", 1)
                 row = {}
             require(n and b"\0" not in n and re.fullmatch(b"[0-9a-f]{%d}" % width, value), "row")
-            rows.append(dict(row, name=n.decode(), oid=value.decode()))
+            rows.append(dict(row, name=token(n), oid=value.decode()))
         require(data.endswith(b"\n"), "truncated output")
     return rows
 
 
 def compare(rows, names, graph, status, stderr):
     counts = Counter(r["name"] for r in rows)
-    missing = sorted(names - counts.keys())
+    missing = ordered(names - counts.keys())
     wrong = []
     for row in rows:
         n = row["name"]
@@ -331,10 +391,10 @@ def compare(rows, names, graph, status, stderr):
             for k, field in [("oid", "oid"), ("kind", "kind"), ("symref", "target")]:
                 if k in row and row[k] != graph[n][field]:
                     wrong.append([n, k])
-    return dict(rows=rows, omitted=missing, unexpected=sorted(counts.keys()-names),
-                duplicates=sorted(n for n in counts if counts[n] > 1), differences=wrong,
-                unmodeled=sorted(counts.keys()-graph.keys()),
-                diagnostic_mentions=sorted(n for n in names if n.encode() in stderr),
+    return dict(rows=rows, omitted=missing, unexpected=ordered(counts.keys()-names),
+                duplicates=ordered(n for n in counts if counts[n] > 1), differences=wrong,
+                unmodeled=ordered(counts.keys()-graph.keys()),
+                diagnostic_mentions=ordered(n for n in names if octets(n) in stderr),
                 success=status == 0, physical_complete=False)
 
 
@@ -360,16 +420,17 @@ def readers(call, result, modern, width, names, graph):
         data["coverage"] = ("diagnostic only" if diagnostic else
                             "failed scan" if error or status else
                             "partial" if data["omitted"] else "name coverage only")
-        inventory[key] = dict(data, parse_error=error, diagnostic_only=diagnostic,
+        inventory[key] = dict(data, status=status, diagnostic=bool(err), parse_error=error,
+                              diagnostic_only=diagnostic,
                               failed_inventory=bool(status or error) and not diagnostic)
         if key == "recognition":
             result["recognized"] = (status == 0 and out == b"true\n" and not err)
         discovered.update(r["name"] for r in rows)
-    result.update(enumerated=sorted(discovered), physical_only=sorted(names-discovered))
+    result.update(enumerated=ordered(discovered), physical_only=ordered(names-discovered))
 
     queries = result["queries"] = {}
     accessible = set()
-    for n in sorted(names):
+    for n in ordered(names):
         commands = {"immediate": ["symbolic-ref", "-q", "--no-recurse", n],
                     "recursive": ["symbolic-ref", "-q", "--recurse", n],
                     "revision": ["rev-parse", "--verify", "-q", "--end-of-options", n],
@@ -390,13 +451,14 @@ def readers(call, result, modern, width, names, graph):
                     value = rows[0]["oid"]
                 elif key == "revision":
                     require(re.fullmatch(b"[0-9a-f]{%d}\n" % width, out), "revision framing")
-                    value = out[:-1].decode()
+                    value = token(out[:-1])
                 elif key in ("immediate", "recursive"):
                     require(out.endswith(b"\n") and out.count(b"\n") == 1, "symbolic framing")
-                    value = out[:-1].decode()
+                    value = token(out[:-1])
                 else:
                     require(not out, "unexpected boolean data")
-            q[key] = dict(success=not status, value=value, diagnostic=bool(err))
+            q[key] = dict(status=status, success=not status, value=value, diagnostic=bool(err),
+                          stdout_empty=not out)
             if n in graph and key not in ("grammar", "exists"):
                 r = graph[n]
                 expected = r["oid"]
@@ -410,10 +472,71 @@ def readers(call, result, modern, width, names, graph):
         tested = {n: q[key] for n, q in queries.items() if key in q}
         result["lookup_summary"][key] = dict(
             supplied_only=True, physical_complete=False,
-            failures=sorted(n for n, v in tested.items() if not v["success"]),
-            differences=sorted(n for n, v in tested.items() if v.get("matches_graph") is False))
-    result["lookup_only_among_git"] = sorted(accessible-discovered)
-    result["physical_without_git_success"] = sorted(names-discovered-accessible)
+            failures=ordered(n for n, v in tested.items() if not v["success"]),
+            differences=ordered(n for n, v in tested.items() if v.get("matches_graph") is False))
+    result["lookup_only_among_git"] = ordered(accessible-discovered)
+    result["physical_without_git_success"] = ordered(names-discovered-accessible)
+
+
+def query_failures(record, queries, name):
+    """Require a clean positive answer or the specific quiet negative."""
+    target = record["target"]
+    expected = {"immediate": target, "recursive": record["terminal"] if target else None,
+                "revision": record["oid"], "exists": None}
+    if name != "HEAD":
+        expected["grammar"] = None
+    if record["state"] == "resolved":
+        expected["verification"] = record["oid"]
+    failures = []
+    for key, value in expected.items():
+        q = queries.get(key, {})
+        negative = value is None and key in ("immediate", "recursive", "revision")
+        if (q.get("status") != int(negative) or q.get("diagnostic") is not False
+                or q.get("stdout_empty") != (value is None) or "value" not in q or q["value"] != value):
+            failures.append(key)
+    return failures
+
+
+def inventory_failures(inventory, graph, excluded):
+    """Require complete supported listings. symref can report the terminal name."""
+    failures = []
+    for key in ("each", "show", "head"):
+        listing = inventory.get(key)
+        required = {n for n, r in graph.items() if n not in excluded and r["state"] == "resolved"
+                    and (n != "HEAD" or key == "head")}
+        if not listing:
+            failures.append(key)
+            continue
+        rows = listing["rows"]
+        empty_miss = key != "each" and not rows and not required
+        bad_edge = any(row.get("symref") not in (graph[n]["target"],
+                       graph[n]["terminal"] if graph[n]["target"] else None)
+                       for row in rows if key == "each" and (n := row["name"]) in required)
+        if (bad_edge or listing["status"] != int(empty_miss) or listing["diagnostic"] or listing["parse_error"]
+                or listing["duplicates"] or listing["unexpected"] or listing["unmodeled"]
+                or required - {row["name"] for row in rows}
+                or any(field != "symref" for _, field in listing["differences"])):
+            failures.append(key)
+    return failures
+
+
+def assessment(result):
+    logic = result["logical"]
+    reasons = []
+    if (not result.get("manifest_verified") or not result.get("unchanged")
+            or not result["physical"]["complete"] or result["physical"]["errors"]):
+        reasons.append("incomplete-capture")
+    if not logic["complete"] or logic["errors"]:
+        reasons.append("interpretation-unestablished")
+    if logic["blocks"] or logic["excluded_dependencies"]:
+        reasons.append("policy")
+    if not result["recognized"]:
+        reasons.append("recognition")
+    if result["runtime_failures"] or result["listing_failures"]:
+        reasons.append("required-reader")
+    if reasons:
+        return "block", reasons
+    return ("eligible-excluding" if logic["excluded"] else "eligible"), []
 
 
 def construct(cwd, clean, plan, modern, objects):
@@ -448,10 +571,10 @@ def construct(cwd, clean, plan, modern, objects):
             (cwd/n).unlink()
         (cwd/n).parent.mkdir(parents=True, exist_ok=True)
         with (cwd/n).open("xb") as stream:
-            stream.write(plan["files"][n].encode())
+            stream.write(octets(plan["files"][n]))
     if "packed-refs" in plan["files"] and not plan["packed"]:
         with (cwd/"packed-refs").open("xb") as stream:
-            stream.write(plan["files"]["packed-refs"].encode())
+            stream.write(octets(plan["files"]["packed-refs"]))
 
 
 def run(report, git, cwd, result, objects, modern):
@@ -473,44 +596,45 @@ def run(report, git, cwd, result, objects, modern):
     # Independent path verification uses the oracle only after the blind walk.
     # No reader runs on an unsupported entry or on divergent physical bytes.
     require(matches(observed, plan["files"]), "physical mismatch")
-    for n, raw in plan["files"].items():
+    for n, record in plan["files"].items():
+        require(os.fsencode(n) == octets(n), "filesystem encoding")
         with (cwd/n).open("rb") as known:
-            require(known.read(SIZE+1) == raw.encode(), "manifest path mismatch")
+            require(known.read(SIZE+1) == octets(record), "manifest path mismatch")
     result["manifest_verified"] = True
     width = base.WIDTH[cwd.name]
     logic = result["logical"] = interpret(observed, width, objects)
-    require(sorted(logic["shadowed"]) == plan["shadowed"], "shadowing")
+    require(ordered(logic["shadowed"]) == plan["shadowed"], "shadowing")
     require(logic["packed"] == plan["packed"], "packed mismatch")
-    require(logic["excluded"] == sorted(plan["excluded"]), "exclusions")
+    require(logic["excluded"] == ordered(plan["excluded"]), "exclusions")
     require(agrees(plan["expected"], logic["graph"]), "graph mismatch")
+    require(set(logic["excluded_dependencies"]) == set(plan.get("affected", [])),
+            "excluded dependency mismatch")
     require(bool(logic["errors"]) == bool(plan["issue"] and
             plan["issue"].startswith(("packed-", "outside-", "invalid-", "malformed-"))),
             "unexpected parser disposition")
     result["candidate"] = "interpreted" if logic["complete"] else "captured-reject"
     names = set(plan["files"]) - {"packed-refs"} | set(plan["packed"]) | set(plan["packed_names"])
     readers(call, result, modern, width, names, logic["graph"])
-    require(inspect(cwd) == observed, "physical change")
-    failures = [n for n, r in logic["graph"].items() if n not in logic["excluded"]
-                and r["state"] in ("resolved", "unborn")
-                and any(not result["queries"][n][k]["matches_graph"]
-                        for k in ("immediate", "revision", "recursive"))]
-    result["runtime_failures"] = sorted(failures)
+    result["unchanged"] = inspect(cwd) == observed
+    require(result["unchanged"], "physical change")
+    failures = result["query_failures"] = {}
+    for n, record in logic["graph"].items():
+        if n not in logic["excluded"] and record["state"] in ("resolved", "unborn"):
+            failed = query_failures(record, result["queries"].get(n, {}), n)
+            if failed:
+                failures[n] = failed
+    result["runtime_failures"] = ordered(failures)
+    result["listing_failures"] = inventory_failures(result["discovery"], logic["graph"], logic["excluded"])
     result["packed_scan_failures"] = [k for k, v in result["discovery"].items()
                                       if "packed-refs" in logic["errors"] and v["failed_inventory"]]
-    if not plan["issue"]:
-        listing = result["discovery"]["each"]
-        require(listing["success"] and not listing["duplicates"] and not listing["unexpected"]
-                and not (set(listing["omitted"]) - {"HEAD", *plan["excluded"]})
-                and not any(field != "symref" for _, field in listing["differences"]),
-                "positive enumeration control")
-    blocked = failures or logic["blocks"] or not logic["complete"] or not result["recognized"]
-    result["admission"] = "block" if blocked else "eligible-excluding" if logic["excluded"] else "eligible"
-    require(result["admission"] == plan["policy"], "unexpected admission")
     require(not any(v["parse_error"] for v in result["discovery"].values()), "reader framing")
     if result["id"] == "U":
         oid = plan["loose"][MAIN]
         base.batch(cwd.name, objects, [oid], clean("replacement-control", ["cat-file", "--batch"],
                                                  (oid+"\n").encode()), {})
+    admission, result["block_reasons"] = assessment(result)
+    require(admission == plan["policy"], "unexpected admission: "+admission)
+    result["admission"] = admission
     result["execution"] = "PASS"
 
 
@@ -518,6 +642,7 @@ def invoke(report, row, git, cwd, args, data=b""):
     report["processes"] += 1
     row["sequence"] = report["processes"]
     require(report["processes"] <= PROCESSES, "process limit")
+    require(all(os.fsencode(arg) == octets(arg) for arg in args), "argv encoding")
     response = base.invoke(row, git, cwd, args, data)
     report["evidence_bytes"] += len(data)+len(response[1])+len(response[2])
     require(report["evidence_bytes"] <= EVIDENCE, "evidence budget")
@@ -548,7 +673,7 @@ def collect(report, executable):
                 report["formats"][fmt] = section
                 results = section["scenarios"] = {}
                 for key, plan in fixtures(ids).items():
-                    result = results[key] = dict(id=key, manifest=plan, execution="FAIL",
+                    result = results[key] = dict(id=key, manifest=plan, execution="FAIL", admission="block",
                                                  plumbing="physical completeness unestablished")
                     try:
                         with tempfile.TemporaryDirectory(dir=root) as directory:
@@ -556,7 +681,7 @@ def collect(report, executable):
                             cwd.mkdir()
                             run(report, git, cwd, result, section["objects"], modern)
                     except Exception as exc:
-                        result["diagnostic"] = repr(exc)
+                        result.update(execution="FAIL", admission="block", diagnostic=repr(exc))
                         print(fmt, key, exc, file=sys.stderr)
                 control = results["H-local"]
                 if control["execution"] == "PASS":
@@ -605,7 +730,7 @@ def controls():
         check("false completeness", not matches(dict(bad, complete=True), files))
 
     def model(files):
-        physical = dict(files_hex={k: v.encode().hex() for k, v in files.items()}, complete=True)
+        physical = dict(files_hex={k: octets(v).hex() for k, v in files.items()}, complete=True)
         return interpret(physical, 40, objects)
 
     line = x+" "+A+"\n"
@@ -640,6 +765,65 @@ def controls():
     failure = compare([], {A, Z}, graph, 1, A.encode())
     check("incomplete diagnostic", not failure["success"] and failure["diagnostic_mentions"] == [A]
           and not failure["physical_complete"])
+    clean = model({"HEAD": x+"\n"})
+    candidate = dict(logical=clean, manifest_verified=True, unchanged=True, physical=good,
+                     recognized=True, runtime_failures=[], listing_failures=[])
+    check("eligible control", assessment(candidate) == ("eligible", []))
+    for key, value in [("unchanged", False), ("physical", bad), ("manifest_verified", False),
+                       ("runtime_failures", ["HEAD"]), ("listing_failures", ["each"]),
+                       ("logical", model({"HEAD": x+"\n", MAIN: ""}))]:
+        check("block "+key, assessment(dict(candidate, **{key: value}))[0] == "block")
+
+    def response(value, status=0):
+        return dict(value=value, status=status, stdout_empty=value is None, diagnostic=False)
+
+    queries = dict(immediate=response(B), recursive=response(MAIN), revision=response(x),
+                   verification=response(x), exists=response(None), grammar=response(None))
+    check("exact answers", not query_failures(graph[A], queries, A))
+    for label, answer in [("flattened edge", response(MAIN)), ("fatal", response(None, 128)),
+                          ("warning", dict(response(B), diagnostic=True)), ("missing answer", {})]:
+        check(label, query_failures(graph[A], dict(queries, immediate=answer), A) == ["immediate"])
+    direct = dict(queries, immediate=response(None, 1), recursive=response(None, 1))
+    check("direct negative", not query_failures(graph[MAIN], direct, MAIN))
+    check("fatal is not absence", query_failures(graph[MAIN], dict(direct, immediate=response(None, 128)),
+                                                MAIN) == ["immediate"])
+
+    # These vectors never touch a filesystem, Git argv or locale-dependent codecs.
+    prefix = b"refs/heads/"
+    low, high, decomposed = (prefix+leaf for leaf in (b"\x80", b"\xc3\xa9", b"e\xcc\x81"))
+    for fmt, width in base.WIDTH.items():
+        tip = b"1"*width
+        catalog = {tip.decode("ascii"): {"kind": "commit"}}
+
+        def packed_case(*names):
+            data = HEADER.encode("ascii")+b"".join(tip+b" "+n+b"\n" for n in names)
+            observation = dict(complete=True, errors=[], files_hex={
+                "packed-refs": data.hex(), "HEAD": (b"ref: "+low+b"\n").hex()})
+            return interpret(observation, width, catalog)
+
+        valid_case = packed_case(low, high)
+        check(fmt+" mixed order", valid_case["complete"] and not valid_case["blocks"]
+              and [octets(n) for n in valid_case["packed"]] == [low, high]
+              and octets(valid_case["graph"]["HEAD"]["target"]) == low)
+        check(fmt+" reversed", packed_case(high, low)["errors"] == {"packed-refs": "order"})
+        check(fmt+" repeated bytes", packed_case(low, low)["errors"] == {"packed-refs": "duplicate"})
+        equivalent = packed_case(decomposed, low, high)
+        check(fmt+" distinct spellings", equivalent["complete"] and
+              [octets(n) for n in ordered(equivalent["packed"])] == [decomposed, low, high])
+        each = parse(high+b"\0"+tip+b"\0commit\0"+low+b"\n", "each", width)
+        show = parse(tip+b" "+low+b"\n", "show", width)
+        check(fmt+" non-UTF-8 readers", octets(show[0]["name"]) == octets(each[0]["symref"]) == low)
+        comparison = compare(show, {token(low), token(high)}, valid_case["graph"], 0, low)
+        check(fmt+" byte diagnostic", comparison["diagnostic_mentions"] == [token(low)]
+              and comparison["omitted"] == [token(high)])
+        sample = {token(low): token(high), token(decomposed): token(low), "hex:80": "hex:80"}
+        saved = json.loads(json.dumps(evidence(sample), sort_keys=True))
+
+        def recover(field):
+            return bytes.fromhex(field[4:]) if field.startswith("hex:") else field.encode("ascii")
+
+        check(fmt+" evidence round trip", {recover(k): recover(v) for k, v in saved.items()} ==
+              {low: high, decomposed: low, b"hex:80": b"hex:80"})
     return passed
 
 
@@ -648,7 +832,8 @@ def main():
     cli.add_argument("--git", default="git")
     cli.add_argument("--output", required=True, type=Path)
     args = cli.parse_args()
-    report = dict(schema="reference-discovery-v1", requirement="RCT-009", scope="exploratory",
+    report = dict(string_encoding="ASCII or hex: followed by exact lowercase hex",
+                  schema="reference-discovery-v2", requirement="RCT-009", scope="exploratory",
                   stage="isolated reader exploration", backend="files", inspection_size=SIZE,
                   inspection_entries=ENTRIES, inspection_depth=12,
                   stream_encoding="SHA512 -> base64(zlib(bytes))",
@@ -677,7 +862,7 @@ def main():
             report["diagnostic"] = repr(exc)
             print(exc, file=sys.stderr)
         report["completed"] = base.now()
-        json.dump(report, stream, sort_keys=True, separators=(",", ":"))
+        json.dump(evidence(report), stream, sort_keys=True, separators=(",", ":"))
         stream.write("\n")
     print(report["processes"], "Git calls", report["execution"])
     return int(report["execution"] != "PASS")
