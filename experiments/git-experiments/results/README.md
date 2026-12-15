@@ -935,10 +935,11 @@ and checks for affected and independent roots. RC-007's inventory probe
 alone cannot validate a subsequent requested read. RCT-010's original
 bytes and native-edge requirement or safe rejection remains essential.
 
-Apple Git 2.50.1 remains unmeasured for RCT-010. Check actual variable
+The full Apple Git 2.50.1 run remains outstanding. Check actual variable
 handling, advice text, cycle and malformed-input responses, nested tag
 and replacement behavior, storage equivalence and combined precedence.
-An Apple diagnostic outside the pinned profile requires review. No
+See the [MacBook baseline pilot](#rct-010-macbook-baseline-pilot).
+Any further diagnostic variation requires review. No
 general conclusion follows for other builds, delta layouts, external
 stores, alternative reference backends or arbitrary metadata combinations.
 
@@ -985,10 +986,50 @@ assert hashlib.sha512(data).hexdigest() == key
   verified requested batch. The individual and mixed model lists,
   observed maps, raw commands, failed and diagnostics fields separate
   substitution, rejection and uncertainty. Short diagnostic categories
-  are observational. Only the pinned notice is allowed by the positive
+  are observational. Only the profile-specific notice is allowed by the positive
   evidence gate.
 - The case-level replacement and graft results record positive-control
   comparisons. They cannot qualify arbitrary metadata. `candidate_profile`
   selects both for non-graft cases and isolated for graft evidence.
   `candidate_evidence` reports the reader gate separately from the
   conservative admission decision and experimental execution.
+
+### RCT-010 MacBook baseline pilot
+
+The reported Apple Git 2.50.1 (Apple Git-155) pilot failed the B
+evidence gate for both SHA-1 and SHA-256. All baseline commands exited
+zero. Enabled and both emitted no diagnostics. Under isolated, the
+controlled empty graft file elicited identical stderr from closure,
+fsck, log, parents and peeled. The Ubuntu-only matcher classified those
+responses as unknown. This pilot does not establish a full macOS result.
+
+The two blank hint lines are each `b"hint: \n"` on Ubuntu Git 2.43.0
+and `b"hint:\n"` on Apple Git. The final advice changes from
+`git config advice.graftFileDeprecated false` to
+`git config set advice.graftFileDeprecated false`. Both notices include
+the final LF. The implementation pins these independently checked
+SHA-512 values over the complete byte strings.
+
+| Profile | Bytes | SHA-512 |
+| --- | ---: | --- |
+| Ubuntu | 309 | `ea9ed422241e0cfcff0c1f703a70f84842971b3f36f9d1fe558ca06fc58aeb4778b1b9dfc82ed210819b4478852e2860b2070216dceed90e04b70e295a6a393b` |
+| Apple | 311 | `65dced459999e64d7f91eacedfccaa070e8c5be08170798ae841748ab67db7aafa2ae042a469cdbd1e595a9ea39d7d9c3bde399f3dae738ead95b3e1d826afa9` |
+
+The same text reported on Linux Git 2.56.1 gives that build no
+eligibility. The [diagnostic revision](../#reproducing-rct-010) retains
+the object-isolation-v1 schema and distinguishes revisions by program
+digest. The historical Ubuntu JSON retains its original digest and
+control list.
+
+Replaying the archived reader responses against the corrected code
+verified 428 stream hashes and checked regenerated argv, profiles and
+stdin for 4,200 reader calls. All 300 groups and 68 parsed tables
+matched, including 802 exact notices. Six notices accompanied a failed
+fsck on M-parent. These remained failures. All 82 case dispositions
+were unchanged. The replay reused archived physical snapshots and
+did not execute Apple Git.
+
+A separate live Ubuntu regression run with temporary output passed
+4,855 calls and 68 controls per format. All parsed tables and group
+and case dispositions matched the published run. The published JSON
+was left intact.

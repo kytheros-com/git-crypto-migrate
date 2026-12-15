@@ -29,6 +29,37 @@ STAGE = 360
 EVIDENCE = 32 << 20
 ALL = ["cat-file", "--batch-all-objects", "--batch-check"]
 BASE = dict(inv.ENV, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0")
+UBUNTU = ("linux", "git version 2.43.0\n")
+APPLE = ("darwin", "git version 2.50.1 (Apple Git-155)\n")
+GRAFT_NOTICES = {
+    UBUNTU: (
+        b"hint: Support for <GIT_DIR>/info/grafts is deprecated\n"
+        b"hint: and will be removed in a future Git version.\n"
+        b"hint: \n"
+        b'hint: Please use "git replace --convert-graft-file"\n'
+        b"hint: to convert the grafts into replace refs.\n"
+        b"hint: \n"
+        b"hint: Turn this message off by running\n"
+        b'hint: "git config advice.graftFileDeprecated false"\n'
+    ),
+    APPLE: (
+        b"hint: Support for <GIT_DIR>/info/grafts is deprecated\n"
+        b"hint: and will be removed in a future Git version.\n"
+        b"hint:\n"
+        b'hint: Please use "git replace --convert-graft-file"\n'
+        b"hint: to convert the grafts into replace refs.\n"
+        b"hint:\n"
+        b"hint: Turn this message off by running\n"
+        b'hint: "git config set advice.graftFileDeprecated false"\n'
+    ),
+}
+GRAFT_DIGESTS = {
+    UBUNTU: "ea9ed422241e0cfcff0c1f703a70f84842971b3f36f9d1fe558ca06fc58aeb47"
+            "78b1b9dfc82ed210819b4478852e2860b2070216dceed90e04b70e295a6a393b",
+    APPLE: "65dced459999e64d7f91eacedfccaa070e8c5be08170798ae841748ab67db7aa"
+           "fa2ae042a469cdbd1e595a9ea39d7d9c3bde399f3dae738ead95b3e1d826afa9",
+}
+GRAFT_READERS = ("closure", "fsck", "log", "parents", "peeled")
 IDENT = "Fixture <fixture@example.invalid> 1700000000 +0000\n"
 
 
@@ -418,12 +449,14 @@ def history(raw, objects, log):
     return parents
 
 
-def diagnostic(err):
+def diagnostic(err, build, reader, profile, has_graft):
     if not err:
         return "clean"
-    # Exact C-locale deprecation notice from the empty-file baseline.
-    if inv.digest(err) == ("ea9ed422241e0cfcff0c1f703a70f84842971b3f36f9d1fe558ca06fc58aeb47"
-                           "78b1b9dfc82ed210819b4478852e2860b2070216dceed90e04b70e295a6a393b"):
+    # Only these probes read a controlled empty file or a fixture info/grafts.
+    # Exit status is checked independently, including for recognized notices.
+    graft_input = profile in ("empty", "isolated") or (
+        has_graft and profile in ("enabled", "env", "option", "both"))
+    if graft_input and reader in GRAFT_READERS and err == GRAFT_NOTICES.get(build):
         return "graft-notice"
     if b"replace depth" in err:
         return "replacement-recursion"
@@ -438,7 +471,7 @@ def signature(group):
     return (group["payload"], group["parents"], group["log"], group["closure"], group["peeled"])
 
 
-def observe(fmt, objects, plan, profile, call, group, mappings, models, save):
+def observe(fmt, objects, plan, build, profile, call, group, mappings, models, save):
     ids = sorted(objects)
     focus = plan["focus"]
     roots = list(dict.fromkeys(plan["roots"].values()))
@@ -464,7 +497,7 @@ def observe(fmt, objects, plan, profile, call, group, mappings, models, save):
         if status:
             failed.append(key)
         if err:
-            diagnostics[key] = diagnostic(err)
+            diagnostics[key] = diagnostic(err, build, key, profile, plan["graft_file"] is not None)
     group.update(failed=failed, diagnostics=diagnostics)
     if "inventory" not in failed:
         inv.inventory(output["inventory"], objects, group)
@@ -565,7 +598,7 @@ def graft_active(group):
             and "native+graft" in group["parents_models"] and "native+graft" in group["log_models"])
 
 
-def execute(report, git, cwd, objects, name, plan, result, modern):
+def execute(report, git, cwd, objects, name, plan, result, build):
     fmt = cwd.name
     mappings, models = predictions(objects, plan)
     result.update(models=models, substitutions=mappings, commands={}, groups={})
@@ -583,12 +616,12 @@ def execute(report, git, cwd, objects, name, plan, result, modern):
             return invoke(report, row, git, cwd, profile, args, data)
         return call
 
-    state = construct(fmt, cwd, objects, plan, result, caller(result["commands"], "env"), modern)
+    state = construct(fmt, cwd, objects, plan, result, caller(result["commands"], "env"), build == APPLE)
     for profile in plan["profiles"]:
         group = result["groups"][profile] = dict(commands={}, before=snapshot(cwd))
         require(group["before"] == state, "before")
         try:
-            observe(fmt, objects, plan, profile, caller(group["commands"], profile),
+            observe(fmt, objects, plan, build, profile, caller(group["commands"], profile),
                     group, mappings, models, save)
         finally:
             group["after"] = snapshot(cwd)
@@ -671,7 +704,34 @@ def controls(fmt, objects, ids):
                 payload="physical", parents="physical", log="physical", closure="physical", peeled="physical")
     check("positive evidence", adequate(good))
     check("changed traversal", not adequate(dict(good, parents="altered")))
-    check("unknown warning", not adequate(dict(good, diagnostics={"body": diagnostic(b"hint: grafts???")})))
+    warning = diagnostic(b"hint: grafts???", UBUNTU, "body", "isolated", False)
+    check("unknown warning", not adequate(dict(good, diagnostics={"body": warning})))
+    for build, other in ((UBUNTU, APPLE), (APPLE, UBUNTU)):
+        notice = GRAFT_NOTICES[build]
+        label = build[0]+" graft notice: "
+        check(label+"digest", inv.digest(notice) == GRAFT_DIGESTS[build])
+        for reader in GRAFT_READERS:
+            check(label+reader, diagnostic(notice, build, reader, "isolated", False) == "graft-notice")
+        check(label+"legacy file", diagnostic(notice, build, "parents", "enabled", True) == "graft-notice")
+        check(label+"empty override", diagnostic(notice, build, "log", "empty", False) == "graft-notice")
+        check(label+"absent", diagnostic(b"", build, "log", "isolated", False) == "clean")
+        check(label+"failed command", not adequate(dict(good, failed=["fsck"],
+                                                        diagnostics={"fsck": "graft-notice"})))
+        for reason, data, executable, reader, profile in [
+                ("other build", notice, other, "log", "isolated"),
+                ("unsupported build", notice, ("linux", "git version 2.56.1\n"), "log", "isolated"),
+                ("wrong reader", notice, build, "revision", "isolated"),
+                ("no graft input", notice, build, "log", "both"),
+                ("no LF", notice[:-1], build, "log", "isolated"),
+                ("trailing diagnostic", notice+b"warning: extra\n", build, "log", "isolated"),
+                ("repeated", notice*2, build, "log", "isolated"),
+                ("truncated", notice[:80], build, "log", "isolated"),
+                ("whitespace", notice.replace(b"hint: Support", b"hint:  Support"), build, "log", "isolated"),
+                ("advice", notice.replace(b"false", b"true"), build, "log", "isolated"),
+                ("unrelated", b"hint: unrelated\n", build, "log", "isolated")]:
+            category = diagnostic(data, executable, reader, profile, False)
+            check(label+reason, category not in ("clean", "graft-notice")
+                  and not adequate(dict(good, diagnostics={reader: category})))
     check("missing all bodies", not adequate(dict(good, all_bodies="rejected")))
     check("incomplete", not adequate(dict(good, inventory="rejected")))
     check("inactive replacement", not replacement_active(good))
@@ -697,10 +757,8 @@ def collect(report, executable):
                 status, out, err = invoke(report, row, git, meta, "env", args)
                 require(not status and not err, key)
                 report[key] = out.decode()
-            modern = sys.platform == "darwin"
-            require((modern and report["version"] == "git version 2.50.1 (Apple Git-155)\n")
-                    or (sys.platform == "linux" and report["version"] == "git version 2.43.0\n"),
-                    "outside profile")
+            build = (sys.platform, report["version"])
+            require(build in (UBUNTU, APPLE), "outside profile")
             for fmt in inv.WIDTH:
                 objects, ids = catalog(fmt)
                 section = report["formats"][fmt] = dict(objects=objects, ids=ids, cases={})
@@ -713,7 +771,7 @@ def collect(report, executable):
                         with tempfile.TemporaryDirectory(dir=root) as tmp:
                             cwd = Path(tmp)/fmt
                             cwd.mkdir()
-                            execute(report, git, cwd, objects, name, plan, case, modern)
+                            execute(report, git, cwd, objects, name, plan, case, build)
                     except Exception as exc:
                         case.update(execution="FAIL", admission="reject-unestablished", error=repr(exc))
                         print(fmt, name, exc, file=sys.stderr, flush=True)

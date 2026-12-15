@@ -982,11 +982,12 @@ Use Python 3.10+ and transfer both `object_isolation.py` and
 `object_inventory.py` unchanged. The latter is loaded privately. Its
 source and the isolation of other programs are unchanged. The executable
 version gates are Linux Git 2.43.0 and Darwin Git 2.50.1 (Apple Git-155).
-From the project root, the outstanding MacBook command is
+Use the [diagnostic revision](results/#rct-010-macbook-baseline-pilot)
+for the full MacBook run. From the project root run
 
 ```sh
 python3 -B experiments/git-experiments/object_isolation.py --git /usr/bin/git \
-  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-object-isolation.json
+  --output experiments/git-experiments/results/macos-27.2.1-macbook-arm64-apple-git-2.50.1-object-isolation-run02.json
 ```
 
 The Ubuntu publication command was
@@ -1153,10 +1154,24 @@ stores, hooks or configured external filters. No network dependency.
 Setup uses env. Every case runs enabled, both and isolated. Graft cases
 also run env. R-set, O-equal, G-order, X-different and X-same run the
 first six profiles. E-alternate adds the last two. The empty file is
-created and checked inside each repository. Only the exact SHA-512 of
-the C-locale deprecation notice measured in the Ubuntu empty-file pilot
-is accepted as benign. A different Apple diagnostic needs independent
-review. Raw stderr remains available. A positive control must first
+created and checked inside each repository.
+
+The diagnostic revision retains object-isolation-v1. It checks the full
+C-locale stderr against the byte constant for the gated platform and
+exact Git version. Both constants have pinned SHA-512 controls. Only
+closure, fsck, log, parents and peeled can report a benign graft notice.
+The group must select info/empty (empty or isolated) or have a verified
+fixture info/grafts file (enabled, env, option or both). This includes
+the isolated baseline without a legacy graft. A plain revision query
+does not qualify. Setup still requires empty stderr.
+
+No bytes are trimmed or normalized. Empty stderr leaves the diagnostic
+map entry absent. Only an exact notice yields graft-notice. Other
+diagnostic categories cannot satisfy the positive evidence gate. A
+recognized notice never overrides command failure. The original raw
+stderr and status remain in each command record.
+
+A positive control must first
 show substituted bodies or grafted ancestry before inferring suppression.
 Inherent insensitivity is a separate observation.
 
@@ -1172,7 +1187,11 @@ and 8 MiB apparent temporary size after calls. There is no Darwin address
 cap, OS sandbox, global descendant or memory quota or hard filesystem
 cleanup deadline. Fixed fixtures and a trusted executable are essential.
 
-Each format runs 26 controls covering physical identity, both directions
+The published Ubuntu run used 26 controls per format. The diagnostic
+revision adds 42 per format, exercising both exact notices, digests,
+reader and graft contexts, absent and unrelated stderr, failed status,
+wrong builds, truncation, missing LF, suffixes, repetition and changes
+to whitespace and advice. The original controls cover physical identity, both directions
 of substitution, equal size, type, size and reported ID faults, parent
 order, labeled tree and tag edges, missing and extra inventory, framing,
 changed ancestry, incomplete evidence, unknown diagnostics, inactive
