@@ -147,19 +147,37 @@ The scoped source commitment covers $V_S$. Historical claims about $C_R(s)$ addi
 
 ## Transformation verification acceptance
 
-Let $\mathcal V_T$ be the complete set of mandatory transformation criteria for the applicable specification and verification policy. Let $E$ be the available repositories, artifacts and public evidence, and let $\mathcal A_T\subseteq\mathcal V_T$ be the subset independently established to apply to the declared objective and scope. Each result $\rho_E(v)$ uses PASS, FAIL, INDETERMINATE, or NOT_APPLICABLE.
+### Proposition independent of the decision procedure
+
+Fix a claim $q$ before evaluation. It specifies the exact or historical objective, authorized scope, applicable specification, transformation, verification, resource, trust and authorization policies, and required historical coverage. Let $J$ denote the actual inputs identified by the claim, including source and destination states at the relevant observations, plan, approvals, manifest, referenced collections, external correspondences and public evidence. Neither the reported result nor the verifier's choice of what it managed to read defines $q$ or $J$.
+
+Define $\Phi(q,J)$ as the conjunction of these facts under the preceding model and the admitted codec and policy contracts.
+
+1. The exact plan is valid and authorized for these inputs. Its bindings, required evidence, signatures and the signed manifest and its provenance are authentic, consistent and satisfy the external policies. Scope, native closure, all three source commitments, recorded inventory equality, empty dispositions, resolution, ambiguity and dependency decisions satisfy the specified rules.
+2. The actual correspondence recorded by the manifest is the required total bijection on the independently defined scopes. It preserves types, ordered labeled occurrences, endpoints, external correspondences, names, immediate targets, HEAD rules and blob bytes. Each destination frame has the correct native identity and precisely an allowed serialization of its source under the approved edits, provenance and signature rules. Required diagnostics and coverage agree with the underlying facts. All applicable feature, composition and additional policy predicates hold.
+3. The destination state so related is the current selected state at the exact observation, or the authenticated reconstructed historical state for historical verification. Apply DR-036–037 and VR-024 to both. Relative claims concern the authenticated recorded inventory, including agreement with independently established evidence for that input. Actual historical completeness, whenever claimed or required, additionally means correspondence to the entire historical environment. Authentication alone cannot establish that fact. Subsequent development is outside historical scope.
+
+These are properties of the migration and evidence, independent of any result table. They exclude functional equivalence and assertions about unobserved execution. Failure to obtain evidence of a fact need not establish its negation.
+
+### Soundness and positive completion
+
+Let $C(i)$ be the partial function giving the completed conclusion handed off for invocation $i$ under AF-028. Let $B(i,q,J)$ mean its claim and input bindings match the independently requested claim and actual evaluated inputs. Under the trust assumptions below, require for every invocation on those intended inputs
 
 $$
-\operatorname{Verified}(E)
-\iff
-\left(
-\bigwedge_{v\in\mathcal A_T}
-\rho_E(v)=\mathrm{PASS}
-\right)
-\land
-\operatorname{CompleteAndJustified}(E).
+ C(i)=\mathrm{VERIFIED}\quad\Longrightarrow\quad B(i,q,J)\land\Phi(q,J).
 $$
 
-$\operatorname{CompleteAndJustified}(E)$ requires the verifier to derive $\mathcal V_T$ from the specification and applicable external policy, independently establish applicability for every criterion, and produce exactly one result for each criterion in $\mathcal V_T$. Each criterion outside $\mathcal A_T$ SHALL receive NOT_APPLICABLE with independent evidence and an explicit justification. The unconditional criteria, including canonical bindings, recorded inventory reconciliation, disposition coverage and plan authorization, SHALL remain applicable even for an admitted empty object scope. Omitted or duplicate results, unresolved applicability, and unjustified inapplicability prevent success.
+The same implication for the bound claim and proposition SHALL hold before the verifier emits any positive assertion, even if subsequent publication fails. A correct transformation can lack a completed report. The converse is not required. Rejection, indeterminacy or no result on a correct transformation is permissible when proof or resources are insufficient. Soundness is a design and qualification obligation, never an assumption that PASS labels are true.
 
-An established applicable mandatory failure yields NOT_VERIFIED for a completed evaluation. Without such a failure, missing evidence or incomplete or unresolved results yield INDETERMINATE. An internal or operational error preventing completion yields OPERATIONAL_ERROR with any established results retained. VERIFIED covers only the transformation for the declared exact or historical objective. Qualification and operational findings do not determine this predicate. The verifier can establish it without the original migration executable when the required evidence and specifications remain available.
+Derive the finite mandatory criterion set $M$ from the specification and fully resolved external policy, independently of supplied results. For each $v\in M$ independently establish applicability $a(v)$ and its full instance domain from $q,J$. For the result records $R$, require this necessary gate
+
+$$
+ \operatorname{keys}_{\rm multi}(R)=[v:v\in M]\quad\land\quad
+ \bigwedge_{v\in M}
+ ((a(v)=1\land R_v=\mathrm{PASS})\lor
+ (a(v)=0\land R_v=\mathrm{NOT\_APPLICABLE})).
+$$
+
+The right-hand multiset contains each ID once. Reject invalid records before indexing. Unknown applicability satisfies neither branch. PASS requires established truth on the entire applicable domain. Inapplicability requires affirmative justification. Empty domains require proof of emptiness and leave unconditional predicates intact. Qualification SHALL demonstrate that the underlying predicates together entail $\Phi$ and that the implementation establishes each predicate from the bound evidence. An internally consistent table alone cannot do this. The [acceptance mechanism](verification-requirements.md#positive-completion) further requires successful local gates, evidence finalization and invocation-specific delivery.
+
+Assume the declared [trusted host boundary](platform-requirements.md#approved-boundary), faithful hardware, kernel, storage and communication semantics, integrity of the selected verifier and dependencies, protected external policies, keys and trust anchors, and the applicable cryptographic assumptions above. Require consistent captures, verified identities, isolation and a trustworthy consumer enforcing the handoff. Inputs and migration assertions remain hostile. Compromise of the trusted base or undetectable hardware faults is outside the claim. Implementation defects, malformed data and observable resource failures are hazards to address. Resource availability and successful termination are not assumptions.

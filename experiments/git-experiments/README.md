@@ -1,3 +1,5 @@
+[Verification completion proposal (VT-038)](verification-completion-proposal.md)
+
 [Subprocess failures (RCT-012)](subprocess-failures.md) · [Ubuntu results](results/#subprocess-failures-v1)
 
 [Physical inventory (RCT-015)](#physical-inventory) · [Ubuntu results](results/#physical-inventory-experiment-v1)

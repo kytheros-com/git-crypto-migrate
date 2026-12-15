@@ -187,7 +187,7 @@ Each parent VR identifier is retained. The subordinate form `VR-NNN-NN` identifi
 
 | Criterion | Category | Property to evaluate | Applicable evidence | Transformation acceptance |
 | --- | --- | --- | --- | --- |
-| VR-020-01 | E | Require a new or explicitly empty, nonaliasing destination and isolated construction. Finalize refs only after required objects succeed. Distinguish lifecycle outcomes and retain failure artifacts without granting success. Keep source immutability and operator-controlled publication. | Where available, observed staging, state changes and execution outcomes. | No |
+| VR-020-01 | E | Require a new or explicitly empty, nonaliasing destination and isolated construction. Finalize refs only after required objects succeed. Distinguish lifecycle outcomes and retain failure artifacts without granting success, subject to DR-038 on impossible delivery. Keep source immutability and operator-controlled publication. | Where available, observed staging, state changes and execution outcomes. | No |
 | VR-020-02 | Q | Test valid and unsuitable destinations, interrupted construction before finalization, retained failure artifacts, distinct statuses and absence of source writes or automatic publication. | Fault-injected execution fixtures, state and tool observations. | No |
 
 <a id="vr-021"></a>
@@ -207,8 +207,8 @@ Each parent VR identifier is retained. The subordinate form `VR-NNN-NN` identifi
 | Criterion | Category | Property to evaluate | Applicable evidence | Transformation acceptance |
 | --- | --- | --- | --- | --- |
 | VR-022-01 | T | Check disclosed diagnostic limits against approved scan policy and available coverage evidence. Mandatory incomplete evidence precludes verified success. | Required diagnostic evidence, resource and scan policies, report coverage and original inputs. | Yes |
-| VR-022-02 | E | Enforce documented budgets with safe failure classification across stages. Permit partial diagnostics only under explicit policy with unscanned coverage disclosed. | Where available, policy, budget observations and stage diagnostics. | No |
-| VR-022-03 | Q | Inspect budgets and exercise exhaustion for sizes and counts, edges, depth, candidates, scanning, parsing, reports, external tools, memory, compute and storage. | Budget documentation, boundary fixtures and fault injection. | No |
+| VR-022-02 | E | Enforce DR-038 safety bounds and selected budgets, including RC-005 probe bounds. Reject on exhaustion and classify it distinctly when reporting remains possible. Permit partial diagnostics only under explicit policy with unscanned coverage disclosed. | Where available, policy, budget observations and stage diagnostics. | No |
+| VR-022-03 | Q | Review checked arithmetic, operational limits, environmental assumptions and failure paths. Exercise exhaustion for sizes and counts, edges, depth, candidates, scanning, parsing, reports, external tools, memory, compute and storage. | Budget documentation, boundary fixtures and fault injection. | No |
 
 <a id="vr-023"></a>
 
@@ -234,6 +234,42 @@ Each parent VR identifier is retained. The subordinate form `VR-NNN-NN` identifi
 | VR-024-05 | Q | Exercise the supported census and rejection paths, absence of recovery attempts, ambiguity, rejection of missing and nonempty arrays, stale plans and historical evidence loss. | VT-036–037, RCT-015 and independent fixture oracles. | No |
 
 Both exact and historical objectives require VR-024-01–02 even for empty scope. Verification relative to authenticated records checks the recorded partition and candidate sets. For each available frame or file established to belong to the historical input, independently validate its bytes and binding. Report the extent of physical reinspection separately from the record checks. When excluded bytes are unavailable, report that limitation and make no claim of revalidation of those bytes. Neither signatures nor matching current inventories independently establish original capture completeness. Justify NOT_APPLICABLE for VR-024-03 only from the declared claim boundary and policy, never from evidence loss. Mark required but unavailable proof INDETERMINATE. An established omission or conflict in the historical input fails the applicable recorded reconciliation even for a narrower claim. Distinguish subsequent source changes. Use AF-019 coverage and findings to delimit VERIFIED. Never infer the existence or absence of an excluded object anywhere in a later destination from its disposition.
+
+<a id="vr-025"></a>
+
+### VR-025 Sound acceptance and delivery
+
+| Criterion | Category | Property to evaluate | Applicable evidence | Transformation acceptance |
+| --- | --- | --- | --- | --- |
+| VR-025-01 | E | Independently establish the claim, criterion registry, applicability, instance coverage and complete justified result set. Enforce the positive completion gate below. | Requested claim, policies, stable inputs, independent derivations and results. | No |
+| VR-025-02 | E | Deliver and consume only an invocation-bound result under AF-028. Prevent stale, partial, exceptional or inconsistent success. | Finalized outputs and trusted completion channel. | No |
+| VR-025-03 | Q | Establish coverage of the authorized proposition by the predicates, review common failure modes and acceptance logic, and inject faults through final consumption. | Traceability arguments, implementation review, independent oracles and VT-038. | No |
+
+These requirements govern the verifier itself. They do not add self-referential transformation criteria or require the original migration's execution logs.
+
+## Positive completion
+
+The verifier SHALL implement the following small decision boundary or an equivalent independently reviewable mechanism. Every invocation starts without a success value. No failure counter, empty error list, default return, exception handler or cleanup path may confer success.
+
+1. Fix the requested claim and immutable input identities independently of the producer. Resolve and authenticate the supported specification and all required policies and profiles before relying on them. Load the complete registry of T rows, plus mandatory external criteria with unique supported IDs and definitions. Require exact registry integrity against the selected specification. Reject collisions, unsupported versions, incomplete loading, weaker defaults and policy downgrades. A manifest, previous report or set of callbacks that happened to run cannot define this registry.
+2. Derive applicability for every ID and independently enumerate each required instance domain, including all objects, occurrences, refs, decisions, mappings, signatures and evidence relevant to that criterion. Require successful traversal through validated end conditions and reconcile both directions against required records before closing a domain. Require complete parsing, successful reads and valid framing. Failed lookup proves no absence. A missing independently known member is a disagreement. Exhaustion may stop evaluation but cannot reduce scope, sample required instances or change the claim. Empty input cannot waive canonical binding, approval, manifest authentication, inventory reconciliation, empty dispositions, closure, HEAD or other unconditional checks.
+3. Start each criterion unresolved. Accept one final result per required ID only from the corresponding independent evaluation on these inputs. Check duplicates before indexing. Require PASS to cover every applicable instance, with no outstanding work, errors or contradictions. Require an evidence-backed reason for NOT_APPLICABLE. Unknown applicability stays INDETERMINATE. Never treat an unsupported mandatory rule, omitted instance, partial parse, failed iterator, malformed, missing, duplicate, surplus or unresolved result as successful. Optional findings and diagnostics cannot discharge a mandatory result.
+4. Seal the evaluated inputs, complete results and coverage together before the sole positive decision. Independently check exact key equality, permitted outcomes, applicability justifications and completeness under the [model](mathematical-model.md#transformation-verification-acceptance). Ensure all applicable local execution gates, including capability, isolation and required teardown checks, are satisfied. A provisional positive decision SHALL remain internal until AF-028 completion. Recheck bindings and derive the delivered status from that same sealed decision. Any intervening failure invalidates pending success. No branch can resume from a previous positive decision.
+
+Apply this precedence when a valid completed response can be delivered.
+
+| Condition in precedence order | Conclusion |
+| --- | --- |
+| Internal or operational failure prevents required evaluation or finalization, including detected exhaustion, failed local capability, policy loader failure or a broken result aggregator | OPERATIONAL_ERROR. Preserve established results including any proven failures when possible. An undeliverable error report yields no conclusion. |
+| Evaluation completes with an established applicable transformation violation | NOT_VERIFIED, even if other evidence is unavailable. |
+| No established violation and required evidence, applicability or results remain insufficient | INDETERMINATE. Identify each unresolved claim. |
+| Every positive prerequisite holds and release succeeds | VERIFIED, limited to the bound claim. |
+
+An unavailable historical record can be an evidence gap. An I/O error preventing its evaluation is an operational failure. Neither implies repository damage. A failed assertion in the migration differs from a malfunction of the evaluator. A failure confined to original Q or E evidence cannot by itself refute the transformation. Failure of this verifier's own mandatory E gate blocks its success. If no consistent completed response reaches the consumer, the invocation has **no conclusion**. This is an absence of result, never a fifth conclusion or an implied OPERATIONAL_ERROR report.
+
+### Independence review
+
+Qualification SHALL trace each conjunct of the proposition to checks and independent fixture expectations, including the sound interpretation of policy extensions. Review shared decoder, inventory, graph traversal, policy, canonical serialization and aggregation defects that could make producer and verifier agree on the same wrong answer. Independently derive expected domains, edges, transformations and commitments from authoritative bytes and policy. Do not trust producer caches, generated mappings, decoded graphs, candidate lists or counters as oracles. Require targeted counterexamples for omitted objects, swapped repeated edges, ambiguous policy rules, duplicate keys and alternate encodings. Shared primitives are permissible where qualified with independent specifications, known-answer vectors and fault tests. Use separate derivations or a second implementation where remaining common-mode risk cannot otherwise be resolved. Withhold qualification if the case for soundness fails.
 
 ## Design traceability
 
@@ -270,7 +306,8 @@ Each range is inclusive. Design identifiers refer to the [normative requirements
 | DR-035 | VR-001, VR-014, VR-020 |
 | DR-036 | VR-003, VR-004, VR-014, VR-021 |
 | DR-037 | VR-007, VR-017, VR-021 |
-| DR-038 | VR-014, VR-018, VR-022, VR-023 |
+| DR-038 | VR-014, VR-018, VR-022, VR-023, VR-025 |
+| DR-041 | VR-014, VR-018–019, VR-021–025 |
 | DR-039–040 | VR-003, VR-007–009, VR-015, VR-017, VR-019, VR-024 |
 | DR-001–DR-009, DR-015–DR-022, DR-024–DR-028, DR-031–DR-035 | VR-023 and detailed traceability below |
 
@@ -289,7 +326,7 @@ Apply VR-024 also to DR-004, DR-006, DR-010–012, DR-019–022 and DR-037.
 
 ## Test requirements
 
-Use independently specified fixture expectations for exact bytes, expected graph, ref mappings, policy decisions, and diagnostics. Include real Git-compatible artifacts for supported profiles. Controlled fault injection MAY exercise otherwise impractical collision conditions, with simulated results clearly identified. All fixtures are proposed qualification activities. The criteria column identifies the properties each fixture exercises. For each negative fixture assert the affected criterion, failure classification and source integrity. Assert absence of verified success for a failed or incomplete mandatory transformation criterion. Failures confined to Q or E support only their respective assurance findings. Fixtures exercise the initial implementation unless expressly marked conditional. Future feature fixtures become applicable only when the corresponding feature is admitted.
+Use independently specified fixture expectations for exact bytes, expected graph, ref mappings, policy decisions, and diagnostics. Include real Git-compatible artifacts for supported profiles. Controlled fault injection MAY exercise otherwise impractical collision conditions, with simulated results clearly identified. All fixtures are proposed qualification activities. The criteria column identifies the properties each fixture exercises. For each negative fixture assert the affected criterion, failure classification and source integrity. Assert absence of verified success for a failed or incomplete mandatory transformation criterion. Failures confined to original Q or E support only their respective assurance findings. The current verifier must also pass its own mandatory gates under VR-025. Fixtures exercise the initial implementation unless expressly marked conditional. Future feature fixtures become applicable only when the corresponding feature is admitted.
 
 | Test ID | Criteria exercised | Class and fixture | Required outcome and obligations |
 | --- | --- | --- | --- |
@@ -330,3 +367,4 @@ Use independently specified fixture expectations for exact bytes, expected graph
 | VT-035 | Q/E | Run applicable RCT probes with valid and defective executables/environments, changed executable or configuration, malformed output, timeout, unsafe fixtures and a verifier environment differing from execution. Include literal-write read-back mismatches. | Require stage-local evidence, exact read-back and rejection of unsupported dependency contracts. Reject reuse across changed environment and authorization bypass. Observe no source, network or real signer side effects during probes. VR-001, VR-019-02, VR-022, VR-023-03–VR-023-04 |
 | VT-036 | Q/E/T | Indexed and unindexed packs, orphan indexes, duplicate and conflicting copies, unknown storage, ordinary enumeration/lookup differences and changed physical evidence with fixed logical IDs. | Reject unindexed packs and orphan indexes before disposition. For supported storage require complete independent physical accounting. Distinguish confirmed absence from failed observation. Invalidate stale approvals. Exercise policy-dependent historical completeness and unavailable original files. VR-003, VR-017, VR-024 |
 | VT-037 | Q/E/T | Inject unilateral and joint Git omissions, missing or nonempty object disposition arrays, ordinary additional roots, out-of-scope prefix ambiguity, full identifiers and empty scope. | Reject all omissions and invalid arrays even with consistent signatures. Verify complete discovery, equal base and final closure, mapped explicit roots and conservative resolution. Retain synthetic general-model controls for per-object decisions, inclusion conflicts and exclusions separately. They grant no initial-release admission and require no nonempty disposition implementation or UI. VR-007–009, VR-019, VR-024 |
+| VT-038 | Q/E | [Inject verification failures](../experiments/git-experiments/verification-completion-proposal.md) from inventory and policy resolution through publication, attestation and replay. | Check the independent proposition and actual consumer outcome, including absence of a conclusion. Reject false success even after all checks pass if finalization fails. VR-014, VR-018–019, VR-021–025 |

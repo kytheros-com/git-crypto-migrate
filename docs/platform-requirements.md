@@ -94,24 +94,34 @@ review if called directly.
 
 Require enforceable read and write separation, process and executable
 control, network and descriptor confinement, independent observation of
-prohibited attempts and evidence loss, bounded resources and reliable
-termination and cleanup. The reference adapter uses Linux
+prohibited attempts and evidence loss, DR-038 safety bounds and RC-005
+supervision of termination and cleanup. Qualify the actual controls relied
+upon, including fail-closed handling of lost control. The reference adapter uses Linux
 [Landlock](https://docs.kernel.org/userspace-api/landlock.html),
 [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html),
 process groups, wait status and rlimits. Its x86-64 syscall numbers and
 rights masks belong to this adapter. Probe the actual ABI and effective
 policy. Equivalent implementations require separate qualification.
-Incomplete observation, startup and teardown deadlines and aggregate
-resource enforcement remain open. Do not require a particular tracing
+Incomplete observation, startup and teardown deadlines and any
+required aggregate bounds remain open. Do not require a particular tracing
 utility or permission to create namespaces on the strength of this VM.
 
 Verify literal path bytes, case and Unicode distinctions, safe traversal,
 link and mount alias handling, file types, lock and rename semantics,
-exclusive creation, capacity, durability and cleanup on the actual
-storage. Preflight the intended namespace there under OC-017. VM shared
+exclusive creation, error handling and applicable durability and
+cleanup semantics on the actual storage. Capacity estimates are optional. Preflight the intended namespace there under OC-017. VM shared
 folders may translate names, merge case variants, project links, cache
 writes or expose host-side changes. Prefer private guest storage. Reject
 unestablished semantics even on a local disk.
+
+The host may schedule, deny allocations, impose quotas or terminate work.
+Require no exclusive host, dedicated filesystem, delegated cgroup, reserved
+memory or guaranteed cleanup after arbitrary host failure. Exclusive
+destination control, source quiescence, stable checked inputs and isolation
+remain mandatory. Neither a VM nor free-space sampling establishes these.
+Protect incomplete artifacts from reuse and require a trustworthy AF-028
+completion channel. Persistent storage is necessary only for outputs whose
+contract requires retention.
 
 Transfer a quiescent source with byte-preserving names, contents and
 relevant relationships. Independently compare physical inventories,
