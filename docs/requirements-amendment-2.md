@@ -1,6 +1,6 @@
 # Second requirements reconciliation amendment
 
-This ledger records the approved cryptographic decisions following [Amendment 1](requirements-amendment-1.md) and the [historical review](requirements-reconciliation-review.md). The linked specifications govern. No experiment, implementation, signature or provider qualification is asserted. All Amendment 1 scope, isolation, physical inspection, destination cleanliness and completion obligations remain in force.
+This ledger records the approved cryptographic decisions following [Amendment 1](requirements-amendment-1.md) and the [historical review](requirements-reconciliation-review.md). The linked specifications govern. The [generation follow-up](#generation-follow-up) updates the original version decisions and role checks. No experiment, implementation, signature or provider qualification is asserted. All Amendment 1 scope, isolation, physical inspection, destination cleanliness and completion obligations remain in force.
 
 ## Amendments ledger
 
@@ -22,7 +22,7 @@ This ledger records the approved cryptographic decisions following [Amendment 1]
 
 Artifact, codec, runtime and verification crosswalks include the new dependencies. No stable requirement was retired. AF-021 citations follow AF-007 dispatch. The historical review has a status pointer only.
 
-## Version decisions
+## Version decisions before the generation follow-up
 
 | Schema or profile | Change and reason |
 | --- | --- |
@@ -33,7 +33,7 @@ Artifact, codec, runtime and verification crosswalks include the new dependencie
 | verification-report and transformation-verification | v5 → v6. New reassessment field, input roles, coverage and changed predicate semantics. |
 | historical-signature-span, historical-signed-payload and invalid-ack | New v1 SHA-512 domains only. No new standalone archive, signature namespace or partial-plan kind. |
 
-Schema and artifact or collection digest domains advance together. Earlier approvals and results retain historical meanings and cannot be upgraded. The unchanged remediation-report v4 uses generic versioned identifiers, with only current manifest v5 and report v6 citations admitted here. Keep snapshot v2, both inventory v1 encodings, diagnostic and remediation-finding v3, runtime report v1, other collections, provenance and SSHSIG namespace versions. Scoped-codec and scoped-conformance v1 were reserved pending qualification. Keep those reservations and bind the additional layout and algorithm contracts separately under AF-029. Require distinct immutable provider capability profiles for changed probes. Never substitute new content for any previously frozen version.
+Schema and artifact or collection digest domains advance together. Earlier approvals and results retain historical meanings and cannot be upgraded. The unchanged remediation-report v4 uses generic versioned identifiers, with manifest v5 and report v6 citations in the original amendment, superseded below. Keep snapshot v2, both inventory v1 encodings, diagnostic and remediation-finding v3, runtime report v1, other collections, provenance and SSHSIG namespace versions. Scoped-codec and scoped-conformance v1 were reserved pending qualification. Keep those reservations and bind the additional layout and algorithm contracts separately under AF-029. Require distinct immutable provider capability profiles for changed probes. Never substitute new content for any previously frozen version.
 
 ## Provider inventory and evidence boundary
 
@@ -59,3 +59,18 @@ A single SSH fingerprint type could not accurately represent historical mechanis
 A blanket authenticity reading of the previous mathematical proposition contradicted permitted invalid history. The new predicates authenticate the migration assertions and require accurate handling of historical defects. A trust-oriented provider failure can conceal the mathematical result. Where a required distinction cannot be established, qualification remains blocked.
 
 The previous manifest verification wording risked a digest cycle. AF-022 separates construction checks from subsequent independent evaluation and keeps the optional attestation downstream. AF-028 resolves previously ambiguous detached and supplemental ownership. A later public key can change a present assessment without proving that the key was available at approval. No other initial-release feature decision changes.
+
+## Generation follow-up
+
+The previous AF-016 key could describe either a native signer or a manifest signer, leaving a distinct-key migration ambiguous and a signature-free native scope prone to a false assertion. The following corrections supersede that interpretation. They add no signing mechanism.
+
+| Provisions | Decision |
+| --- | --- |
+| DR-002, DR-017, DR-020, DR-033–034, DR-044, new DR-047 | Separate purpose, mechanism, container, key selection, provider capability, exact message, encoding, placement and independent acceptance. Require one actual native key per migration when applicable. Keep the four signing authorities independently evaluated. |
+| AF-003, AF-008, AF-015–016, AF-022, AF-029 | Two closed manifest fields authenticate the common native key or explicit NONE and the manifest key. Bind key selection per role through existing policy references. Recover approval and optional attestation identities separately. No implicit reuse or fallback. |
+| Model signature predicates, OC-014, platform §4, RC-009 and RCT-013 | The utility controls serialization. Derive the native domain and check every actual key and purpose. The only initial generator remains qualified ssh-keygen using the exact AF-008 SSHSIG profile. |
+| VR-011-01, VR-012-01, VR-019-01, AF-024 and new VT-045 | Check distinct keys, permitted reuse, context-specific selection, substitutions, no native signing, future-profile rejection and failure paths against the [role vectors](signature-vectors.md#generation-roles). Crosswalks updated. |
+
+AF-007 advances manifest schema and digest domain from v5 to v6 for the incompatible fields. AF-019 advances verification-report and transformation-verification from v6 to v7 for changed mandatory predicates and manifest generation, retaining all criterion IDs. AF-021 remediation-report v4 now cites manifest v6 and optional report v7 by versioned identifier. The empty graph and digest index reflect those bindings. Plan, validation-report and authorization remain v5 because their fields and binding structure already support independent policy selection. Existing immutable policies must actually establish these rules or be replaced under new identities with fresh approval. No changes to collections, snapshot, historical mechanisms or SSHSIG namespaces.
+
+Qualification still requires provider-specific proof of key selection and returned key identity, exact bytes and authenticated purpose separation, including no fallback after failure. Observe absence of native signing separately from checking the resulting empty domain. Future gpg and gpgsm generation would need new profiles, closed schemas and independently qualified primary/subkey or certificate/public-key bindings. No such capability is approved or demonstrated.

@@ -154,7 +154,7 @@ to obtain admission.
 | GnuPG `gpg` | Historical OpenPGP verification only | Qualify isolated public key sets, detached message semantics and status interpretation under RCT-014. |
 | GnuPG `gpgsm` | Historical X.509/CMS verification only | Qualify detached CMS, certificate stores, chain and revocation evidence and disabled retrieval under RCT-016. |
 
-These are the initial external open-source Linux provider families under DR-044. Require a provider only at a stage performing its operation, including applicable probes. Qualify the actual transitive closure including any helpers, IPC, configuration and stores. Disable implicit agent use, discovery and network services. Reject an interface requiring unauthorized effects. Repository configuration, user defaults and inherited sockets cannot select providers or modify anchors or authority. No separate signature primitive implementation is required.
+These are the initial external open-source Linux provider families under DR-044. Require a provider only at a stage performing its operation, including applicable probes. Qualify the actual transitive closure including any helpers, IPC, configuration and stores. Disable implicit agent use, discovery and network services. Reject an interface requiring unauthorized effects. Repository configuration, user defaults and inherited sockets cannot select providers or modify anchors or authority. No separate signature primitive implementation is required. DR-047 permits only the qualified OpenSSH generation path initially. Neither GnuPG interface may serve as a signing fallback. Keep Git serialization and artifact canonicalization outside provider adapters.
 
 ### 5. Development and experimental dependencies
 
