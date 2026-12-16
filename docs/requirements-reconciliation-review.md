@@ -2,6 +2,8 @@
 
 **Advisory review of revision `3097e20`.** This document proposes decisions. It changes no requirement, qualifies no implementation and authorizes no migration.
 
+> **Historical analysis.** The subsequent [first amendment](requirements-amendment-1.md) implements approved decisions on RR-06, RR-26–27 and RR-30–34. The original recommendations, candidate grammar and baseline inventory below describe the reviewed revision. Consult the amended specifications for current requirements.
+
 ## Executive judgment
 
 The core transformation is coherent enough to specify independent test oracles. **The release profile is not ready to freeze.** The greatest risk is two implementations agreeing on an incomplete domain or on the wrong bytes. A valid signature on such agreement makes it attributable, no more. The release needs a closed storage and ref contract, byte-exact signature contracts, a decidable policy and artifact dependency set, and an independently tested acceptance boundary. Success on the Ubuntu VM does not close any of these by itself.
