@@ -1,5 +1,7 @@
 # Acceleration metadata and inert configuration after Amendment 3
 
+> **Historical v1 report.** The split-layer truncation negative used the wrong baseline. Disregard that finding. See the [correction and cruft follow-up](cruft.md) for corrected replay, v2 generation and the revised .mtimes recommendation. The original commands below describe revision 10af9e4.
+
 Exploratory scope assessment only. [Amendment 3](../../docs/requirements-amendment-3.md), [OC-018 and OC-021–022](../../docs/git-object-codecs.md), [RC-007–010](../../docs/runtime-capability-requirements.md) and [VR-024](../../docs/verification-requirements.md) still govern. **Experimental PASS, admission rejected, qualification unestablished.** No change to approved profiles. No population estimates.
 
 **Finding.** The required object observations and tested reference projections were reproducible without any of the four candidate classes on this build. Consider a narrow authenticated exclusion profile for three single-file classes and literal local settings. Hold split graphs for separate chain qualification. Keep multi-pack indexes and cruft metadata out. A common maintenance outcome on these fixtures still falls outside that proposal.

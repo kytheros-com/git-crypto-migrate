@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import audit_acceleration as audit
 import physical_inventory as pi
+import cruft
 
 iso, inv, cap, physical, require = pi.iso, pi.inv, pi.cap, pi.physical, pi.require
 
@@ -43,6 +44,10 @@ def build(report, cwd, fmt, bare, extra):
     domain = set(objects) if extra else inv.closure(objects, [tag])
     for path, data in cap.storage(fmt, {k: objects[k] for k in sorted(domain)}, "loose").items():
         iso.put(admin, path, data)
+    if extra:
+        times = cruft.timetable(domain-inv.closure(objects, [tag]))
+        for oid, stamp in times.items():
+            os.utime(admin/iso.loose(oid), (stamp, stamp))
     iso.put(admin, "refs/heads/main", (tip+"\n").encode())
     iso.put(admin, "refs/tags/v1", (tag+"\n").encode())
     for args in (["repack", "-ad"], ["gc", "--quiet"]):
@@ -68,7 +73,23 @@ def measure(report, root, fmt, bare):
     case = report["cases"][label] = dict(first=len(report["commands"]), views={})
     # Separate disposable baseline includes unreachable objects during gc.
     with tempfile.TemporaryDirectory(dir=root) as tmp:
-        build(report, Path(tmp)/"extra", fmt, bare, True)
+        admin, objects, tip, tag = build(report, Path(tmp)/"extra", fmt, bare, True)
+        prefix = "" if bare else ".git"
+        gc = files(admin)
+        expected = {k: (o["kind"], inv.payload(o)) for k, o in objects.items()}
+        hidden = set(objects)-inv.closure(objects, [tag])
+        data = cruft.augment(fmt, gc, objects, hidden)
+        source = Path(tmp)/"frozen"
+        install(source/prefix, data)
+        record = case["cruft"] = dict(before=iso.snapshot(source))
+        record["findings"], clean = cruft.assess(fmt, bare, gc, files(source/prefix), expected, tip, tag)
+        view = Path(tmp)/"view"
+        install(view/prefix, clean)
+        require(files(view/prefix) == clean, "cruft capture")
+        for args, stdin, output in audit.queries(fmt, bare, expected, tip, tag):
+            require(iso.run(report, view, args, stdin) == output, "cruft reader "+str(args))
+        record["after"] = iso.snapshot(source)
+        require(record["before"] == record["after"], "cruft mutation")
     case["ordinary"] = len(report["commands"])
     prefix = "" if bare else ".git"
     admin, objects, tip, tag = build(report, root/"build", fmt, bare, False)
@@ -163,7 +184,7 @@ def main():
     except OSError as exc:
         parser.error(str(exc))
     with out:
-        report = dict(schema="acceleration-experiment-v1", started=inv.now(), requirement="RCT-005–012,015",
+        report = dict(schema="acceleration-experiment-v2", started=inv.now(), requirement="RCT-005–012,015",
                       scope="exploratory", git=args.git, system=sys.platform, release=platform.release(),
                       machine=platform.machine(), python=sys.version, execution="FAIL", admission="reject",
                       isolation="unestablished", probes={}, commands=[], bytes=0, streams={}, cases={},
@@ -175,7 +196,7 @@ def main():
                                   address=inv.ADDRESS_LIMIT, entries=inv.TEMP_ENTRIES, temp=inv.TEMP_LIMIT))
         try:
             report["modules"] = {p.name: inv.file_digest(p) for p in map(
-                Path, (__file__, audit.__file__, audit.old.__file__, pi.__file__, cap.__file__, iso.__file__, physical.__file__, inv.__file__))}
+                Path, (__file__, cruft.__file__, audit.__file__, audit.old.__file__, pi.__file__, cap.__file__, iso.__file__, physical.__file__, inv.__file__))}
             collect(report)
         except Exception as exc:
             report.update(error=repr(exc), failure="infrastructure or unexpected measurement")

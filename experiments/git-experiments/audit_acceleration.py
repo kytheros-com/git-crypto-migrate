@@ -253,20 +253,33 @@ def projected(data, omitted, fmt, bare):
             if classes.get(p) not in omitted}
 
 
+def truncate_layer(raw):
+    return raw[:4]
+
+
+def verify_inventory(baseline, changed, fmt, bare, expected, tip, tag):
+    inspect(fmt, bare, changed, expected, tip, tag)
+    require(changed == baseline, "commitment")
+
+
 def controls(data, fmt, bare, expected, tip, tag, previous, split):
     results = {}
 
-    def reject(name, fn, *args):
+    def reject(name, reason, fn, *args):
         try:
             fn(*args)
         except ValueError as e:
+            require(str(e) == reason, name+" unexpected rejection: "+str(e))
             results[name] = str(e)
             return
         raise ValueError("false success "+name)
 
-    def verify(changed):
-        inspect(fmt, bare, changed, expected, tip, tag)
-        require(changed == data, "commitment")
+    def verify(changed, baseline=data):
+        verify_inventory(baseline, changed, fmt, bare, expected, tip, tag)
+
+    verify(data)
+    verify(split, split)
+    settings(SETTINGS)
 
     classes = classify(fmt, data)
     clean = projected(data, classes.values(), fmt, bare)
@@ -280,39 +293,43 @@ def controls(data, fmt, bare, expected, tip, tag, previous, split):
             else:
                 changed[path] = content
             require(projected(changed, classes.values(), fmt, bare) == clean, "exclusion")
-            reject(category+"-"+label, verify, changed)
+            reject(category+"-"+label, "commitment", verify, changed)
     rev = next(p for p in classes if p.endswith(".rev"))
     require(previous != data[rev], "distinct stale fixture")
     changed = {**data, rev: previous}
     require(projected(changed, classes.values(), fmt, bare) == clean, "stale projection")
-    reject("stale-before-gc", verify, changed)
+    reject("stale-before-gc", "commitment", verify, changed)
     layer = next(k for k in split if k.endswith(".graph"))
-    reject("missing-layer", classify, fmt, {k: v for k, v in split.items() if k != layer})
-    reject("mixed-graph", classify, fmt, {**split, GRAPH: data[GRAPH]})
-    corrupt = {**split, layer: split[layer][:4]}
-    require(projected(corrupt, ("split", "bitmap", "rev"), fmt, bare) == clean, "split projection")
-    reject("layer-truncation", verify, corrupt)
+    reject("missing-layer", "chain", classify, fmt, {k: v for k, v in split.items() if k != layer})
+    reject("mixed-graph", "chain", classify, fmt, {**split, GRAPH: data[GRAPH]})
+    corrupt = {**split, layer: truncate_layer(split[layer])}
+    split_classes = classify(fmt, split).values()
+    require(projected(corrupt, split_classes, fmt, bare) ==
+            projected(split, split_classes, fmt, bare), "split projection")
+    reject("layer-truncation", "commitment", verify, corrupt, split)
     stale = next(p[:-4]+"rev" for p in data if p.endswith(".pack") and p[:-4]+"rev" not in data)
     changed = {**data, stale: data[rev]}
     require(projected(changed, classes.values(), fmt, bare) == clean, "misassociated reverse")
-    reject("wrong-pack", verify, changed)
+    reject("wrong-pack", "commitment", verify, changed)
     for name, path in [("absent-pack", "objects/pack/pack-"+"0"*inv.WIDTH[fmt]+".rev"),
                        ("filename", rev+".tmp"), ("neighbor", "objects/info/unknown"),
                        ("midx", "objects/pack/multi-pack-index")]:
-        reject(name, classify, fmt, {**data, path: data[rev]})
+        reject(name, "pair" if name == "absent-pack" else "unknown", classify, fmt, {**data, path: data[rev]})
     loose = [p for p in data if re.match(r"objects/[a-f0-9]{2}/", p)]
     unique = next(p for p in loose if pi.cap.inflate(data[p]).endswith(b"unreachable"))
     for label, paths in [("unique", [unique]), ("duplicate", [next(p for p in loose if p != unique)]),
                          ("index", [rev[:-3]+"idx"]), ("pack", [rev[:-3]+"pack"]),
                          ("redundant-pair", [stale[:-3]+ext for ext in ("pack", "idx")])]:
-        reject(label, verify, {k: v for k, v in data.items() if k not in paths})
-    reject("conflict", verify, {**data, unique: data[next(p for p in loose if p != unique)]})
-    reject("short", verify, {**data, unique: data[unique][:-1]})
+        reason = {"unique": "L", "pack": "pair", "index": "pair"}.get(label, "commitment")
+        reject(label, reason, verify, {k: v for k, v in data.items() if k not in paths})
+    reject("conflict", "loose", verify, {**data, unique: data[next(p for p in loose if p != unique)]})
+    reject("short", "compressed extent", verify, {**data, unique: data[unique][:-1]})
     for section, key in (("include", "path"), ('includeIf "x"', "path"), ("core", "worktree"),
                          ("extensions", "partialclone"), ("extensions", "unknown"),
                          ('remote "origin"', "promisor"), ("filter", "clean"),
                          ("credential", "helper"), ("core", "unknown")):
-        reject(section+"."+key, settings, f"[{section}]\n {key} = x\n".encode())
+        reason = "key" if section in ("core", 'remote "origin"') else "section"
+        reject(section+"."+key, reason, settings, f"[{section}]\n {key} = x\n".encode())
     return results
 
 
@@ -364,7 +381,10 @@ def oracle(fmt):
 
 
 def replay(r):
-    require(r["schema"] == "acceleration-experiment-v1" and r["execution"] == "PASS" and
+    import cruft
+
+    current = r["schema"] == "acceleration-experiment-v2"
+    require((current or r["schema"] == "acceleration-experiment-v1") and r["execution"] == "PASS" and
             r["qualification"] == "unestablished" and r["admission"] == "reject" and
             r["isolation"] == "partial" and r["git_sha512"] == r["git_final_sha512"] == iso.IDENTITY and
             r["deny_syscalls"] == iso.DENY and r["landlock_abi"] >= 5 and
@@ -421,8 +441,27 @@ def replay(r):
                 if phase == "first":
                     times = [k for k in gc if k.endswith(".mtimes")]
                     require(len(times) == 1, "expected cruft")
-                    # Separate evidence of intact frames, never authorize this exclusion.
-                    inspect(fmt, bare, {k: v for k, v in gc.items() if k not in times}, expected, tip, tag)
+                    tables, original_state, _ = cruft.examine(fmt, bare, gc, expected, tip, tag)
+                    require(set(tables[times[0]]["timestamps"]) ==
+                            set(expected)-set(original_state["closure"]), "gc population")
+                    if current:
+                        evidence = case["cruft"]
+                        require(evidence["before"] == evidence["after"], "cruft frozen")
+                        source = tree(evidence["before"], streams, bare)
+                        findings, clean = cruft.assess(fmt, bare, gc, source, expected, tip, tag)
+                        require(findings == evidence["findings"], "cruft evidence")
+                        first = rows[cursor]
+                        actual = tree(first["before"], streams, bare)
+                        require(actual == clean, "cruft projection")
+                        observed = inspect(fmt, bare, actual, expected, tip, tag)
+                        require(all(observed[k] == findings["state"][k] for k in ("occurrences","edges","closure"))
+                                and cruft.resolutions(observed) == findings["resolutions"], "cruft inventory")
+                        for args, stdin, output in queries(fmt, bare, expected, tip, tag):
+                            row = rows[cursor]
+                            require(row["before"] == first["before"] and row["cwd"] == first["cwd"],
+                                    "cruft view change")
+                            command(row, args, streams, stdin, output)
+                            cursor += 1
                     try:
                         classify(fmt, gc)
                     except ValueError as e:
@@ -479,7 +518,12 @@ def audit(path):
     raw = path.read_bytes()
     r = json.loads(raw)
     require(len(raw) <= pi.LIMIT and raw == pi.canonical(r)+b"\n", "encoding")
-    require(set(r["modules"]) == {"acceleration.py", "audit_acceleration.py", "audit_physical_inventory.py",
+    # Historical replay checks the pinned original bytes, never relabels old producer modules.
+    if r["schema"] == "acceleration-experiment-v1":
+        require(old.sha(raw) == "953692f17f65bfb949dbf2e576a7e11c998edb88d502784946ff28e26d6dd47a"
+                "27d3ed4401829ae8c72e8d519eed6324f2c1a9f9df1d841ff874624d3cc25d3c", "historical archive")
+        return replay(r)
+    require(set(r["modules"]) == {"cruft.py", "acceleration.py", "audit_acceleration.py", "audit_physical_inventory.py",
                                   "physical_inventory.py", "execution_capture.py", "execution_isolation.py",
                                   "object_isolation.py", "object_inventory.py"}, "modules")
     for name, digest in r["modules"].items():
@@ -490,4 +534,5 @@ def audit(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
-    print("%d streams, %d commands, 32 views checked" % audit(parser.parse_args().file))
+    streams, calls = audit(parser.parse_args().file)
+    print(streams, "streams,", calls, "commands checked")
