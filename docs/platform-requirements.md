@@ -148,10 +148,13 @@ to obtain admission.
 
 ### 4. Stage-specific direct cryptographic dependencies
 
-| Dependency | Purpose and stages | Existing alternative, design status and removal | Outstanding qualification |
-| --- | --- | --- | --- |
-| OpenSSH SSHSIG tooling, proposed ssh-keygen interface | Authorization signing and checking, migration signing, applicable artifact and historical SSH verification. Public-only operation for verifiers. | DR-017, DR-032 and OC-014 require the initial OpenSSH profiles. Reuse one qualified implementation across applicable roles with distinct policy and key access. Neither hashlib nor ordinary Git plumbing supplies these obligations independently. Defer loading in stages with no SSH operation. | RC-009 and RCT-013, exact namespaces, P-384, role-specific hashes, key authority, payload recovery, negative probes and native interoperability. Keep migration signing unavailable to probes and verification. |
-| GnuPG for admitted historical OpenPGP profiles | Public historical signature checks where applicable, including revalidation and independent verification. | DR-017–018 require historical dispositions. GnuPG is the proposed implementation under RC-009/RCT-014. OpenSSH does not implement OpenPGP. Omit only where no such capability is required or an equivalent qualified implementation is selected. | Isolated public key material, no discovery or agent dependence, exact signed bytes, bounded diagnostics and status, trust distinguished from validity, malformed and missing-key cases. |
+| Provider | Applicable operations | Qualification requirements |
+| --- | --- | --- |
+| OpenSSH `ssh-keygen` | SSHSIG for all new signing and checking roles, plus applicable historical SSH verification | Public-only verification. Isolate signing keys and optional attestation. Qualify message prehash and underlying ECDSA separately under RCT-013. |
+| GnuPG `gpg` | Historical OpenPGP verification only | Qualify isolated public key sets, detached message semantics and status interpretation under RCT-014. |
+| GnuPG `gpgsm` | Historical X.509/CMS verification only | Qualify detached CMS, certificate stores, chain and revocation evidence and disabled retrieval under RCT-016. |
+
+These are the initial external open-source Linux provider families under DR-044. Require a provider only at a stage performing its operation, including applicable probes. Qualify the actual transitive closure including any helpers, IPC, configuration and stores. Disable implicit agent use, discovery and network services. Reject an interface requiring unauthorized effects. Repository configuration, user defaults and inherited sockets cannot select providers or modify anchors or authority. No separate signature primitive implementation is required.
 
 ### 5. Development and experimental dependencies
 

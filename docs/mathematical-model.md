@@ -112,6 +112,16 @@ Define collapse as identical destination framed bytes derived from distinct sour
 
 Hash collision resistance supports the use of content identifiers and snapshot commitments as bindings. SHA-1 cannot be presumed collision-resistant against adversarial input. The SHA-512 snapshot commits separately to bytes and is subject to the security of SHA-512 and the integrity of the approved plan. Signature verification authenticates bytes under a public key. Interpreting the signature as authorization requires an externally established trust policy. Neither the migration date nor an earlier delimiter-shaped block independently establishes historical authenticity.
 
+### Signature predicates
+
+For each hop derive $S$ as the ordered historical signature occurrences from original scoped bytes under OC-012–013, with keys $(h_S(x),i)$ for zero-based ordinal $i$ within each object in source ID order. Independently check object coverage including unsigned objects. Require the AF-018 observations $O$ to be a total single-valued map on exactly these keys. Check observed structure, commitments, independent assessments, evidence and allowed replacement for each key under the original AF-029 bindings. Let $A_{inv}$ denote the AF-030 acknowledgment map. Require
+
+$$
+\operatorname{dom} A_{inv}=\{s\in S:O(s).\mathrm{validity}=\mathrm{INVALID}\}.
+$$
+
+For every such key require the exact bound observation digest, disposition and authenticated permission. Evaluate the acknowledgment equation on eligible plans and verified migrations, not blocked proposals. An authorized adverse observation satisfies the historical handling predicate only if accurately established. For every required new signature independently require validity, trust and role authorization conjunctively. No historical observation supplies any of those predicates. The signed baseline statement is DR-014. Reassessment with other inputs produces a distinct observation and cannot overwrite $O$.
+
 ## Source snapshot commitment
 
 The initial implementation uses snapshot profile v2. For the source use the final explicit roots and final closure under DR-040. For the destination use their mapped images. The preceding draft v1 had only the domain, format and the three counted sequences below, with full-width IDs in all ref records. Its bytes and domain retain their old meaning. v2 adds an actual HEAD record and supports the admitted unresolved endpoint. Source and destination use the same v2 domain and encoding.
@@ -166,7 +176,7 @@ Fix a claim $q$ before evaluation. It specifies the construction, subsequent exa
 
 Define $\Phi(q,J)$ as the conjunction of these facts under the preceding model and the admitted codec and policy contracts.
 
-1. The exact plan is valid and authorized for these inputs. Its bindings, required evidence, signatures and the signed manifest and its provenance are authentic, consistent and satisfy the external policies. Scope, unfiltered native closure, affirmative scoped source conformance, all three source commitments, recorded inventory equality, empty dispositions, resolution, ambiguity and dependency decisions satisfy the specified rules.
+1. The exact plan is valid and authorized for these inputs. Its bindings, required evidence, new signatures and the signed manifest and its immediate provenance satisfy the applicable authenticity, consistency and external policy requirements. The signature predicates above and AF-022 acyclic dependency closure hold. Historical assertions need not be true. Scope, unfiltered native closure, affirmative scoped source conformance, all three source commitments, recorded inventory equality, empty dispositions, resolution, ambiguity and dependency decisions satisfy the specified rules.
 2. The actual correspondence recorded by the manifest is the required total bijection on the independently defined scopes. It preserves types, ordered labeled occurrences, endpoints, external correspondences, names, immediate targets, HEAD rules and blob bytes. Each mapped destination frame conforms independently and has the correct native identity and precisely an allowed serialization of its source under the approved edits, provenance and signature rules. Required diagnostics and coverage agree with the underlying facts. All applicable feature, composition and additional policy predicates hold.
 3. The destination state so related is the current selected state at the construction or subsequent exact observation, or the authenticated reconstructed historical state for historical verification. Construction additionally satisfies DR-043 whole-store and complete ref equality at that observation. Apply DR-036–037 and VR-024 across objectives. Relative claims concern the authenticated recorded inventory, including agreement with independently established evidence for that input. Actual historical completeness, whenever claimed or required, additionally means correspondence to the entire historical environment. Authentication alone cannot establish that fact. Subsequent development is outside historical scope.
 

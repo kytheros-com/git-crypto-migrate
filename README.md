@@ -8,6 +8,9 @@ The planned core requires complete physical accounting and conforming selected h
 
 Execution requires digitally signed authorization of the exact validated plan. Initial verified designation requires independent verification of the entire newly constructed destination. Later independent verification can evaluate the current selected destination snapshot or reconstruct the authenticated historical snapshot using available evidence. Only a completed [VERIFIED result](docs/verification-requirements.md#positive-completion) establishes the declared transformation for the evaluated inputs. An interrupted attempt or an old report cannot establish current success. Utility qualification, execution assurance, and functional equivalence are outside that result. Publication and semantic remediation are separate operator-controlled operations. Gitlink translation is deferred. The initial design admits structural preservation of Git notes, with possible loss of functional associations.
 
+The migration authority accepts a contemporary baseline without establishing retroactive historical authenticity. Retain the original repository and public evidence for future historical signature checks.
+
+- [Second requirements amendment and change ledger](docs/requirements-amendment-2.md)
 - [First requirements amendment and change ledger](docs/requirements-amendment-1.md)
 - [Design requirements](docs/design-requirements.md)
 - [Initial platform and dependencies](docs/platform-requirements.md)

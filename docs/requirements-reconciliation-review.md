@@ -2,7 +2,7 @@
 
 **Advisory review of revision `3097e20`.** This document proposes decisions. It changes no requirement, qualifies no implementation and authorizes no migration.
 
-> **Historical analysis.** The subsequent [first amendment](requirements-amendment-1.md) implements approved decisions on RR-06, RR-26–27 and RR-30–34. The original recommendations, candidate grammar and baseline inventory below describe the reviewed revision. Consult the amended specifications for current requirements.
+> **Historical analysis.** The subsequent [first amendment](requirements-amendment-1.md) implements approved decisions on RR-06, RR-26–27 and RR-30–34. The [second amendment](requirements-amendment-2.md) addresses RR-04, RR-05, RR-08 and RR-09 with subsequent cryptographic decisions. The original recommendations, candidate grammar and baseline inventory below describe the reviewed revision. Consult the amended specifications for current requirements.
 
 ## Executive judgment
 
