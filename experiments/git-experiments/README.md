@@ -1,3 +1,5 @@
+[Acceleration metadata and local configuration after Amendment 3](acceleration.md) · [Ubuntu evidence](results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-acceleration.json)
+
 [Verification completion proposal (VT-038)](verification-completion-proposal.md)
 
 [Subprocess failures (RCT-012)](subprocess-failures.md) · [Ubuntu results](results/#subprocess-failures-v1)
