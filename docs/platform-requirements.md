@@ -20,7 +20,7 @@ independent verification or hostile-input checks.
 Repository origin is independent of execution platform. Establish a
 supported, accurate capture before relying on a repository from any
 platform. Keep the source quiescent from ingestion through completion of
-execution. Never lock or modify it to obtain quiescence. Isolate
+execution. Never lock or modify it to obtain quiescence. Require independent original layout and files-backend evidence under DR-049. A controlled Git view needs a per-operation fidelity check even on the same host. Isolate
 destination construction under exclusive control, including staging,
 failure cleanup and preflight. Prevent direct and indirect aliasing.
 A matching digest cannot establish continuing quiescence.
@@ -109,7 +109,7 @@ utility or permission to create namespaces on the strength of this VM.
 Verify literal path bytes, case and Unicode distinctions, safe traversal,
 link and mount alias handling, file types, lock and rename semantics,
 exclusive creation, error handling and applicable durability and
-cleanup semantics on the actual storage. Capacity estimates are optional. Preflight the intended namespace there under OC-017. VM shared
+cleanup semantics on the actual storage. Capacity estimates are optional. Preflight the complete intended namespace there under OC-017 and RC-006 with the qualified writer, including absent targets and initialized HEAD. Exclusive sequential creation still requires exact physical readback. VM shared
 folders may translate names, merge case variants, project links, cache
 writes or expose host-side changes. Prefer private guest storage. Reject
 unestablished semantics even on a local disk.

@@ -1,6 +1,8 @@
 # Synthetic signature and dependency vectors
 
-These are AF-024 specification vectors. All cryptographic outcomes, authority, keys, policies and operator actions here are **synthetic test inputs**. None is proof, a usable authorization, an executable plan or a Git interoperability result. No private material is used. An implementation must reject these inputs for real execution.
+> **Historical encoding controls.** [Amendment 3](requirements-amendment-3.md#nonempty-graph) supersedes the empty migration and the artifact generations below. Reject the old graph for admission even if its local checksums agree. Use the linked nonempty graph for current joins. Historical signature and role component controls remain applicable under the current rules.
+
+These are Amendment 2 AF-024 specification vectors. All cryptographic outcomes, authority, keys, policies and operator actions here are **synthetic test inputs**. None is proof, a usable authorization, an executable plan or a Git interoperability result. No private material is used. An implementation must reject these inputs for real execution.
 
 ## Canonical graph
 
@@ -66,7 +68,7 @@ Assume otherwise correct evidence and simulate successful mathematics except whe
 | Keep default policy but use M for native signing or N for the manifest, adjusting declarations | Reject cross-role substitution even with mathematically correct signatures. |
 | Both keys eligible for native work generally, but the approved repository rule selects N. Use and declare M | Reject a correct signature by the wrong selected key. |
 | Permit either native key, declare N and use M for one tag or all objects | Reject mixed keys and declaration mismatch respectively. Reject a detached signer disagreeing with manifest_signing independently. |
-| Empty, blob-only or tree/blob scope with third branch | Pass only with no native operation and required approval and manifest checks. Reject NONE with a key, SIGNED without targets, NONE with a commit, missing fields, nulls and the legacy top-level key. |
+| Nonempty blob-only or tree/blob scope with third branch | Pass only with no native operation and required approval and manifest checks. Reject NONE with a key, SIGNED without targets, NONE with a commit, missing fields, nulls and the legacy top-level key. |
 | Request OpenPGP or CMS generation, or force an SSH failure followed by a provider, algorithm or key switch | Reject before unsupported invocation. A later successful substitute cannot clear the failure. |
 | Reuse a key with all permissions and identical test message bytes. Substitute Git, approval, manifest and report signatures pairwise | Reject every wrong namespace even if the correct key signed the bytes. A failed optional attestation denies attribution alone. |
 | Present an earlier manifest or report with its original digest, or change only the version | Reject under the current registry. Never infer a native key from a legacy manifest. |
