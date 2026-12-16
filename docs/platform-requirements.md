@@ -114,6 +114,20 @@ folders may translate names, merge case variants, project links, cache
 writes or expose host-side changes. Prefer private guest storage. Reject
 unestablished semantics even on a local disk.
 
+Establish DR-050 on the actual filesystem before capturing sensitive evidence.
+Use owner-only directories created with mode 0700 or stricter and exclusively
+create each evidence file with mode 0600 or stricter. Enforce a creation mask
+of 0077 or more restrictive, without any wider initial access window. Check
+ownership, ancestors, effective permissions, inherited and access
+[ACLs](https://man7.org/linux/man-pages/man5/acl.5.html), mount behavior and
+stable file identity. Neither a mask nor a later permission change suffices.
+Apply this also to temporary directories, spills, logs, crash outputs,
+partial files and final handoff. Prevent unintended descriptor inheritance
+from creation, allow only the exact descriptors required by each controlled
+child and protect pipes, memory and other non-file channels equivalently.
+Reject unproved or lost protection, including insecure fallback output.
+No new platform or dependency is required.
+
 The host may schedule, deny allocations, impose quotas or terminate work.
 Require no exclusive host, dedicated filesystem, delegated cgroup, reserved
 memory or guaranteed cleanup after arbitrary host failure. Exclusive
@@ -134,8 +148,11 @@ share inodes or borrow objects. Even disabling hard links cannot attest
 to complete original metadata. An object-only capture serves one reader
 and cannot replace the authoritative source snapshot and resolution
 inventory or the AF-026 physical inventory of DR-019. Preserve pack
-and index presence, exact bytes and duplicate occurrences across guest
-transfer. Establish discovery relative to the original storage under the
+and required index presence, exact bytes, duplicate occurrences and all
+OC-023 evidence across guest transfer. A transfer of originals must preserve
+excluded bytes for inspection. Independently construct the operational view
+only after inspection, preserving every authoritative file and preventing
+access to all excluded files under RC-010. Establish discovery relative to the original storage under the
 bound access profile. A transfer that reindexes or normalizes the source
 cannot stand in for that evidence. Apply DR-039–040 on physical and
 virtualized Linux x86-64 alike. Repository recovery is outside the initial release. Reject storage
