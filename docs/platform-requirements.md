@@ -19,8 +19,7 @@ independent verification or hostile-input checks.
 
 Repository origin is independent of execution platform. Establish a
 supported, accurate capture before relying on a repository from any
-platform. Keep the source quiescent from ingestion through completion of
-execution. Never lock or modify it to obtain quiescence. Require independent original layout and files-backend evidence under DR-049. A controlled Git view needs a per-operation fidelity check even on the same host. Isolate
+platform. Keep the source quiescent from ingestion through DR-051 designation or termination of the attempt. Never lock or modify it to obtain quiescence. Require independent original layout and files-backend evidence under DR-049. A controlled Git view needs a per-operation fidelity check even on the same host. Isolate
 destination construction under exclusive control, including staging,
 failure cleanup and preflight. Prevent direct and indirect aliasing.
 A matching digest cannot establish continuing quiescence.
@@ -76,7 +75,7 @@ effective controls. The reference run rejected application admission.
 | Dependency | Purpose, capability and stages | Existing alternative, design status and removal | Outstanding qualification |
 | --- | --- | --- | --- |
 | Python with standard library | All stages. Byte parsing, native hashing and framing, bounded file and subprocess I/O, orchestration and evidence. | DR-001 specifies Python. Prefer hashlib, zlib, struct, json, os, resource and selectors where adequate. No extra Python package proposed. Git cannot provide independent checks of its own output. | Bind interpreter and modules, byte and path fidelity, hash provider and policy, canonical encoding, memory and cleanup bounds, error paths and verifier independence. |
-| Git plumbing | Planning, validation, construction, verification and any stage using repository access. Format checks, physical object access, literal storage and qualified ref operations. | DR-002, DR-024, OC-001, OC-017 and RC-007–008 require plumbing. Python can independently inspect bytes but cannot replace these obligations. Some supplementary commands can be omitted. | Bind executable, loader, libraries and configuration to actual use. Qualify exact commands, formats, backend, operation limits, physical completeness, side effects and readbacks including OC-018. |
+| Git plumbing | Planning, validation, construction, independent transformation verification and any stage using repository access. AF-031 attribution alone needs no Git access. Format checks, physical object access, literal storage and qualified ref operations. | DR-002, DR-024, OC-001, OC-017 and RC-007–008 require plumbing. Python can independently inspect bytes but cannot replace these obligations. Some supplementary commands can be omitted. | Bind executable, loader, libraries and configuration to actual use. Qualify exact commands, formats, backend, operation limits, physical completeness, side effects and readbacks including OC-018. |
 | libseccomp via standard-library ctypes, candidate Linux adapter | Install child syscall policy before external tools in each invoking stage. | The assurance property is required by DR-005 and RC-004. This library is an experimental implementation choice. Python has no equivalent high-level standard API. A separately reviewed kernel interface could replace it only with equivalent architecture handling and tested enforcement. | Bind actual library and ABI, syscall and compatibility coverage, failure handling and interaction with existing filters. Qualify observation separately. Handwritten filters would add review costs. |
 
 ### 2. Transitive runtime dependencies
@@ -135,7 +134,7 @@ destination control, source quiescence, stable checked inputs and isolation
 remain mandatory. Neither a VM nor free-space sampling establishes these.
 Protect incomplete artifacts from reuse and require a trustworthy AF-028
 completion channel. Persistent storage is necessary only for outputs whose
-contract requires retention.
+contract requires retention, including the DR-051 report and detached signature. Qualify persistent write, synchronization, close, protected readback and failure semantics on the actual storage before designation.
 
 Transfer a quiescent source with byte-preserving names, contents and
 relevant relationships. Independently compare physical inventories,
@@ -167,7 +166,7 @@ to obtain admission.
 
 | Provider | Applicable operations | Qualification requirements |
 | --- | --- | --- |
-| OpenSSH `ssh-keygen` | SSHSIG for all new signing and checking roles, plus applicable historical SSH verification | Public-only verification. Isolate signing keys and optional attestation. Qualify message prehash and underlying ECDSA separately under RCT-013. |
+| OpenSSH `ssh-keygen` | SSHSIG for all new signing and checking roles, plus applicable historical SSH verification | Public-only verification. Isolate signing keys and separate ATTEST from public evaluation. Qualify message prehash and underlying ECDSA separately under RCT-013. |
 | GnuPG `gpg` | Historical OpenPGP verification only | Qualify isolated public key sets, detached message semantics and status interpretation under RCT-014. |
 | GnuPG `gpgsm` | Historical X.509/CMS verification only | Qualify detached CMS, certificate stores, chain and revocation evidence and disabled retrieval under RCT-016. |
 

@@ -1,6 +1,6 @@
 # Synthetic signature and dependency vectors
 
-> **Historical encoding controls.** [Amendment 3](requirements-amendment-3.md#nonempty-graph) supersedes the empty migration and the artifact generations below. Reject the old graph for admission even if its local checksums agree. Use the linked nonempty graph for current joins. Historical signature and role component controls remain applicable under the current rules.
+> **Historical encoding controls.** [Amendment 3](requirements-amendment-3.md#nonempty-graph) supersedes the empty migration and the artifact generations below. Reject the old graph for admission even if its local checksums agree. Use [Amendment 4](requirements-amendment-4.md#specification-vectors) for current joins, reassessment bindings and mandatory initial attestation. Retain these historical components only where compatible.
 
 These are Amendment 2 AF-024 specification vectors. All cryptographic outcomes, authority, keys, policies and operator actions here are **synthetic test inputs**. None is proof, a usable authorization, an executable plan or a Git interoperability result. No private material is used. An implementation must reject these inputs for real execution.
 
@@ -49,7 +49,7 @@ Vary one fact at a time in an otherwise qualified context. Where the mutation co
 
 ## Generation roles
 
-For VT-045 use K(t) equal to the approval example's KeyIdentifier with fingerprint set to `sha256:` plus lowercase SHA-256 hex of ASCII t. Use M = K(key), N = K(native), A = K(approval) and V = K(attester). These stand for distinct public blobs. The graph above uses M for both approval and manifest under simulated independent permissions, with no native operation. The following isolated controls use A for approval and V for optional attestation unless varied.
+For VT-045 use K(t) equal to the approval example's KeyIdentifier with fingerprint set to `sha256:` plus lowercase SHA-256 hex of ASCII t. Use M = K(key), N = K(native), A = K(approval) and V = K(attester). These stand for distinct public blobs. The graph above uses M for both approval and manifest under simulated independent permissions, with no native operation. The following isolated controls use A for approval and V for report attestation unless varied.
 
 For each row below form exactly the two-property JCS object with `manifest_signing` equal to `{"key":M}` and `native_signing` equal to the indicated branch, replacing symbols by full JSON objects. Check raw SHA-512 of those bytes with no LF. These component checksums have no artifact or signing domain. The full graph uses AF-007 manifest v6 and verification-report v7, with transformation-verification v7.
 
@@ -70,5 +70,5 @@ Assume otherwise correct evidence and simulate successful mathematics except whe
 | Permit either native key, declare N and use M for one tag or all objects | Reject mixed keys and declaration mismatch respectively. Reject a detached signer disagreeing with manifest_signing independently. |
 | Nonempty blob-only or tree/blob scope with third branch | Pass only with no native operation and required approval and manifest checks. Reject NONE with a key, SIGNED without targets, NONE with a commit, missing fields, nulls and the legacy top-level key. |
 | Request OpenPGP or CMS generation, or force an SSH failure followed by a provider, algorithm or key switch | Reject before unsupported invocation. A later successful substitute cannot clear the failure. |
-| Reuse a key with all permissions and identical test message bytes. Substitute Git, approval, manifest and report signatures pairwise | Reject every wrong namespace even if the correct key signed the bytes. A failed optional attestation denies attribution alone. |
+| Reuse a key with all permissions and identical test message bytes. Substitute Git, approval, manifest and report signatures pairwise | Reject every wrong namespace even if the correct key signed the bytes. Under DR-051 failed attestation preserves completed verification and prevents initial migration completion. |
 | Present an earlier manifest or report with its original digest, or change only the version | Reject under the current registry. Never infer a native key from a legacy manifest. |
