@@ -1,5 +1,6 @@
 # Fourth requirements reconciliation amendment
 
+> The [Amendment 4 follow-up](requirements-amendment-4-follow-up.md) supersedes this ledger where they differ. Use its current artifact generations, derived signing messages, protected delivery and repository authentication controls. The original vectors below retain their historical expectations.
 ## Decision ledger
 
 Baseline `fe227e1`. Apply this amendment with [Amendment 1](requirements-amendment-1.md), [Amendment 2 and generation follow-up](requirements-amendment-2.md) and [Amendment 3 including storage, confidentiality and literal-prefix follow-ups](requirements-amendment-3.md). Retain prior decisions except as superseded here. The [original review](requirements-reconciliation-review.md), [soundness review](verifier-soundness-review.md) and [post-amendment review](post-amendment-reconciliation-review.md) remain historical. The linked provisions and the following specification controls govern this generation.
