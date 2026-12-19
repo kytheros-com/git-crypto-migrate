@@ -1,6 +1,6 @@
 # Synthetic signature and dependency vectors
 
-> **Historical encoding controls.** [Amendment 3](requirements-amendment-3.md#nonempty-graph) supersedes the empty migration and the artifact generations below. Reject the old graph for admission even if its local checksums agree. Use [Amendment 4](requirements-amendment-4.md#specification-vectors) for current joins, reassessment bindings and mandatory initial attestation. Retain these historical components only where compatible.
+> **Historical encoding controls.** [Amendment 3](requirements-amendment-3.md#nonempty-graph) supersedes the empty migration and the artifact generations below. Reject the old graph for admission even if its local checksums agree. Use the [Amendment 4 follow-up](requirements-amendment-4-follow-up.md#specification-vectors) for current joins and mandatory attestation and [Amendment 4](requirements-amendment-4.md#reassessment-and-findings) for reassessment bindings. Retain these historical components only where compatible.
 
 These are Amendment 2 AF-024 specification vectors. All cryptographic outcomes, authority, keys, policies and operator actions here are **synthetic test inputs**. None is proof, a usable authorization, an executable plan or a Git interoperability result. No private material is used. An implementation must reject these inputs for real execution.
 

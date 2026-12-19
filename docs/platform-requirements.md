@@ -19,7 +19,7 @@ independent verification or hostile-input checks.
 
 Repository origin is independent of execution platform. Establish a
 supported, accurate capture before relying on a repository from any
-platform. Keep the source quiescent from ingestion through DR-051 designation or termination of the attempt. Never lock or modify it to obtain quiescence. Require independent original layout and files-backend evidence under DR-049. A controlled Git view needs a per-operation fidelity check even on the same host. Isolate
+platform. Keep the source quiescent from ingestion through establishment of the DR-051 signed assertion or termination of the attempt. Never lock or modify it to obtain quiescence. Require independent original layout and files-backend evidence under DR-049. A controlled Git view needs a per-operation fidelity check even on the same host. Isolate
 destination construction under exclusive control, including staging,
 failure cleanup and preflight. Prevent direct and indirect aliasing.
 A matching digest cannot establish continuing quiescence.
@@ -75,7 +75,7 @@ effective controls. The reference run rejected application admission.
 | Dependency | Purpose, capability and stages | Existing alternative, design status and removal | Outstanding qualification |
 | --- | --- | --- | --- |
 | Python with standard library | All stages. Byte parsing, native hashing and framing, bounded file and subprocess I/O, orchestration and evidence. | DR-001 specifies Python. Prefer hashlib, zlib, struct, json, os, resource and selectors where adequate. No extra Python package proposed. Git cannot provide independent checks of its own output. | Bind interpreter and modules, byte and path fidelity, hash provider and policy, canonical encoding, memory and cleanup bounds, error paths and verifier independence. |
-| Git plumbing | Planning, validation, construction, independent transformation verification and any stage using repository access. AF-031 attribution alone needs no Git access. Format checks, physical object access, literal storage and qualified ref operations. | DR-002, DR-024, OC-001, OC-017 and RC-007–008 require plumbing. Python can independently inspect bytes but cannot replace these obligations. Some supplementary commands can be omitted. | Bind executable, loader, libraries and configuration to actual use. Qualify exact commands, formats, backend, operation limits, physical completeness, side effects and readbacks including OC-018. |
+| Git plumbing | Planning, validation, construction, independent transformation verification and any stage using repository access. Both AF-031 authentication objectives require actual Git access. Format checks, physical object access, literal storage and qualified ref operations. | DR-002, DR-024, OC-001, OC-017 and RC-007–008 require plumbing. Python can independently inspect bytes but cannot replace these obligations. Some supplementary commands can be omitted. | Bind executable, loader, libraries and configuration to actual use. Qualify exact commands, formats, backend, operation limits, physical completeness, side effects and readbacks including OC-018. |
 | libseccomp via standard-library ctypes, candidate Linux adapter | Install child syscall policy before external tools in each invoking stage. | The assurance property is required by DR-005 and RC-004. This library is an experimental implementation choice. Python has no equivalent high-level standard API. A separately reviewed kernel interface could replace it only with equivalent architecture handling and tested enforcement. | Bind actual library and ABI, syscall and compatibility coverage, failure handling and interaction with existing filters. Qualify observation separately. Handwritten filters would add review costs. |
 
 ### 2. Transitive runtime dependencies
@@ -107,7 +107,7 @@ utility or permission to create namespaces on the strength of this VM.
 
 Verify literal path bytes, case and Unicode distinctions, safe traversal,
 link and mount alias handling, file types, lock and rename semantics,
-exclusive creation, error handling and applicable durability and
+exclusive creation, error handling, delivery and
 cleanup semantics on the actual storage. Capacity estimates are optional. Preflight the complete intended namespace there under OC-017 and RC-006 with the qualified writer, including absent targets and initialized HEAD. Exclusive sequential creation still requires exact physical readback. VM shared
 folders may translate names, merge case variants, project links, cache
 writes or expose host-side changes. Prefer private guest storage. Reject
@@ -133,8 +133,7 @@ memory or guaranteed cleanup after arbitrary host failure. Exclusive
 destination control, source quiescence, stable checked inputs and isolation
 remain mandatory. Neither a VM nor free-space sampling establishes these.
 Protect incomplete artifacts from reuse and require a trustworthy AF-028
-completion channel. Persistent storage is necessary only for outputs whose
-contract requires retention, including the DR-051 report and detached signature. Qualify persistent write, synchronization, close, protected readback and failure semantics on the actual storage before designation.
+completion channel. Assume correctly functioning hardware and operating-system services. Assurance ends at successful generation, independent public checking and protected delivery of the DR-051 evidence. Check actual output, including reported write, flush, close, resource and transport failures. No power-loss recovery, hardware or OS failure tolerance, transactional durability, forced storage synchronization or post-delivery preservation guarantee is required. A missing or inconsistent handoff confers no success.
 
 Transfer a quiescent source with byte-preserving names, contents and
 relevant relationships. Independently compare physical inventories,
