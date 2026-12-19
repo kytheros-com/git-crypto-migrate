@@ -171,6 +171,10 @@ to obtain admission.
 
 These are the initial external open-source Linux provider families under DR-044. Require a provider only at a stage performing its operation, including applicable probes. Qualify the actual transitive closure including any helpers, IPC, configuration and stores. Disable implicit agent use, discovery and network services. Reject an interface requiring unauthorized effects. Repository configuration, user defaults and inherited sockets cannot select providers or modify anchors or authority. No separate signature primitive implementation is required. DR-047 permits only the qualified OpenSSH generation path initially. Neither GnuPG interface may serve as a signing fallback. Keep Git serialization and artifact canonicalization outside provider adapters.
 
+Qualify the [OC-024 branches](git-object-codecs.md#closed-signature-grammar) independently. Provision only the applicable RC-009 provider closure, including DSA when required. A qualified unavailable historical operation has no universal installation requirement. No Node.js, embedded OpenSSL, general ASN.1 implementation, obsolete provider suite or experimental composite build is a production prerequisite. A qualified schema-specific decoder may enforce the CMS subset.
+
+Document separate checked bounds for physical lines and folds, unfolded bytes, decoded packets and envelopes, certificates and other public material, native frames, nested lengths and depth, occurrence counts, temporary storage and each provider channel. Include aggregate work and output expansion. Check arithmetic before allocation, slicing or conversion. Stream or spool safely under DR-050. Require exact end conditions even at the limit. Never truncate into success. Size profiles must consider the demonstrated 16,802-byte armor and potentially larger composites. Neither classical sizes nor experiment budgets fix production maxima. Apply DR-038 and AF-028 without extending DR-051.
+
 ### 5. Development and experimental dependencies
 
 The Python fixture programs, pinned Ubuntu installation, fixed paths,

@@ -10,6 +10,7 @@ Execution requires digitally signed authorization of the exact validated plan. C
 
 The migration authority accepts a contemporary baseline without establishing retroactive historical authenticity. Retain the original repository and public evidence for future historical signature checks.
 
+- [Fifth amendment, closed object grammar and specification vectors](docs/requirements-amendment-5.md)
 - [Fourth amendment follow-up and authentication vectors](docs/requirements-amendment-4-follow-up.md)
 - [Fourth requirements amendment and vectors](docs/requirements-amendment-4.md)
 - [Third requirements amendment and change ledger](docs/requirements-amendment-3.md)
