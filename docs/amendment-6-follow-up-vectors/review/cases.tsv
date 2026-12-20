@@ -1,0 +1,34 @@
+name	source	expected	final
+dash	sha-1:a12b34c	P	PRESERVE
+space	SHA1: a12b34c	P	TRANSLATE
+long	SHA-256: a12b34c	P	TRANSLATE
+equals	SHA 1 = a12b34c	P	PRESERVE
+after	a12b34c (SHA-1)	P	PRESERVE
+both	sHa:a12b34c SHa	P	TRANSLATE
+embedded	shade a12b34c	P	PRESERVE
+embedded-right	a12b34c unshared	P	TRANSLATE
+left7	SHA.......a12b34c	P	TRANSLATE
+left8	SHA........a12b34c	AUTO	TRANSLATE
+right7	a12b34c.......SHA	P	TRANSLATE
+right8	a12b34c........SHA	AUTO	TRANSLATE
+adjacent-left	shaa12b34c	NONE	-
+adjacent-right	a12b34csha	NONE	-
+utf7	sha界界.a12b34c	P	PRESERVE
+utf8	sha界界..a12b34c	AUTO	TRANSLATE
+line	a12b34c\r\nShA	P	TRANSLATE
+opaque	sha\xffa12b34c	P	TRANSLATE
+fold-only	ſha a12b34c	AUTO	TRANSLATE
+excluded-left	SHA|a12b34c	AUTO	TRANSLATE
+excluded-right	a12b34c|sha	AUTO	TRANSLATE
+excluded-part	sh|a a12b34c	AUTO	TRANSLATE
+protected	SHA {a12b34c}	NONE	-
+protected-sha	{SHA} a12b34c	AUTO	TRANSLATE
+qualified	SHA @:a12b34c SHA	AUTO	TRANSLATE
+mismatch	SHA !:a12b34c	NONE	-
+failed-boundary	x@:a12b34c SHA	NONE	-
+decimal	sha 1234567	DP	PRESERVE
+qualified-decimal	@:1234567 SHA	AUTO	TRANSLATE
+ambiguous	b123456 sha	AP	TRANSLATE
+outside	SHA d123456	NONE	-
+absent	SHA 0123456	NONE	-
+blob	SHA a12b34c	BLOB	-

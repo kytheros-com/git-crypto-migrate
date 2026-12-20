@@ -12,7 +12,7 @@ The migration authority accepts a contemporary baseline without establishing ret
 
 ## Reviewing semantic references
 
-The [sixth amendment](docs/requirements-amendment-6.md) specifies review of original commit and tag messages. Choose the minimum prefix length before review (7 by default, up to 40 for SHA-1 or 64 for SHA-256). Raising it can hide short references. Review ambiguous matches and bare decimal abbreviations individually or in bulk. Check the original line and complete candidates. A unique prefix can still be a number or an ordinary word. Preserve any occurrence you do not want translated. Review dependency cycles and revalidate the revised plan before approval.
+The [sixth amendment](docs/requirements-amendment-6.md) specifies review of original commit and tag messages. Choose the minimum prefix length before review (7 by default, up to 40 for SHA-1 or 64 for SHA-256). Raising it can hide short references. Review ambiguous matches, bare decimal abbreviations and bare IDs with nearby SHA text individually or in bulk. The [proximity warning](docs/requirements-amendment-6-follow-up.md) includes SHA inside words up to seven bytes away on either side. A malformed qualification such as `SHA1: a12b34c` can leave an incorrect algorithm name if you translate only the digits. Review every applicable reason and explicitly preserve or translate each flagged occurrence before approval. Check the original line and complete candidates. A unique prefix can still be a number or an ordinary word. Preserve any occurrence you do not want translated. Review dependency cycles and revalidate the revised plan before approval.
 
 Translations use full lowercase destination IDs, with the destination algorithm for qualified expressions. A malformed prefix may remain beside a translated bare ID. Blobs are never edited. Findings identify the original blob and byte ranges, even for shared or pathless objects. Only complete NUL-free UTF-8 blobs are scanned. The [LFS subset](docs/git-object-codecs.md#git-lfs-pointer-subset) excludes recognized external content IDs. No content is fetched. No findings does not guarantee that references still work.
 
@@ -20,6 +20,7 @@ Archive the original repository, artifacts, signatures and relevant public verif
 
 ## Specifications
 
+- [Sixth amendment follow-up and SHA review vectors](docs/requirements-amendment-6-follow-up.md)
 - [Sixth amendment and semantic vectors](docs/requirements-amendment-6.md)
 - [Fifth amendment, closed object grammar and specification vectors](docs/requirements-amendment-5.md)
 - [Fourth amendment follow-up and authentication vectors](docs/requirements-amendment-4-follow-up.md)
