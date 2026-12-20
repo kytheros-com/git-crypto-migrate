@@ -1,0 +1,10 @@
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"7","offset":"0"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:a12b34c000000000000000000000000000000000"}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"7","offset":"15"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:a12b34c000000000000000000000000000000000"}
+{"action":"PRESERVE","occurrence":{"field":"message","range":{"length":"7","offset":"25"},"source":"sha1:8888888888888888888888888888888888888888"}}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"7","offset":"35"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:1234567222222222222222222222222222222222"}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"7","offset":"50"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:1234567222222222222222222222222222222222"}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"40","offset":"60"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:9999999999999999999999999999999999999999"}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"7","offset":"103"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:b123456333333333333333333333333333333333"}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"7","offset":"113"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:c123456666666666666666666666666666666666"}
+{"action":"TRANSLATE","occurrence":{"field":"message","range":{"length":"40","offset":"123"},"source":"sha1:8888888888888888888888888888888888888888"},"target":"sha1:a12b34c000000000000000000000000000000000"}
+{"action":"PRESERVE","occurrence":{"field":"message","range":{"length":"40","offset":"166"},"source":"sha1:8888888888888888888888888888888888888888"}}
