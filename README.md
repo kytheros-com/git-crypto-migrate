@@ -32,6 +32,8 @@ Archive the original repository, artifacts, signatures and relevant public verif
 
 [Software architecture, Part I](docs/software-architecture.md) explains how construction and assurance independently derive evidence, which primitives they share and when a caller may rely on a result.
 
+[Software architecture, Part II](docs/software-architecture-part-2.md) defines package and authority boundaries, typing and diagnostic contracts, and reviews how archived evidence could identify a diagnostic catalog.
+
 ## Specifications
 
 - [Amendment 7 — execution assurance and read-only validation](docs/requirements-amendment-7.md)
