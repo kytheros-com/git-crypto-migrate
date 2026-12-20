@@ -6,6 +6,12 @@ and [artifact contract](artifact-formats.md#independent-verification-report)
 are normative. No existing identifier or mandatory transformation criterion
 was removed.
 
+## Amendment 7 scope
+
+The [decision ledger](requirements-amendment-7.md) updates the assumptions of this review. The soundness implication presupposes trustworthy execution and correct qualified dependencies, operator-controlled isolation, access and quiescence. Unknown flaws exploited by hostile data can invalidate those premises for both migration and verification. A VM may help containment but cannot restore a compromised verifier. Targeted interface controls and detection of violations remain mandatory. Comprehensive independent observation is outside Q and E. Below, containment and isolation refer to specific retained controls. Earlier version numbers describe historical changes.
+
+Read-only validation and operator-controlled revision are E obligations tested under Q. Final artifacts cannot prove the absence of transient writes or forbidden access. VR-019-01 independently rederives validity, bindings and approval with public evidence. No T row, acceptance predicate or completion condition is removed.
+
 ## Relaxations and delegation
 
 | Prior provision | Exact change and remaining safeguard |
@@ -62,7 +68,7 @@ Retain separate derivations where a shared omission could escape detection.
 Specify the policy extension registry and supplemental role encodings,
 CLI status mapping, channel integrity and completion indication, persistence
 requirements for selected outputs, operational defaults and any required
-termination controls before implementation. Establish the trusted host,
+termination controls before integrating the corresponding subsystem. Establish the trusted host,
 cryptographic and consistent-input assumptions for each supported profile.
 Qualify the implication from actual checks to the mathematical proposition,
 including historical evidence contracts. Prioritize stale-result and

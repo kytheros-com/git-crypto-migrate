@@ -14,8 +14,15 @@ Trust the operating system and execution host, including the applicable
 virtualization and storage boundary, to enforce the declared controls.
 Treat repositories and all source-controlled metadata as hostile data.
 Host compromise and a malicious hypervisor are outside this initial
-model. Host trust does not waive dependency identity, isolation,
-independent verification or hostile-input checks.
+model. Assume correct operation of dependencies within qualified interfaces.
+Operators control environmental isolation and access to repositories,
+credentials, evidence and sensitive resources. Recommend a dedicated,
+tightly controlled Linux x86-64 VM to limit exposure and competing
+writers. Virtualization remains optional. Malicious input exploiting an
+unknown dependency or host flaw can compromise migration and verification
+inside that boundary. This accepted risk precludes an unconditional
+containment claim. Host trust leaves dependency identity, controlled
+interfaces, independent verification and hostile-input checks mandatory.
 
 Repository origin is independent of execution platform. Establish a
 supported, accurate capture before relying on a repository from any
@@ -28,8 +35,7 @@ Prefer ordinary unprivileged operation and engineer for network-independent
 operation with locally provisioned dependencies, evidence and trust
 material. The prohibitions on implicit retrieval, remote access in probes
 and source-provided execution remain binding. Failure to establish a
-mandatory capability blocks the affected stage. No fallback to weaker
-isolation is authorized.
+mandatory capability blocks the affected stage. Never bypass required controls.
 
 This decision supplements the [design](design-requirements.md),
 [capability gates](runtime-capability-requirements.md), [codecs](git-object-codecs.md)
@@ -38,9 +44,9 @@ and proposals below describe engineering work and grant no qualification.
 
 ## Reference installation and observed configuration
 
-For reproduction use the existing Ubuntu development VM, its system
-Python, installed Git, loader and libraries, libseccomp and private local
-temporary storage. Run the [RCT-011 recipe](../experiments/git-experiments/#defensive-execution-isolation)
+The historical Ubuntu development VM used system Python, installed Git,
+loader and libraries, libseccomp and private local temporary storage
+for the earlier [RCT-011 recipe](../experiments/git-experiments/#defensive-execution-isolation)
 without elevation. These are facts from the [committed isolation report](../experiments/git-experiments/results/ubuntu-24.04.5-dev-vm-x86_64-git-2.43.0-execution-isolation.json)
 at fed143a.
 
@@ -67,6 +73,10 @@ the actual executable and relevant environment at each applicable stage
 under RC-001–005. Changed bindings invalidate previous measurements.
 Neither a VM, container, distribution name nor kernel version establishes
 effective controls. The reference run rejected application admission.
+Its partial controls and incomplete attempt observation remain historical
+limitations. [Amendment 7](requirements-amendment-7.md) retires that
+observation objective. The result remains a rejection and grants no
+qualification for storage, bounds or the revised probes.
 
 ## Preliminary dependency inventory
 
@@ -76,7 +86,6 @@ effective controls. The reference run rejected application admission.
 | --- | --- | --- | --- |
 | Python with standard library | All stages. Byte parsing, native hashing and framing, bounded file and subprocess I/O, orchestration and evidence. | DR-001 specifies Python. Prefer hashlib, zlib, struct, json, os, resource and selectors where adequate. No extra Python package proposed. Git cannot provide independent checks of its own output. | Bind interpreter and modules, byte and path fidelity, hash provider and policy, canonical encoding, memory and cleanup bounds, error paths and verifier independence. |
 | Git plumbing | Planning, validation, construction, independent transformation verification and any stage using repository access. Both AF-031 authentication objectives require actual Git access. Format checks, physical object access, literal storage and qualified ref operations. | DR-002, DR-024, OC-001, OC-017 and RC-007–008 require plumbing. Python can independently inspect bytes but cannot replace these obligations. Some supplementary commands can be omitted. | Bind executable, loader, libraries and configuration to actual use. Qualify exact commands, formats, backend, operation limits, physical completeness, side effects and readbacks including OC-018. |
-| libseccomp via standard-library ctypes, candidate Linux adapter | Install child syscall policy before external tools in each invoking stage. | The assurance property is required by DR-005 and RC-004. This library is an experimental implementation choice. Python has no equivalent high-level standard API. A separately reviewed kernel interface could replace it only with equivalent architecture handling and tested enforcement. | Bind actual library and ABI, syscall and compatibility coverage, failure handling and interaction with existing filters. Qualify observation separately. Handwritten filters would add review costs. |
 
 ### 2. Transitive runtime dependencies
 
@@ -91,19 +100,17 @@ review if called directly.
 
 ### 3. Kernel and filesystem capabilities
 
-Require enforceable read and write separation, process and executable
-control, network and descriptor confinement, independent observation of
-prohibited attempts and evidence loss, DR-038 safety bounds and RC-005
-supervision of termination and cleanup. Qualify the actual controls relied
-upon, including fail-closed handling of lost control. The reference adapter uses Linux
-[Landlock](https://docs.kernel.org/userspace-api/landlock.html),
-[seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html),
-process groups, wait status and rlimits. Its x86-64 syscall numbers and
-rights masks belong to this adapter. Probe the actual ABI and effective
-policy. Equivalent implementations require separate qualification.
-Incomplete observation, startup and teardown deadlines and any
-required aggregate bounds remain open. Do not require a particular tracing
-utility or permission to create namespaces on the strength of this VM.
+Require enforceable read and write separation for utility-managed inputs,
+outputs and views, controlled process launch and descriptors, explicit
+tool and environment selection, disabled implicit retrieval and remote
+transports, DR-038 bounds and RC-005 supervision of termination and cleanup.
+Qualify the controls actually relied upon. Reject unsafe settings,
+detected violations or loss of a required control. RCT-011 and RCT-012
+require targeted tests and complete evidence of required responses.
+No comprehensive OS sandbox, Landlock, seccomp, libseccomp, syscall
+tracing, namespace facility or independent proof of network isolation or
+all attempted accesses is required. Their absence alone cannot block
+admission. Optional defenses confer no waiver or universal negative claim.
 
 Verify literal path bytes, case and Unicode distinctions, safe traversal,
 link and mount alias handling, file types, lock and rename semantics,
@@ -130,7 +137,7 @@ No new platform or dependency is required.
 The host may schedule, deny allocations, impose quotas or terminate work.
 Require no exclusive host, dedicated filesystem, delegated cgroup, reserved
 memory or guaranteed cleanup after arbitrary host failure. Exclusive
-destination control, source quiescence, stable checked inputs and isolation
+destination control, source quiescence, stable checked inputs and protected evidence
 remain mandatory. Neither a VM nor free-space sampling establishes these.
 Protect incomplete artifacts from reuse and require a trustworthy AF-028
 completion channel. Assume correctly functioning hardware and operating-system services. Assurance ends at successful generation, independent public checking and protected delivery of the DR-051 evidence. Check actual output, including reported write, flush, close, resource and transport failures. No power-loss recovery, hardware or OS failure tolerance, transactional durability, forced storage synchronization or post-delivery preservation guarantee is required. A missing or inconsistent handoff confers no success.

@@ -10,6 +10,16 @@ Execution requires digitally signed authorization of the exact validated plan. C
 
 The migration authority accepts a contemporary baseline without establishing retroactive historical authenticity. Retain the original repository and public evidence for future historical signature checks.
 
+## Preparing a migration
+
+Use a dedicated, tightly controlled Linux x86-64 VM where practical. A VM helps restrict access and keep other writers away from the source. Physical Linux x86-64 hosts remain eligible. Keep an independently protected original repository including unreachable objects and administrative evidence. A clone can lose these. Stop writers, maintenance and synchronization from ingestion through the publicly checked signed assertion or termination. Keep the destination exclusive. Control the host, network, evidence, accounts, signing credentials and trust inputs. Give verification only public evidence and no signing access.
+
+The utility relies on a trustworthy environment and correctly operating qualified dependencies. A deliberately malicious repository could exploit an unknown flaw in Git, a provider, Python or the OS despite defensive controls. The initial release accepts this residual risk. It supplies no comprehensive sandbox or proof that every attempted access was detected. Even an isolated VM cannot establish transformation correctness after compromise. The verifier itself may be compromised. Keep containment separate from independent verification.
+
+## Revising a plan
+
+VALIDATE reads the submitted plan and collections without changing them. It checks your decisions and reports problems separately. Review the cause, evidence and suggested next steps. If evidence is missing or an operation failed, address that condition before retrying. To change a choice or scope, explicitly request a PLAN revision or use the supported editing workflow, regenerate affected evidence through PLAN and resubmit the new revision. Never carry forward an earlier VALID result or approval after a bound change. A suggestion grants no authority. Require fresh validation and signed authorization before execution.
+
 ## Reviewing semantic references
 
 The [sixth amendment](docs/requirements-amendment-6.md) specifies review of original commit and tag messages. Choose the minimum prefix length before review (7 by default, up to 40 for SHA-1 or 64 for SHA-256). Raising it can hide short references. Review ambiguous matches, bare decimal abbreviations and bare IDs with nearby SHA text individually or in bulk. The [proximity warning](docs/requirements-amendment-6-follow-up.md) includes SHA inside words up to seven bytes away on either side. A malformed qualification such as `SHA1: a12b34c` can leave an incorrect algorithm name if you translate only the digits. Review every applicable reason and explicitly preserve or translate each flagged occurrence before approval. Check the original line and complete candidates. A unique prefix can still be a number or an ordinary word. Preserve any occurrence you do not want translated. Review dependency cycles and revalidate the revised plan before approval.
@@ -20,6 +30,8 @@ Archive the original repository, artifacts, signatures and relevant public verif
 
 ## Specifications
 
+- [Amendment 7 — execution assurance and read-only validation](docs/requirements-amendment-7.md)
+- [Implementation and release gates](docs/design-requirements.md#implementation-and-release-gates). Deterministic core development may begin after amendment review. Production use remains gated.
 - [Sixth amendment follow-up and SHA review vectors](docs/requirements-amendment-6-follow-up.md)
 - [Sixth amendment and semantic vectors](docs/requirements-amendment-6.md)
 - [Fifth amendment, closed object grammar and specification vectors](docs/requirements-amendment-5.md)
