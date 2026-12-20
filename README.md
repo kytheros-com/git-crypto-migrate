@@ -28,6 +28,10 @@ Translations use full lowercase destination IDs, with the destination algorithm 
 
 Archive the original repository, artifacts, signatures and relevant public verification material securely. Source-dependent review and remediation need the original and applicable evidence. Later repository authentication alone cannot repeat those checks.
 
+## Implementation design
+
+[Software architecture, Part I](docs/software-architecture.md) explains how construction and assurance independently derive evidence, which primitives they share and when a caller may rely on a result.
+
 ## Specifications
 
 - [Amendment 7 — execution assurance and read-only validation](docs/requirements-amendment-7.md)
