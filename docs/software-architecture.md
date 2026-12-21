@@ -256,3 +256,5 @@ Read the following as selected anchors into the current [design requirements](de
 No substantive incompatibility was identified with the current clauses. Kahn elimination requires the additional SCC analysis described above on stalled runs. Shared JSON facilities require independent qualification and schema interpretation. Provider preferences remain subordinate to actual profile support. None of these decisions establishes release readiness.
 
 Reserve Python package and module hierarchy, detailed internal interfaces, dependency injection, concurrency and parallelism, intermediate storage and indexing architecture, persistent caching and recovery, detailed testing infrastructure, development dependencies and implementation milestones for subsequent owner review. Initial sequential evaluation and the selected lookup algorithms leave those choices open. The [implementation and release gates](design-requirements.md#implementation-and-release-gates) continue to apply.
+
+[Part IV](software-architecture-part-4.md) records the subsequent tooling and testing decisions and proposes an implementation sequence.

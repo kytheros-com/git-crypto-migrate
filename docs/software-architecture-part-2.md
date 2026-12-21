@@ -240,3 +240,5 @@ No direct incompatibility was identified for the approved implementation decisio
 ## Deferred decisions
 
 Detailed internal module hierarchy beyond the named composition modules, exact function and protocol signatures, static checker and configuration, development tooling and dependencies remain open. Defer resource accounting and management design, streaming details, intermediate storage, persistent caching and recovery, concurrency and parallelism, detailed testing infrastructure, catalog encoding and generation tools, implementation milestones and sequencing. Existing resource, deterministic computation, initial sequential evaluation, independence and release constraints continue to apply.
+
+[Part IV](software-architecture-part-4.md) records the subsequent tooling and testing decisions and proposes an implementation sequence.

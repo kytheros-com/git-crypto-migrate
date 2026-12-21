@@ -157,3 +157,5 @@ Use passing counterparts, isolated changes and independently expected reasons un
 Before subsystem integration, define the resource contracts for each bounded producer and consumer, including where aggregate bounds are checked and how outstanding work is counted on failure. Specify ownership transfer across operation boundaries, required teardown versus optional reclamation, and how a retry establishes continuity after losing an outer handoff. These details need owner review under the [implementation and release gates](design-requirements.md#implementation-and-release-gates).
 
 Defer detailed layouts, streaming and supervision mechanisms, numeric resource defaults, hardware guidance pending measurements, catalog encoding and tooling, development dependencies, testing infrastructure and implementation sequencing. Existing limits, profiles and qualification obligations remain in force.
+
+[Part IV](software-architecture-part-4.md) records the subsequent tooling and testing decisions and proposes an implementation sequence.

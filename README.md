@@ -36,6 +36,8 @@ Archive the original repository, artifacts, signatures and relevant public verif
 
 [Software architecture, Part III](docs/software-architecture-part-3.md) describes resource accounting, storage ownership, cleanup and restart after failure. It also records the v1 diagnostic catalog decision.
 
+[Software architecture, Part IV](docs/software-architecture-part-4.md) sets development and qualification gates and proposes an assurance-first implementation roadmap.
+
 ## Specifications
 
 - [Amendment 7 — execution assurance and read-only validation](docs/requirements-amendment-7.md)
