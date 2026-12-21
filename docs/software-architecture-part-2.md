@@ -168,7 +168,7 @@ Require automated qualification of catalog coverage, correspondence of active de
 
 Preserve a published snapshot for each release and compare against historical catalogs, including retired entries. Distinguish additions, compatible prose improvements, permitted additive evidence, incompatible schema changes, semantic changes, retirement and prohibited reuse. Check closed-schema and version rules even for a proposed optional field. Require human review whenever automation cannot establish semantic equivalence. Retain old definitions to interpret archived evidence.
 
-Identify each published catalog by a human-readable version and cryptographic digest of its specified canonical machine-readable representation. Distribute it with the corresponding release. Recommend archiving that snapshot with protected migration evidence for offline interpretation without the original installation, repository or website. Encoding, tooling and authentication of applicability remain open.
+Identify each published catalog by a human-readable version and cryptographic digest of its specified canonical machine-readable representation. Distribute it with the corresponding release. Recommend archiving that snapshot with protected migration evidence for offline interpretation without the original installation, repository or website. See the [v1 catalog decision](software-architecture-part-3.md#diagnostic-catalog-disposition) for digest publication and deferred authentication. Encoding and tooling remain open.
 
 ## Specification review of catalog authentication
 
@@ -224,7 +224,7 @@ Changing a serialized message, nature, ordering or evidence changes the collecti
 
 Decide whether the goal is offline descriptive reference, authenticated definitions for selected evidence, or independent identification for every stage including failures. For authenticated coverage, review a versioned policy dependency for stages with an existing trusted path. Specify how to distinguish original and later releases, authenticate the expected digest, handle missing definitions and separate stable semantics from editorial changes. Consider the costs of binding every prose revision before selecting the committed representation.
 
-For outputs lacking a signed parent, separately consider whether release provenance and archival practice suffice. If identity must be recoverable from DR-053 inputs alone, review that requirement explicitly against the fixed report and reliance contract. Do not add a required input to repository authentication. These options await owner disposition.
+For outputs lacking a signed parent, separately consider whether release provenance and archival practice suffice. If identity must be recoverable from DR-053 inputs alone, review that requirement explicitly against the fixed report and reliance contract. Do not add a required input to repository authentication. The owner deferred additional bindings for v1.
 
 ## Consistency and traceability
 
@@ -235,7 +235,7 @@ For outputs lacking a signed parent, separately consider whether release provena
 | Explicit alternatives and delivery | DR-038, DR-041, DR-050–053, AF-019, AF-023, AF-028, [VR-025](verification-requirements.md#positive-completion), VR-026 | [Evaluation and reliance](software-architecture.md#evaluation-and-reliance) |
 | Diagnostic identity, evidence and ordering | DR-029–031, DR-045, AF-009, AF-014, AF-021, AF-030, [VR-018](verification-requirements.md#vr-018-reports-and-interfaces), VT-054, VT-066 | [Facts and policy](software-architecture.md#facts-policy-and-authorization) |
 
-No direct incompatibility was identified for the approved implementation decisions within these limits. The catalog authentication gap remains open. Treating a shared catalog as a decision engine, requiring an extra authentication input or depending on signing modules for public checks would conflict with existing boundaries. Static checks cannot establish semantic independence, deep immutability or continuing authority. Qualify behavior and production composition independently, including wrong-capability injection, alias mutation, exception paths, reordered observations, mandatory warnings and failed protected delivery.
+No direct incompatibility was identified for the approved implementation decisions within these limits. The v1 decision retains the authentication limits described above. Treating a shared catalog as a decision engine, requiring an extra authentication input or depending on signing modules for public checks would conflict with existing boundaries. Static checks cannot establish semantic independence, deep immutability or continuing authority. Qualify behavior and production composition independently, including wrong-capability injection, alias mutation, exception paths, reordered observations, mandatory warnings and failed protected delivery.
 
 ## Deferred decisions
 
