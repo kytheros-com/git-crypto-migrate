@@ -1,0 +1,15 @@
+/.venv/
+/.venv-rebuild/
+__pycache__/
+/.mypy_cache/
+/.ruff_cache/
+/.pytest_cache/
+/.hypothesis/
+/.coverage
+/.coverage.*.[0-9]*.*
+/coverage.json
+/coverage.xml
+/htmlcov/
+/coverage/gremlins/
+/build/
+/dist/

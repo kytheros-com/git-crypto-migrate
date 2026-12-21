@@ -38,6 +38,8 @@ Archive the original repository, artifacts, signatures and relevant public verif
 
 [Software architecture, Part IV](docs/software-architecture-part-4.md) sets development and qualification gates and proposes an assurance-first implementation roadmap.
 
+[Offline development environment](docs/development.md) describes the reviewed wheel snapshot and local reconstruction procedure.
+
 ## Specifications
 
 - [Amendment 7 — execution assurance and read-only validation](docs/requirements-amendment-7.md)
