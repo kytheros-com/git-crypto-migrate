@@ -72,3 +72,6 @@ source_dirs = ["src/git_crypto_migrate"]
 
 [tool.coverage.report]
 show_missing = true
+
+[tool.pytest-gremlins]
+cache = false

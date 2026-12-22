@@ -88,11 +88,6 @@ case. Repeat the advisory review at update time.
 
 ## Outstanding qualification work
 
-- pytest-gremlins 1.17.1 remains conditional. A timeout and fixture setup error
-  produced a 100% score without assertions. Exit zero also occurred with all
-  mutants errored. Require independent population reconciliation, exclusion
-  records, evidence of the responsible assertion and durable source and edit
-  identities. Keep caching disabled for qualification.
 - During the CPython build tests a 114-character temporary path exceeded the
   108-byte Unix socket limit. Multiprocessing selected a fallback location,
   affecting permission tests. Short private paths resolved the failures. Inspect
@@ -313,6 +308,100 @@ dependencies or ineffective logic and record consequential exceptions.
 See [Part IV](software-architecture-part-4.md#coverage-acceptance) and the
 [measured examples](phase-0b-4-results.md).
 
+## Optional mutation experiments
+
+Use pytest-gremlins opportunistically on small deterministic subjects,
+especially mathematical boundaries and consequential decisions. No score,
+execution, engine qualification or exhaustive survivor review is required
+for development or release. Mandatory vectors, negative tests, fault injection,
+independent derivation and structural coverage still apply. See
+[Part IV](software-architecture-part-4.md#mutation-analysis).
+
+From the checkout root run this example in Bash. It uses a private working
+tree, the repository launcher and its accepted interpreter. Only the explicit
+mutation command loads gremlins. The ordinary replay deliberately fails at
+256. All edits and generated reports stay in the disposable tree.
+
+```bash
+(
+    set -eu
+    umask 077
+    repo=$PWD
+    work=$(mktemp -d /tmp/gcm-mut.XXXXXXXX)
+    echo "$work"
+    cd "$work"
+    mkdir -p src/git_crypto_migrate tests
+    cp "$repo/pyproject.toml" .
+    cp "$repo/tests/conftest.py" tests/
+    touch src/git_crypto_migrate/__init__.py
+    target=src/git_crypto_migrate/octet.py
+    cat > "$target" <<'PY'
+def accepts(n: int) -> bool:
+    if n < 0:
+        return False
+    if n >= 256:
+        return False
+    return True
+PY
+    cat > tests/test_octet.py <<'PY'
+from git_crypto_migrate.octet import accepts
+
+def test_sparse():
+    assert accepts(-1) is False
+    assert accepts(1) is True
+    assert accepts(257) is False
+
+def test_edges():
+    assert accepts(0) is True
+    assert accepts(255) is True
+    assert accepts(256) is False
+PY
+    sh "$repo/scripts/test.sh" -q tests/test_octet.py
+    timeout -k 5s 90s sh "$repo/scripts/test.sh" -p pytest_gremlins.plugin \
+        --gremlins --gremlin-no-coverage-filter --gremlin-coverage-timeout=15 \
+        --gremlin-mutant-timeout=10 --gremlin-report=console,json \
+        --gremlin-operators=comparison --gremlin-targets="$target" \
+        tests/test_octet.py::test_sparse
+    cat coverage/gremlins/gremlins.json
+    sed -i 's/n >= 256/n > 256/' "$target"
+    sh "$repo/scripts/test.sh" -q tests/test_octet.py
+)
+```
+
+For the improved experiment start fresh and replace the sparse node ID with
+`tests/test_octet.py`. For actual work copy reviewed source and tests with
+their required local dependencies into a new private tree. Avoid links back
+to originals. Select a small source file with `--gremlin-targets`, one
+operator such as `comparison`, `return` or `arithmetic`, and relevant pytest
+paths or node IDs. Use trusted deterministic tests without live authority.
+The temporary tree is not a sandbox.
+
+Caching is off in the project configuration. The plugin can pre-scan coverage
+and uses subprocesses with instrumented imports. Disabling coverage filtering
+selects the collected tests for each edit. The plugin's data cannot supply
+ordinary coverage evidence. Preserve interesting JSON results before another
+run overwrites them. After review, enter only the printed directory to remove
+the example, including reports and child caches.
+
+```bash
+read -r -p 'Disposable mutation directory: ' work
+if [[ $work =~ ^/tmp/gcm-mut\.[[:alnum:]]{8}$ ]]; then
+    rm -rf -- "$work"
+fi
+```
+
+Inspect the edit, selected tests and outcome. Replay consequential changes
+on a copy to check the responsible assertion. Investigate interesting
+survivors where practical. A survivor can be inconsequential or reveal a
+missing case or weak expectation. Correct genuine defects and substantive
+test gaps. No general equivalence analysis is required.
+
+Phase 0A observed a 100% score with a timeout and fixture setup error
+without assertions, and exit zero with all mutants errored. Treat scores
+and labels as leads only. Give no credit for timeouts, fixture or collection
+failures, infrastructure errors, unexplained results or process success
+alone. See the [Phase 0B.5 findings](phase-0b-5-results.md).
+
 ## Phase 0B.1 checkout checks
 
 Run the dependency checker separately. The unittest commands remain available
@@ -404,6 +493,6 @@ operations must never decide scope, policy or acceptance. Review actual loading,
 configuration, privileges and effects, including Part III resource lifetimes.
 Exercise all five VERIFY objectives through library and CLI with writing and
 generation physically absent, including failure paths, before claiming stripped
-distribution qualification. Later work includes real-subject coverage review, mutation
-configuration and applicable gate evidence under Part IV. See the
+distribution qualification. Later work includes real-subject coverage review
+and applicable gate evidence under Part IV. See the
 [Phase 0B.1 report](phase-0b-1-results.md).

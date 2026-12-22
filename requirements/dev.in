@@ -4,5 +4,5 @@ ruff==0.17.8
 pytest==9.2.0
 hypothesis==6.177.1
 coverage==7.18.0
-# Conditional on qualification. See docs/development.md.
+# Optional experiments only. See docs/development.md.
 pytest-gremlins==1.17.1

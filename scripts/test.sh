@@ -1,5 +1,6 @@
 #!/bin/sh
-# Run from the checkout root. Clear inherited startup controls before Python runs.
+# Allow a disposable working copy to use the same controlled interpreter.
+python="$(dirname "$0")/../.venv/bin/python"
 set -eu
 umask 077
 scratch=$(mktemp -d /tmp/gcm.XXXXXXXX)
@@ -9,7 +10,7 @@ run_module() {
     env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 HOME="$scratch" TMPDIR="$scratch" \
         PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HYPOTHESIS_NO_PLUGINS=1 \
         HYPOTHESIS_STORAGE_DIRECTORY="$scratch/hypothesis" \
-        .venv/bin/python -IB -m "$@"
+        "$python" -IB -m "$@"
 }
 
 if [ "${1-}" != --coverage ]; then
