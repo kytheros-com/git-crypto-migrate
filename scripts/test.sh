@@ -27,6 +27,10 @@ fi
 mkdir -p coverage/runs
 out=$(mktemp -d coverage/runs/run.XXXXXXXX)
 echo "Coverage directory: $out"
+if [ "${1-}" = --record-dir ]; then
+    (set -C; printf "%s\n" "$out" > "$2")
+    shift 2
+fi
 
 run_coverage() {
     command_name=$1

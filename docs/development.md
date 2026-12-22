@@ -7,6 +7,55 @@ The lock covers 16 distributions with one accepted artifact per version.
 Keep them out of the library, CLI and verifier runtime requirements.
 [Part IV](software-architecture-part-4.md) governs qualification.
 
+## Developer quick start
+
+From the repository root with the accepted `.venv`, run either command.
+
+```bash
+sh scripts/check.sh level1
+sh scripts/check.sh level2
+```
+
+- **Level 1** is the routine edit and test cycle. It checks the local
+  interpreter and required tool versions, architectural dependencies,
+  production and development mypy, Ruff lint and format, then runs the full
+  pytest population once under coverage with the Level 1 Hypothesis profile.
+  It checks coverage status, branch mode, files and raw totals.
+- **Level 2** is the comprehensive run. It substitutes the Level 2 profile,
+  then adds all three offline amendment checks, pip consistency and local
+  documentation checks. The same discovery includes integration, negative,
+  separation and fault-injection tests as they are added. Review scope and
+  coverage under [Part IV](software-architecture-part-4.md#coverage-acceptance).
+  [Mutation experiments](#optional-mutation-experiments) are separate and optional.
+
+Use `sh scripts/check.sh --help` for usage. The runner prints diagnostics,
+stage exits, the fresh `coverage/runs/` directory and approximate elapsed
+time. Independent checks continue after failures. Any failed or incomplete
+mandatory check makes the run fail. Inspect the first failing stage, warnings,
+pytest summary, `run.status`, `report.status` and `coverage.json`. A failed
+test run yields diagnostic reports only. Exit zero covers applicable automated
+checks only. Review exclusions, skipped work and mathematical obligations
+separately.
+
+The opening Git status describes the files checked, including untracked
+development files. The first column indicates index changes, the second
+working tree changes, and `??` untracked files. Checks read files directly from the working tree.
+Keep it quiescent. A dirty run describes development
+against the named HEAD and cannot establish results for that commit.
+
+**Before pushing**, use the controlled Linux VM to check the exact proposed
+commit in a clean checkout. Verify HEAD and status before and after. Run
+Level 2 for the cumulative automated checks and complete all applicable
+Level 1 and Level 2 reviews and additional selections for that revision.
+Include both construction and assurance consumers of changed shared
+primitives when implemented. Preserve the output, selections, revision,
+configuration and relevant reports. Investigate failures and rerun affected
+checks on the revision actually proposed for publication.
+
+See [static checks](#static-checks), [pytest selection](#running-tests),
+[coverage review](#coverage-measurement) and [checkout checks](#phase-0b1-checkout-checks)
+for diagnosis. The [Phase 0 review](phase-0b-6-results.md) lists deferred work.
+
 ## Reconstruct from the local snapshot
 
 Use a controlled checkout with no competing writers. Review the script and
@@ -269,7 +318,11 @@ An arc identifies a source and destination. Terminal BrPart alone cannot
 count all missing destinations. Investigate missing files and unexplained
 zero counts. Branchless code can have zero branches. The docstring-only
 scaffold currently generates a no-data warning and a vacuous 100% display.
-It earns no production credit.
+It earns no production credit. The integrated review accepts empty execution
+only for the 13 docstring-only initializers. With the first implementation,
+retire that exception in `scripts/check-coverage.py` and replace
+`Layout.test_inert_scaffold` with focused initializer and layout checks.
+Review and enforce the new subject's applicable coverage requirements then.
 
 Require zero missing statements and zero missing branch destinations for
 deterministic mathematical code, shared primitives, mathematical types and
@@ -401,6 +454,29 @@ without assertions, and exit zero with all mutants errored. Treat scores
 and labels as leads only. Give no credit for timeouts, fixture or collection
 failures, infrastructure errors, unexplained results or process success
 alone. See the [Phase 0B.5 findings](phase-0b-5-results.md).
+
+## Level 2 diagnostics
+
+The integrated runner starts tools with a minimal environment and private
+scratch storage. For individual Python commands clear inherited coverage
+startup inputs first. Run the following commands separately to diagnose
+the additional Level 2 stages.
+
+```bash
+unset COVERAGE_PROCESS_START COVERAGE_PROCESS_CONFIG
+.venv/bin/python -IB docs/amendment-6-vectors/check.py
+.venv/bin/python -IB docs/amendment-6-follow-up-vectors/check.py
+.venv/bin/python -IB docs/amendment-7-vectors/check.py
+.venv/bin/python -IB -m pip --no-cache-dir check
+.venv/bin/python -IB scripts/check-docs.py
+```
+
+The local checker examines README and Markdown under `docs/` for balanced
+triple-backtick fences and simple inline file links, headings and explicit
+IDs. It does not contact external sites or validate every Markdown construct.
+Review semantic consistency separately. To repeat basic report checks on
+the unchanged checkout, set `run` to the printed directory and run
+`.venv/bin/python -IB scripts/check-coverage.py "$run"`.
 
 ## Phase 0B.1 checkout checks
 
