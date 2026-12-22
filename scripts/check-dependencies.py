@@ -42,6 +42,8 @@ def discover(src: Path) -> dict[str, Path]:
             file = directory / name
             if file.suffix != ".py":
                 continue
+            if not file.is_file():
+                raise ValueError(f"unsupported non-regular source {file}")
             parts = file.relative_to(src).with_suffix("").parts
             if parts[-1] == "__init__":
                 parts = parts[:-1]

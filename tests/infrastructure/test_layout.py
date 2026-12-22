@@ -1,12 +1,12 @@
 """Phase 0B.1 checkout and development interpreter controls."""
 
 import ast
-from importlib.machinery import PathFinder
-from pathlib import Path
 import sys
 import sysconfig
 import tomllib
 import unittest
+from importlib.machinery import PathFinder
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
@@ -36,4 +36,5 @@ class Layout(unittest.TestCase):
         self.assertNotIn(str(PACKAGE), sys.path)
         self.assertIsNone(PathFinder.find_spec("types", [str(SRC)]))
         spec = PathFinder.find_spec("git_crypto_migrate.types", [str(PACKAGE)])
+        assert spec is not None
         self.assertEqual(spec.origin, str(PACKAGE / "types/__init__.py"))

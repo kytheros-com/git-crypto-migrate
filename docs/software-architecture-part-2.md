@@ -116,7 +116,9 @@ Require explicit algorithms, authority and trust policies, objectives, repositor
 
 ### Static qualification
 
-Strict static checking is a mandatory development and release gate for production and test code. Annotate functions and methods. Prohibit implicit `Any`. Require explicit justification for each use of `Any`, `cast()` or a suppression. Contain incompletely typed interfaces in controlled adapters and validate external values before they enter the mathematical core. A cast cannot validate bytes. Production use requires no checker.
+Require strict mypy checking for release code under `src/git_crypto_migrate/`. Annotate functions and methods. Prohibit explicit and implicit `Any`. Review incompletely typed interfaces and validate external values before reliance. Justify each cast and diagnostic suppression locally, naming the specific diagnostic where applicable. Neither can bypass the prohibition on `Any` or replace runtime validation. Production execution requires no checker.
+
+For project tests and internal tools encourage annotations and use ordinary checking where practical. Both may use `Any` and assertions. Keep development instrumentation outside production dependencies and check the original production implementation strictly. See [Part IV](software-architecture-part-4.md#static-development-and-release-gates) for the gate boundaries.
 
 Maintain deliberately failing typing fixtures with expected rejection reasons and passing counterparts. Swap source and destination IDs, replace an ID with a digest, supply a parsed plan where authorization is required and exchange authority-specific capabilities where types distinguish them. Test that extending a closed alternative exposes incomplete consumers. Structural matches that cannot be distinguished statically require composition and behavioral checks.
 
@@ -239,6 +241,6 @@ No direct incompatibility was identified for the approved implementation decisio
 
 ## Deferred decisions
 
-Detailed internal module hierarchy beyond the named composition modules, exact function and protocol signatures, static checker and configuration, development tooling and dependencies remain open. Defer resource accounting and management design, streaming details, intermediate storage, persistent caching and recovery, concurrency and parallelism, detailed testing infrastructure, catalog encoding and generation tools, implementation milestones and sequencing. Existing resource, deterministic computation, initial sequential evaluation, independence and release constraints continue to apply.
+Detailed internal module hierarchy beyond the named composition modules, exact function and protocol signatures and future tooling revisions remain open. Defer resource accounting and management design, streaming details, intermediate storage, persistent caching and recovery, concurrency and parallelism, detailed testing infrastructure, catalog encoding and generation tools, implementation milestones and sequencing. Existing resource, deterministic computation, initial sequential evaluation, independence and release constraints continue to apply.
 
 [Part IV](software-architecture-part-4.md) records the subsequent tooling and testing decisions and proposes an implementation sequence.

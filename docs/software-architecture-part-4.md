@@ -30,36 +30,21 @@ A matching hash establishes equality with the expected content identifier. Estab
 
 ## Static development and release gates
 
+The owner accepts residual risk from defects in the selected development tools. Demonstrate the initial configuration on representative passing and failing examples, including ordinary and nested discovery. Repeat affected demonstrations after material configuration, layout or version changes. Use ordinary recursive discovery. No independent infrastructure for proving tool correctness or reconciling every routine static run is required.
+
+Investigate observed or suspected malfunctions and all warnings. Correct the issue, explicitly accept an understood warning with reasons, or record it as outstanding and withhold affected credit. Crashes and configuration errors cannot count as passes. Preserve independent domain expectations, substantive coverage and mutation requirements, and all execution and verification gates.
+
 ### Type checking
 
-Adopt mypy for strict checking of production and test code. The initial configuration proposal is shown below. It is not an installed configuration.
+Apply [Part II static qualification](software-architecture-part-2.md#static-qualification) using the [project configuration](../pyproject.toml). Require strict mypy for production, including checks on explicit, imported, expression and decorated `Any`, omitted generic arguments, annotations, unreachable code, uncoded ignores and exhaustive matches. Review the effective strict options on upgrades. Check external interfaces even when inference or an annotated assignment conceals `Any`. Enforce exhaustive handling beyond match statements where necessary. Static types cannot establish actual authority.
 
-```toml
-[tool.mypy]
-python_version = "3.15"
-strict = true
-disallow_any_unimported = true
-disallow_any_explicit = true
-disallow_any_expr = true
-warn_unreachable = true
-warn_unused_configs = true
-enable_error_code = [
-    "exhaustive-match",
-    "ignore-without-code",
-]
-```
-
-The [mypy configuration reference](https://mypy.readthedocs.io/en/stable/config_file.html) documents the TOML section and options. The [optional error codes](https://mypy.readthedocs.io/en/stable/error_code_list2.html) cover incomplete matches and unqualified ignores. The [change log](https://mypy.readthedocs.io/en/stable/changelog.html) describes 3.15 support in mypy 2.4 for most language features. This is documentation evidence only. Pin the chosen version and exercise actual parsing, discovery, effective options and diagnostics against the selected build before adopting an executable configuration. Check for configuration warnings explicitly. Unused-section warnings cannot establish that every intended file was checked. Review changes in the strict option set and diagnostic behavior on upgrade.
-
-Retain [Part II static qualification](software-architecture-part-2.md#static-qualification). Annotate functions and methods. Prohibit implicit `Any` and validate external values at controlled boundaries. Require explicit justification for every `Any`, `cast()` and suppression. Use specific diagnostic codes and narrow scopes for necessary interface exceptions. Blanket suppression requires explicit architectural review. No exception licenses unchecked values in the core.
-
-Run paired positive and deliberately invalid fixtures. Cover source versus destination IDs, digest substitution, wrong lifecycle states, incompatible capabilities, implicit or explicit Any, uncoded ignores and extending closed alternatives. Require the expected rejection at the intended location for the independent reason. Keep negative cases distinguishable from the clean production and test run. A checker crash, missing import unrelated to the case, unexpected extra error or unexpected acceptance fails the gate. Enforce exhaustive handling beyond match statements where necessary. Static types cannot establish actual authority.
+Check tests separately with ordinary mypy where practical. Allow `Any` from fixtures, decorators, instrumentation and other test code. Ordinary checking of internal scripts is desirable. Encourage annotations in both populations. Keep third-party dependencies outside project source gates. Development instrumentation must neither enter production dependencies nor relax production checking.
 
 ### Formatting and linting
 
-Adopt Ruff formatting, linting and automated import organization. Target 100 characters, preferring 80 where practical, four spaces, double quotes and LF. Review individual rules in the initial families `E4`, `E7`, `E9`, `F`, `I`, `B`, `UP`, `S`, `BLE`, `C4`, `RET` and `RUF` before freezing configuration. Pin the tool, target, file populations and rule selections explicitly. Check stable results on repeated runs. Review automated changes for semantics, including import-time effects and exception handling. Require documented rule-specific suppressions.
+Require stable Ruff formatting and lint checks for production and tests. Internal tool linting and formatting are optional. Follow PEP 8 with Python 3.15 syntax, a 100-character target, 80 where practical, four spaces, double quotes and LF. Use the individual rules in project configuration. Check import order and formatting without rewriting sources. Review diagnostics and edit deliberately.
 
-Prohibit production `assert` statements. Require explicit checks and appropriate failure results. Permit test assertions and preserve `typing.assert_never()` for closed alternatives. Scope any test exception to the relevant rule and test files. The [Ruff settings](https://docs.astral.sh/ruff/settings/) include a Python 3.15 target and the [S101 rule](https://docs.astral.sh/ruff/rules/assert/) addresses assertion statements. Demonstrate both production rejection and permitted test use before relying on the configuration.
+Prohibit production `assert` statements with S101. Require explicit checks and appropriate failure results. Permit assertions in tests and internal tools and preserve `typing.assert_never()` for closed alternatives. See the [developer commands](development.md#static-checks).
 
 ## Assurance-first development
 
@@ -94,7 +79,7 @@ Use pytest for organization and execution and Hypothesis for generated propertie
 | Qualification | Map reviewed evidence to the specified claims for the exact build, configuration and supported environment. |
 | Regression | Retain minimized failures and their original context, expected result and reason. |
 
-Record versions, profiles, settings, seeds or replay data, explicit environmental inputs and the realized failing example. Preserve original and minimized counterexamples where needed. Replay concrete cases deterministically without depending solely on a seed, local example database or generator internals. Convert lasting cases to stable reviewed fixtures. Protect sensitive inputs and use safe synthetic counterparts for public runs. Check test discovery and required populations against an independent inventory. Skipped, uncollected or aborted work cannot supply evidence of a pass.
+Record versions, profiles, settings, seeds or replay data, explicit environmental inputs and the realized failing example. Preserve original and minimized counterexamples where needed. Replay concrete cases deterministically without depending solely on a seed, local example database or generator internals. Convert lasting cases to stable reviewed fixtures. Protect sensitive inputs and use safe synthetic counterparts for public runs. For qualification, compare test discovery with the required cases. Skipped, uncollected or aborted work cannot supply evidence of a pass.
 
 ### Coverage acceptance
 
@@ -111,7 +96,7 @@ Execution coverage records what ran. Correctness depends on the predicates and o
 
 Apply mutation testing to the deterministic mathematical core. Initially select pytest-gremlins subject to qualification against the selected CPython build and actual implementation. The [published package metadata](https://pypi.org/project/pytest-gremlins/) reviewed for this design lists classifiers through Python 3.14. That leaves 3.15 compatibility unestablished. Demonstrate actual mutation, execution, outcome attribution, report completeness and cache controls before reliance. Disable mutation-result caching during formal qualification and verify fresh evaluation.
 
-Start from passing unmodified tests. Qualify the harness with deliberately deficient suites whose expected kills and survivors are independently known. Verify the intended changed code actually ran in the relevant environment. Reconcile generated, selected, executed, excluded and unresolved mutants by identity with machine-readable reports. If tool categories conflate outcomes, retain the underlying observations and classify explicitly before crediting evidence.
+Start from passing unmodified tests. Demonstrate the configuration with representative known kills and survivors. Verify the intended changed code actually ran in the relevant environment. Reconcile generated, selected, executed, excluded and unresolved mutants by identity with machine-readable reports. If tool categories conflate outcomes, retain the underlying observations and classify explicitly before crediting evidence.
 
 | Outcome | Required treatment |
 | --- | --- |
@@ -131,7 +116,7 @@ Maintain the substantive procedures in the repository, independently runnable fr
 
 | Level | Required work | Evidence |
 | --- | --- | --- |
-| 1 — Routine development | Ruff formatting and linting, strict mypy checks, unit and regression suites, selected properties and coverage measurement | Exact revision, tool versions, selections, results and measured scope |
+| 1 — Routine development | Ruff checks for production and tests, strict production typing, ordinary test typing where practical, unit and regression suites, selected properties and coverage measurement | Exact revision, tool versions, selections, results and measured scope |
 | 2 — Comprehensive integration | All Level 1 checks, comprehensive properties, mutation testing of affected components, dependency and capability separation checks, integration and negative cases, fault injection, documentation consistency and link checks | Independent expectations, complete test inventory, coverage reconciliation, mutant dispositions for the evaluated scope and explanations of applicability |
 | 3 — Release qualification | All Level 2 checks, complete applicable mutation testing and survivor disposition, all applicable normative vectors, runtime capability qualification, verifier-only distribution, offline installation and execution, exhaustion and interruption testing, dependency, executable and environment identity checks | Reviewed claim-to-evidence record, full machine-readable reports, failures and dispositions, reproducible procedures and protected qualification archive |
 
@@ -151,7 +136,7 @@ Use **L1** for routine checks, **L2** for the cumulative integration gate and **
 
 | Phase and objective | Prerequisites and principal deliverables | Independent evidence, gate and exit condition | Specification anchors and remaining decisions |
 | --- | --- | --- | --- |
-| 0. Development environment, repository structure and testing | Use the selected baseline and Part II boundaries. Establish a reproducible tool environment, reviewed metadata, pins, wheelhouse procedure, test layout, dependency checks and command-line gates. | L2 for available infrastructure. Demonstrate clean offline setup, passing and failing controls, file discovery, coverage reconciliation and synthetic mutation calibration. Identify unsupported capabilities explicitly. | DR-001, RC-001, VR-025-03. Select exact development build, pins, reviewed lint rules and procedures during this work. |
+| 0. Development environment, repository structure and testing | Use the selected baseline and Part II boundaries. Establish a reproducible tool environment, reviewed metadata, pins, wheelhouse procedure, test layout, dependency checks and command-line gates. | L2 for available infrastructure. Demonstrate clean offline setup, passing and failing controls, file discovery, coverage reconciliation and representative mutation controls. Identify unsupported capabilities explicitly. | DR-001, RC-001, VR-025-03. Select exact development build, pins, reviewed lint rules and procedures during this work. |
 | 1. Mathematical types and shared primitives | Use Phase 0 checks as they become available. Build checked nominal values, arithmetic, framing, conversions, elementary hashing and bounded byte operations. | L2. Independent boundary and known-answer vectors, role swaps, malformed encodings and fault tests establish each narrow contract. Require full core coverage and mutation review. | DR-038, AF-002–007, VR-022. No further policy decision for supplied values. |
 | 2. Git codecs and native structure | Use Phase 1 values and supplied frames. Develop assurance byte checks, then construction representations. Include trees, commits, tags, signature boundaries, provenance, native edges and supplied ref records. | L2. Independent grammar, rejection, repeated-edge, round-trip and byte-accounting cases pass for both widths and all admitted pairs. Distinguish structural tests from provider validity. | DR-002, DR-042, OC-001–020, OC-024, VT-031–034, VT-057–058. Live interoperability remains later. |
 | 3. Reference recognition and resolution | Use Phase 2 regions, independently supplied complete logical inventories and scoped sets. Develop separate scanners, indexes, review predicates and candidate evidence. | L2. Check original offsets, maximal runs, odd prefixes, out-of-scope competitors, LFS, decimal and SHA review, late classification and partition independence against expected records. | DR-010–012, OC-025, AF-012–013, VT-061–066. No new recognition policy. |
@@ -165,7 +150,7 @@ Use **L1** for routine checks, **L2** for the cumulative integration gate and **
 
 ### Dependency adjustments for review
 
-* **Split Phase 0 into bootstrap and continuing tool qualification.** Calibrate with synthetic controls first. Real-code mutation and coverage qualification require later subjects. Keep outstanding checks visible and withhold affected gate credit. Do not delay unrelated deterministic work pending final release infrastructure.
+* **Split Phase 0 into bootstrap and continuing configuration review.** Use representative configuration controls first. Real-code mutation and coverage qualification require later subjects. Keep outstanding checks visible and withhold affected gate credit. Do not delay unrelated deterministic work pending final release infrastructure.
 * **Move foundational checks forward where consumed.** Native closure depends on parsed edges and is needed for scoped recognition. Develop it after Phase 2 or use independently supplied scope in Phase 3 and reconcile in Phase 4. Semantic edges cannot expand native scope. Start canonical primitives after Phase 1 and bring in artifact slices when needed. Do not share either family's higher-level interpretation.
 * **Separate public evidence from live authority.** Phase 6 can evaluate supplied observations and synthetic policies without a signer. Qualify physical census, controlled access, public signature checks and evidence interpretation before relying on them. Phase 8 integrates authorized generation. ATTEST still consumes an already completed, sealed VERIFIED handoff. Assembly order creates no backward artifact dependency.
 * **Start integration contracts before the final assembly phase.** Specify applicable diagnostic, resource, supervision, staging, retry and handoff contracts before integrating each affected subsystem. Begin verifier-only dependency checks in Phase 0 and exercise actual stripped distributions as soon as possible. Carry forward [Part III failure cases](software-architecture-part-3.md#future-qualification-cases) throughout development.

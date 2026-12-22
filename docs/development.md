@@ -88,8 +88,6 @@ case. Repeat the advisory review at update time.
 
 ## Outstanding qualification work
 
-- Strict mypy checking can report Any expressions on pytest fixtures and Hypothesis
-  decorators. Resolve these at reviewed test interfaces while retaining the core rules.
 - Control pytest plugin discovery explicitly. The preliminary checks used
   `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` with `-p _hypothesis_pytestplugin -p pytest_gremlins.plugin`.
   Control coverage.py's executable `a1_coverage.pth` startup behavior and its
@@ -107,8 +105,38 @@ case. Repeat the advisory review at update time.
   actual child storage, socket paths, caches and shared memory during qualification.
   Setting TMPDIR alone does not establish confinement.
 
-Provisioning demonstrates availability. Formal tool, platform and release
-qualification remain outstanding.
+Provisioning demonstrates availability. Platform and release qualification remain outstanding.
+
+## Static checks
+
+From the checkout root run each command and inspect its status and diagnostics.
+
+```bash
+.venv/bin/python -IB -m mypy --no-incremental
+.venv/bin/python -IB -m mypy --config-file= --check-untyped-defs --exclude '^tests/fixtures/' tests scripts
+.venv/bin/ruff check --no-fix src/git_crypto_migrate tests
+.venv/bin/ruff format --diff src/git_crypto_migrate tests
+```
+
+The first command uses the production root in `pyproject.toml`. Supplying
+paths overrides that selection. The second deliberately loads no mypy
+configuration and checks development code with ordinary defaults plus body
+checking. It cannot satisfy the production gate. Tests and scripts may use
+`Any` and assertions. Encourage annotations. Ruff is required for production
+and tests, optional for scripts. Review diffs and edit sources manually.
+
+Annotate production functions and methods. Prohibit assertions and all
+`Any` in release code. Review values from incomplete interfaces even if mypy
+accepts an annotated assignment. Justify casts and narrow, coded suppressions
+at the site. Neither may hide `Any` or replace runtime validation. Keep
+instrumentation separate and check uninstrumented production code.
+
+The owner accepts residual development-tool risk. Investigate suspected
+malfunctions and warnings before relying on results. Document corrections,
+reasoned acceptance or outstanding issues. Repeat representative discovery
+and diagnostic examples after material changes to tools, layout or settings.
+See [Part IV](software-architecture-part-4.md#static-development-and-release-gates)
+and the [Phase 0B.2 report](phase-0b-2-results.md).
 
 ## Phase 0B.1 checkout checks
 
@@ -186,9 +214,10 @@ Same-family imports and the common namespace initializer are included in travers
 Exit 0 lists the checked population with no detected forbidden path. Exit 1
 reports forbidden paths. Exit 2 signals bad invocation or incomplete inspection,
 including invalid syntax, missing packages, unclassified Python files, symlinks,
+non-regular `.py` candidates (including FIFOs),
 unknown explicit project module targets, wildcard imports and selected names
 associated with loading, reflection or registration (see `REVIEW`). Treat any
-unexpected failure as inconclusive. Name matching can flag unrelated code.
+unexpected failure as inconclusive. Keep the checkout quiescent during checks. Name matching can flag unrelated code.
 It cannot reliably identify indirect aliases, computed lookups, custom decorators,
 plugin configuration, callbacks, closures, generated code or import hooks.
 The graph excludes non-project internals, native code, stubs and non-Python
@@ -200,7 +229,6 @@ operations must never decide scope, policy or acceptance. Review actual loading,
 configuration, privileges and effects, including Part III resource lifetimes.
 Exercise all five VERIFY objectives through library and CLI with writing and
 generation physically absent, including failure paths, before claiming stripped
-distribution qualification. Phase 0B still needs tool configuration, passing
-and failing controls, discovery and measurement reconciliation, mutation
-calibration and gate evidence under Part IV. See the
+distribution qualification. Later work includes test execution, coverage and mutation
+configuration and applicable gate evidence under Part IV. See the
 [Phase 0B.1 report](phase-0b-1-results.md).
