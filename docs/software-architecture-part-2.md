@@ -116,7 +116,9 @@ Require explicit algorithms, authority and trust policies, objectives, repositor
 
 ### Static qualification
 
-Require strict mypy checking for release code under `src/git_crypto_migrate/`. Annotate functions and methods. Prohibit explicit and implicit `Any`. Review incompletely typed interfaces and validate external values before reliance. Justify each cast and diagnostic suppression locally, naming the specific diagnostic where applicable. Neither can bypass the prohibition on `Any` or replace runtime validation. Production execution requires no checker.
+Require strict mypy checking for release code under `src/git_crypto_migrate/`. Annotate functions and methods. Prohibit explicit and implicit `Any` throughout production with one exception. An external interface declared to return `Any` may be called if its result is immediately assigned to a variable annotated as `object`. Before relying on any more specific type or mathematical property, validate exact type identity where required, numeric ranges, structure, nested element types and values, representation and semantics as applicable. A list check cannot establish `list[int]`. Exclude Booleans where mathematical integers are required.
+
+Mypy permits an `Any` expression on the right of an explicitly annotated assignment. Passing static checks cannot establish compliance. An annotation does not validate the value. Justify each cast and diagnostic suppression locally, naming the specific diagnostic where applicable. Neither can bypass the prohibition on `Any` or replace runtime validation. Production execution requires no checker.
 
 For project tests and internal tools encourage annotations and use ordinary checking where practical. Both may use `Any` and assertions. Keep development instrumentation outside production dependencies and check the original production implementation strictly. See [Part IV](software-architecture-part-4.md#static-development-and-release-gates) for the gate boundaries.
 

@@ -49,3 +49,19 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]
+
+[tool.pytest]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+    "--import-mode=importlib",
+    "--ignore=tests/fixtures",
+    "--disable-plugin-autoload",
+    "-p", "_hypothesis_pytestplugin",
+    "-p", "no:cacheprovider",
+    "-ra",
+]
+strict_config = true
+strict_markers = true
+strict_xfail = true
+filterwarnings = ["error"]

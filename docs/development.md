@@ -88,12 +88,6 @@ case. Repeat the advisory review at update time.
 
 ## Outstanding qualification work
 
-- Control pytest plugin discovery explicitly. The preliminary checks used
-  `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` with `-p _hypothesis_pytestplugin -p pytest_gremlins.plugin`.
-  Control coverage.py's executable `a1_coverage.pth` startup behavior and its
-  `COVERAGE_PROCESS_START` and `COVERAGE_PROCESS_CONFIG` inputs.
-- Account for Hypothesis storage and incidental Git discovery. Preserve concrete
-  counterexamples and boundary examples.
 - pytest-gremlins 1.17.1 remains conditional. A timeout and fixture setup error
   produced a 100% score without assertions. Exit zero also occurred with all
   mutants errored. Require independent population reconciliation, exclusion
@@ -125,11 +119,16 @@ checking. It cannot satisfy the production gate. Tests and scripts may use
 `Any` and assertions. Encourage annotations. Ruff is required for production
 and tests, optional for scripts. Review diffs and edit sources manually.
 
-Annotate production functions and methods. Prohibit assertions and all
-`Any` in release code. Review values from incomplete interfaces even if mypy
-accepts an annotated assignment. Justify casts and narrow, coded suppressions
-at the site. Neither may hide `Any` or replace runtime validation. Keep
-instrumentation separate and check uninstrumented production code.
+Annotate production functions and methods. Prohibit production assertions
+and explicit or implicit `Any` with one narrow typing exception. Immediately
+contain an external interface's declared `Any` return as `raw: object = read()`.
+Before relying on a narrower type or property, validate applicable exact types,
+ranges, structure, nested element types and values, representation and semantics.
+A list check alone cannot establish `list[int]`. Reject Boolean values where
+mathematical integers are required. Mypy permits `Any` on the right of explicitly
+annotated assignments, even to more specific types. Review compliance manually.
+Justify casts and narrow coded suppressions locally. No annotation, cast or
+suppression can replace validation. Keep instrumentation outside production.
 
 The owner accepts residual development-tool risk. Investigate suspected
 malfunctions and warnings before relying on results. Document corrections,
@@ -138,9 +137,87 @@ and diagnostic examples after material changes to tools, layout or settings.
 See [Part IV](software-architecture-part-4.md#static-development-and-release-gates)
 and the [Phase 0B.2 report](phase-0b-2-results.md).
 
+## Running tests
+
+Run from the checkout root. Use the first command for routine Level 1
+testing and the second for Level 2. The next commands select the permanent
+FIFO regression, list tests and display registered plugins.
+
+```bash
+sh scripts/test.sh
+sh scripts/test.sh --hypothesis-profile=level2
+sh scripts/test.sh tests/architecture/test_dependencies.py::Dependencies::test_named_pipe
+sh scripts/test.sh --collect-only -q
+sh scripts/test.sh --trace-config --collect-only
+```
+
+The [launcher](../scripts/test.sh) starts the local Python with `-IB` and a
+fresh environment. It sets a short private home and temporary directory,
+a system PATH and UTF-8 locale. It drops inherited `PYTEST_ADDOPTS`,
+`PYTEST_PLUGINS`, optimization and Hypothesis settings. Clearing
+`COVERAGE_PROCESS_START` and `COVERAGE_PROCESS_CONFIG` before Python starts
+keeps `a1_coverage.pth` from starting measurement. Clear both for direct
+Python commands too. Assertions remain active. Use trusted arguments only.
+
+`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and pytest's autoload switch disable
+third-party discovery. Explicitly load only `_hypothesis_pytestplugin`.
+`HYPOTHESIS_NO_PLUGINS=1` disables Hypothesis extension discovery.
+Ordinary tests omit gremlins, coverage and pytest's cache. Pytest uses
+importlib mode with `src/` on the path, collects from `tests/` and ignores
+`tests/fixtures/`. Directly supplied paths can change discovery.
+
+### Properties and replay
+
+[Profiles](../tests/conftest.py) `level1` (default) and `level2` budget 100
+and 1000 examples per property. Both enable explicit cases, randomized
+generation, targeting, shrinking and health checks without a per-example
+deadline. Budgets do not guarantee distinct or independent examples.
+Adjust for domain and cost. Level 3 settings remain property-specific.
+
+Disable the example database. Direct incidental Hypothesis storage to the
+temporary tree and remove it on shell exit. Leave observability and the
+explain phase off to avoid unnecessary tracing and Git discovery. This
+does not confine arbitrary tests. Record concrete inputs before discarding
+failure output. For a short-term replay, substitute the failing node ID,
+profile and recorded seed, or use a fixed seed to investigate a new run.
+
+```bash
+node=tests/implementation/test_example.py::test_property
+sh scripts/test.sh --hypothesis-profile=level1 --hypothesis-seed=2026 "$node"
+```
+
+Seeds depend on versions and strategies. Save the original and minimized
+inputs where useful, settings, expected result and failure mechanism.
+For every genuine defect add a deterministic regression using literal inputs
+or a reviewed fixture. An explicit `@example` also runs before generation.
+Replace sensitive data with safe synthetic counterparts before tracking it.
+Run a permanent case by node ID as for the FIFO regression above.
+
+Use unit tests for individual contracts and properties for mathematical
+invariants. Retain independently derived known answers, explicit boundaries
+and negative cases. Matching encoder and decoder mistakes can pass a round
+trip. Randomized results prove no general theorem.
+
+### Outcomes
+
+Accept passes within scope and investigate failures. Use strict
+`pytest.mark.xfail` only for understood development failures. State the
+reason and removal condition, constrain with `raises=` where practical and
+keep the marked case narrow. Never override strictness. Unexpected passes
+fail. Explain skips. Neither skips nor expected failures earn assurance
+credit. Resolve expected failures affecting release requirements before
+qualification. Inspect the short summary even after exit zero.
+
+Treat collection, setup and teardown errors and unexpected empty collections
+as failures. Interruptions, crashes and timeouts earn no credit. Pytest
+treats warnings as errors to surface issues at their origin. Investigate
+any other warnings too. Correct or explicitly document a justified acceptance
+before reliance. See the [Phase 0B.3 results](phase-0b-3-results.md).
+
 ## Phase 0B.1 checkout checks
 
-Run each command from the checkout root with the accepted environment.
+Run the dependency checker separately. The unittest commands remain available
+for focused diagnosis. Use pytest above for ordinary testing.
 
 ```bash
 .venv/bin/python -IB scripts/check-dependencies.py
@@ -150,9 +227,8 @@ Run each command from the checkout root with the accepted environment.
 
 Check each exit status. Discovery is explicit so historical experiments stay
 separate. Isolated mode ignores PYTHONPATH. The checker locates `src/` relative
-to the script and reads files directly. Tests locate the checkout relative to
-their own files. No installation or application import is needed. For future
-library tests expose only `src/` as the application search root. Adding
+to the script and reads files directly. The original tests locate the checkout relative to
+their own files. No installation is needed. Adding
 `src/git_crypto_migrate/` or executing files inside it directly risks shadowing
 standard-library `types`. The layout test checks finder resolution without relying
 on the interpreter's already loaded modules.
@@ -229,6 +305,6 @@ operations must never decide scope, policy or acceptance. Review actual loading,
 configuration, privileges and effects, including Part III resource lifetimes.
 Exercise all five VERIFY objectives through library and CLI with writing and
 generation physically absent, including failure paths, before claiming stripped
-distribution qualification. Later work includes test execution, coverage and mutation
+distribution qualification. Later work includes coverage and mutation
 configuration and applicable gate evidence under Part IV. See the
 [Phase 0B.1 report](phase-0b-1-results.md).

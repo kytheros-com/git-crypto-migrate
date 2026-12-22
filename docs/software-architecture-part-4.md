@@ -36,7 +36,7 @@ Investigate observed or suspected malfunctions and all warnings. Correct the iss
 
 ### Type checking
 
-Apply [Part II static qualification](software-architecture-part-2.md#static-qualification) using the [project configuration](../pyproject.toml). Require strict mypy for production, including checks on explicit, imported, expression and decorated `Any`, omitted generic arguments, annotations, unreachable code, uncoded ignores and exhaustive matches. Review the effective strict options on upgrades. Check external interfaces even when inference or an annotated assignment conceals `Any`. Enforce exhaustive handling beyond match statements where necessary. Static types cannot establish actual authority.
+Apply [Part II static qualification](software-architecture-part-2.md#static-qualification) using the [project configuration](../pyproject.toml). Require strict mypy for production, including checks on explicit, imported, expression and decorated `Any`, omitted generic arguments, annotations, unreachable code, uncoded ignores and exhaustive matches. Review the effective strict options on upgrades. Review the narrow Part II exception for immediate containment of external `Any` returns as `object` and subsequent runtime validation. Mypy can accept even an unjustified more specific assignment. Enforce exhaustive handling beyond match statements where necessary. Static types cannot establish actual authority.
 
 Check tests separately with ordinary mypy where practical. Allow `Any` from fixtures, decorators, instrumentation and other test code. Ordinary checking of internal scripts is desirable. Encourage annotations in both populations. Keep third-party dependencies outside project source gates. Development instrumentation must neither enter production dependencies nor relax production checking.
 
@@ -66,7 +66,9 @@ Separate contexts, AI assistance, common specifications, synthetic fixtures, dif
 
 ## Test evidence
 
-Use pytest for organization and execution and Hypothesis for generated properties. Categories overlap. A preserved generated counterexample may become a negative regression and part of qualification.
+Use pytest for organization and execution and Hypothesis for generated properties. Use the [controlled developer commands](development.md#running-tests). Initial Level 1 and 2 budgets are 100 and 1000 examples per property respectively, with fresh randomized generation, shrinking, health checks and no per-example deadline. Adjust to the property and cost. Set Level 3 controls individually during qualification. Generation supplements deterministic cases and independently derived expectations. A round trip can preserve a shared specification error.
+
+Accept passing cases within their scope. Investigate failures and strict unexpected passes. During development allow documented expected failures with an explicit removal condition and a narrow failure mechanism where practical. They and justified skips earn no credit. Resolve all expected failures affecting applicable release requirements before release qualification. Fail collection and fixture errors and unexpected empty runs. Investigate warnings before acceptance. Crashes, interruptions and timeouts earn no credit. A successful process exit alone cannot establish qualification.
 
 | Category | Purpose and examples |
 | --- | --- |
@@ -79,7 +81,7 @@ Use pytest for organization and execution and Hypothesis for generated propertie
 | Qualification | Map reviewed evidence to the specified claims for the exact build, configuration and supported environment. |
 | Regression | Retain minimized failures and their original context, expected result and reason. |
 
-Record versions, profiles, settings, seeds or replay data, explicit environmental inputs and the realized failing example. Preserve original and minimized counterexamples where needed. Replay concrete cases deterministically without depending solely on a seed, local example database or generator internals. Convert lasting cases to stable reviewed fixtures. Protect sensitive inputs and use safe synthetic counterparts for public runs. For qualification, compare test discovery with the required cases. Skipped, uncollected or aborted work cannot supply evidence of a pass.
+Record versions, profiles, settings, seeds or replay data, explicit environmental inputs and the realized failing example. Preserve original and minimized counterexamples where needed. Replay concrete cases deterministically without depending solely on a seed, local example database or generator internals. Turn genuine defects into permanent deterministic regressions. Protect sensitive inputs and use safe synthetic counterparts for public runs. For qualification, compare test discovery with the required cases. Skipped, uncollected or aborted work cannot supply evidence of a pass.
 
 ### Coverage acceptance
 
