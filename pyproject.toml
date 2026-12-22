@@ -65,3 +65,10 @@ strict_config = true
 strict_markers = true
 strict_xfail = true
 filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source_dirs = ["src/git_crypto_migrate"]
+
+[tool.coverage.report]
+show_missing = true

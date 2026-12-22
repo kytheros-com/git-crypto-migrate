@@ -214,6 +214,105 @@ treats warnings as errors to surface issues at their origin. Investigate
 any other warnings too. Correct or explicitly document a justified acceptance
 before reliance. See the [Phase 0B.3 results](phase-0b-3-results.md).
 
+## Coverage measurement
+
+Run from the checkout root. The first command runs ordinary tests. Each
+`--coverage` invocation starts a **fresh measurement**, prints a terminal
+report with missing lines and branches, and writes JSON. Place optional
+`--html` immediately after `--coverage`. Remaining arguments select pytest
+cases or a Hypothesis profile.
+
+```bash
+sh scripts/test.sh
+sh scripts/test.sh --coverage
+sh scripts/test.sh --coverage --hypothesis-profile=level2
+sh scripts/test.sh --coverage --html
+sh scripts/test.sh --coverage tests/architecture/test_dependencies.py::Dependencies::test_named_pipe
+```
+
+The launcher uses the same controlled environment for pytest and each
+coverage.py command. It drops inherited coverage settings, including startup,
+config and data paths. No pytest coverage plugin is needed. The printed
+`coverage/runs/run.*` directory survives scratch cleanup. It holds `.coverage`,
+`coverage.json`, optional `html/index.html`, and two exit codes. Use the exact
+printed directory. To inspect a run without executing tests again, enter its
+path at the prompt. Regenerate reports only with unchanged sources and config.
+
+```bash
+read -r -p 'Coverage directory: ' run
+cat "$run/run.status" "$run/report.status"
+env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 .venv/bin/python -IB -m coverage report --rcfile=pyproject.toml --data-file="$run/.coverage"
+env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 .venv/bin/python -IB -m coverage json --rcfile=pyproject.toml --data-file="$run/.coverage" -o "$run/review.json"
+env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 .venv/bin/python -IB -m coverage html --rcfile=pyproject.toml --data-file="$run/.coverage" -d "$run/review-html"
+env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 .venv/bin/python -IB -m json.tool "$run/coverage.json" | less
+```
+
+`run.status` records coverage run with pytest. `report.status` records zero
+if all requested reports succeeded, otherwise the last reporting failure.
+The launcher preserves a failed run's exit even when reports succeed. Treat
+partial results as diagnostic only. Missing status files indicate incomplete
+work. Inspect pytest outcomes, collection warnings and reports independently.
+Archive necessary evidence with source, tool identities, profile, command
+and selections before deleting individual ignored run directories. No
+automatic retention policy applies.
+
+### Interpreting results
+
+Branch mode measures Python in `src/git_crypto_migrate/` in the pytest
+process. Directory discovery includes eligible never-imported modules in
+regular packages. Tests, scripts, third-party environments, experiments
+and fixture data are outside that tree. No subprocess startup hook or
+multiprocessing capture is configured. Do not credit child execution.
+Before relying on other contexts, arrange controlled collection, verify
+child completion and reconcile their data within the intended run only.
+
+Check JSON `meta.branch_coverage`, the file list, each applicable `summary`
+and the corresponding missing line and arc arrays. Compare `num_statements`
+with `missing_lines`, and `num_branches` with `missing_branches`. Review
+`excluded_lines`, `num_partial_branches` and actual `executed_branches`.
+An arc identifies a source and destination. Terminal BrPart alone cannot
+count all missing destinations. Investigate missing files and unexplained
+zero counts. Branchless code can have zero branches. The docstring-only
+scaffold currently generates a no-data warning and a vacuous 100% display.
+It earns no production credit.
+
+Require zero missing statements and zero missing branch destinations for
+deterministic mathematical code, shared primitives, mathematical types and
+checked constructors, deterministic artifact codecs and canonical serialization,
+including such code beside adapters. Measure and review environment-dependent
+operations, platform adapters, filesystem and subprocess handling, external
+interfaces, CLI and presentation without arbitrary percentages. No combined
+percentage enforces these obligations.
+
+When family tests exist, run each family's selection separately using the
+same launcher with its own test paths. Keep separate reports and review
+shared code in each. Reconcile expected subjects, tests and contexts at
+integration and release. A combined run cannot fill either family's gaps.
+Final subject assignments remain open.
+
+### Exclusions and mathematical cases
+
+The project retains coverage.py 7.18.0 defaults. Review `pragma: no cover`,
+ellipsis bodies and `if TYPE_CHECKING:` (including `typing.TYPE_CHECKING`).
+An exclusion can remove a clause or definition and eliminate a decision
+from the branch count. Abstract declarations have no blanket exemption.
+`pragma: no branch` can excuse an untaken destination without reducing the
+denominator. The tool also recognizes structurally partial constructs such
+as constant `if` and `while` tests. Inspect source even when counts are clean.
+Never infer execution from an exclusion. Review defensive paths including
+`typing.assert_never()` individually. Retain useful checks. Document approved
+exceptions, why the path cannot occur, affected counts and residual limitations.
+Difficulty alone never justifies omission.
+
+Prefer separate validation branches for independent requirements. Test both
+sides of domain and representation limits, including adjacent values. For
+consequential decisions use modified condition/decision coverage (MC/DC)
+reasoning. Seek pairs where one condition changes the outcome with the others
+held fixed where practical. Manually examine coupled predicates for necessary
+dependencies or ineffective logic and record consequential exceptions.
+See [Part IV](software-architecture-part-4.md#coverage-acceptance) and the
+[measured examples](phase-0b-4-results.md).
+
 ## Phase 0B.1 checkout checks
 
 Run the dependency checker separately. The unittest commands remain available
@@ -305,6 +404,6 @@ operations must never decide scope, policy or acceptance. Review actual loading,
 configuration, privileges and effects, including Part III resource lifetimes.
 Exercise all five VERIFY objectives through library and CLI with writing and
 generation physically absent, including failure paths, before claiming stripped
-distribution qualification. Later work includes coverage and mutation
+distribution qualification. Later work includes real-subject coverage review, mutation
 configuration and applicable gate evidence under Part IV. See the
 [Phase 0B.1 report](phase-0b-1-results.md).
