@@ -1,0 +1,66 @@
+[valid]
+"types/id.py" = "import types"
+"primitives/__init__.py" = "from ..types import id"
+"external_read/api.py" = "from .. import primitives"
+"external_sign/api.py" = "import git_crypto_migrate.types.id"
+"external_write/api.py" = "from git_crypto_migrate.primitives import id"
+"assurance/check.py" = "from ..primitives import id"
+"construction/build.py" = "from .. import types"
+"composition/verify.py" = "from .. import assurance"
+"composition/execute.py" = "from .. import construction, external_sign, external_write"
+
+[[negative]]
+files = { "types/id.py" = "import os, git_crypto_migrate.primitives as p" }
+route = ["types.id", "primitives"]
+
+[[negative]]
+files = { "primitives/__init__.py" = "from .. import external_read" }
+route = ["primitives", "external_read"]
+
+[[negative]]
+files = { "construction/build.py" = "if False:\n    from .. import assurance" }
+route = ["construction.build", "assurance"]
+
+[[negative]]
+files = { "assurance/check.py" = "def later():\n    import git_crypto_migrate.construction" }
+route = ["assurance.check", "construction"]
+
+[[negative]]
+files = { "assurance/check.py" = "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from git_crypto_migrate import external_sign as signer" }
+route = ["assurance.check", "external_sign"]
+
+[[negative]]
+route = ["assurance.check", "composition.bridge", "external_write"]
+[negative.files]
+"assurance/check.py" = "from ..composition.bridge import writer"
+"composition/bridge.py" = "from .. import external_write as writer"
+
+[[negative]]
+route = ["assurance", "composition.verify", "composition", "external_sign"]
+[negative.files]
+"assurance/__init__.py" = "import git_crypto_migrate.composition.verify"
+"composition/verify.py" = ""
+"composition/__init__.py" = "from .. import external_sign"
+
+[[negative]]
+route = ["construction", "cli", "assurance"]
+[negative.files]
+"construction/__init__.py" = "from ..cli import validate"
+"cli/__init__.py" = "from .. import assurance as validate"
+
+[[negative]]
+route = ["assurance", "", "external_write"]
+[negative.files]
+"__init__.py" = "from . import external_write"
+
+[incomplete]
+"SyntaxError" = "from .. import"
+"unsupported wildcard" = "from .. import *"
+"unknown module" = "import git_crypto_migrate.missing"
+"unsupported loading/reflection/registration" = "from importlib import import_module as load\nload('x')"
+
+[[negative]]
+route = ["composition.verify", "composition.execute", "external_write"]
+[negative.files]
+"composition/verify.py" = "from . import execute"
+"composition/execute.py" = "from .. import external_write"

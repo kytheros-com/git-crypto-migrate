@@ -41,8 +41,8 @@ Use the same base interpreter for an independent rebuild into an absent
 `.venv-rebuild`, even when `.venv` already exists.
 
 ```bash
-"$python" -IB scripts/rebuild-dev.py --rebuild
-.venv-rebuild/bin/python -IB -m pip check
+"$python" -IB scripts/rebuild-dev.py --rebuild &&
+    .venv-rebuild/bin/python -IB -m pip check
 ```
 
 The [reconstruction script](../scripts/rebuild-dev.py) rejects existing targets.
@@ -109,3 +109,98 @@ case. Repeat the advisory review at update time.
 
 Provisioning demonstrates availability. Formal tool, platform and release
 qualification remain outstanding.
+
+## Phase 0B.1 checkout checks
+
+Run each command from the checkout root with the accepted environment.
+
+```bash
+.venv/bin/python -IB scripts/check-dependencies.py
+.venv/bin/python -IB -m unittest discover -s tests/infrastructure -v
+.venv/bin/python -IB -m unittest discover -s tests/architecture -v
+```
+
+Check each exit status. Discovery is explicit so historical experiments stay
+separate. Isolated mode ignores PYTHONPATH. The checker locates `src/` relative
+to the script and reads files directly. Tests locate the checkout relative to
+their own files. No installation or application import is needed. For future
+library tests expose only `src/` as the application search root. Adding
+`src/git_crypto_migrate/` or executing files inside it directly risks shadowing
+standard-library `types`. The layout test checks finder resolution without relying
+on the interpreter's already loaded modules.
+
+[pyproject.toml](../pyproject.toml) records the development version consumed by
+the layout test under a local tool table. Part IV targets 3.15 syntax. The
+qualified production range remains open. There is no installable project declaration
+or selected build system. Review distribution names, version source, backend,
+package selection, entry points, licensing metadata, interpreter constraints and
+verifier-only contents before adding packaging. Keep using the declarations above.
+
+### Source and test ownership
+
+The regular packages in `src/git_crypto_migrate/` follow the
+[Part II table](software-architecture-part-2.md#package-boundaries).
+All initializers currently contain only docstrings. Update the temporary
+13-file scaffold control deliberately when adding implementations.
+
+- `tests/infrastructure/` checks development metadata, layout and name resolution.
+- `tests/architecture/` exercises dependency enforcement. Add runtime authority
+  and injected capability checks here as operation paths become available.
+- `tests/fixtures/` stores tool controls as data. The checker tests materialize
+  TOML strings only in temporary trees and never execute those sources. Keep
+  defective examples out of importable modules and production measurement.
+- Create `tests/implementation/` with actual subjects. Separate construction
+  and assurance expectations and derivations. Reserve integration tests for
+  assembled operations, qualification vectors for independent evidence, and
+  distribution tests for isolated installed artifacts without checkout fallback.
+  Preserve the existing specification vectors in `docs/`.
+
+### Import policy and limits
+
+The [checker](../scripts/check-dependencies.py) walks regular Python source
+under `src/`. Each module depends on its parent initializer. Import statements
+add edges to named project modules, including the base of a from-import and
+any matching child modules. A name without a matching child is treated as an
+attribute of the base. This captures ordinary re-exports through the base's own
+imports and can overestimate dependencies when attributes mask submodules.
+All syntax branches count, including type-only, conditional, lazy and local
+imports. Breadth-first traversal follows cycles safely and reports witness paths.
+A package does not automatically load every sibling module.
+
+Apply the following Part II boundaries to direct and reachable project modules.
+Same-family imports and the common namespace initializer are included in traversal.
+
+- `types` has no other family. `primitives` may additionally use `types`.
+- Each of `external_read`, `external_write` and `external_sign` may additionally
+  use only those two foundations. Their respective powers are public reading
+  and checking, destination writing and private signing.
+- `construction` (PLAN and EXECUTE) and `assurance` (VALIDATE and VERIFY)
+  exclude each other. Assurance also excludes writing and signing packages.
+  Apply those last two exclusions to the named `composition.verify` entry
+  module under Part I's verifier distribution requirement and Part II's table.
+- Authorization and attestation consume distinct handoffs. Remediation stays
+  deferred. Composition selects operation capabilities and CLI handles delivery.
+  These roles and the remaining operation ceilings require review. They do
+  not specify a complete module allowlist. An unflagged edge grants no authority.
+
+Exit 0 lists the checked population with no detected forbidden path. Exit 1
+reports forbidden paths. Exit 2 signals bad invocation or incomplete inspection,
+including invalid syntax, missing packages, unclassified Python files, symlinks,
+unknown explicit project module targets, wildcard imports and selected names
+associated with loading, reflection or registration (see `REVIEW`). Treat any
+unexpected failure as inconclusive. Name matching can flag unrelated code.
+It cannot reliably identify indirect aliases, computed lookups, custom decorators,
+plugin configuration, callbacks, closures, generated code or import hooks.
+The graph excludes non-project internals, native code, stubs and non-Python
+files. It does not validate attribute existence, runtime resolution or injected
+objects. Inspect these separately as the source population grows.
+
+Part I requires independent interpretation even when imports pass. Shared
+operations must never decide scope, policy or acceptance. Review actual loading,
+configuration, privileges and effects, including Part III resource lifetimes.
+Exercise all five VERIFY objectives through library and CLI with writing and
+generation physically absent, including failure paths, before claiming stripped
+distribution qualification. Phase 0B still needs tool configuration, passing
+and failing controls, discovery and measurement reconciliation, mutation
+calibration and gate evidence under Part IV. See the
+[Phase 0B.1 report](phase-0b-1-results.md).
