@@ -1,0 +1,109 @@
+# Phase 1A · Mathematical values and shared primitives
+
+Review draft for [git-crypto-migrate at e329617c](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-4.md#implementation-roadmap) · 25 December 2026
+
+This draft proposes implementation boundaries. The cited project requirements govern. Class names, decomposition, and example test cases are proposals. No production code or qualification result accompanies this review.
+
+## 1. What a value proves
+
+A constructor establishes every invariant decidable from its explicit constituents. A parser additionally establishes the specified representation of the input it consumed. Neither establishes a relationship to a repository, another artifact, an authority, or a previous invocation without the corresponding evidence.
+
+Consider the wire string formed by concatenating `sha256:` with 64 zero digits. AF-003 admits that spelling as an OID and, where SHA-256 is specified, a digest. A source and a destination can both use SHA-256. All three projections therefore coincide. No function of that string alone can recover its role.
+
+Give each field a role-specific parser or pass the required role explicitly. Validate the algorithm independently. Reject an already typed value of the wrong role at a consuming boundary. A wire-level exchange of identical strings is unobservable. Test a detectable wire substitution with different, individually valid bytes and an independent expected binding. Zero bytes here illustrate syntax only.
+
+The same distinction applies to two SHA-512 commitments. Even a separate wrapper for every purpose cannot prove the domain or the bytes that were hashed. Each family must derive the preimage and check the binding.
+
+## 2. Representation decisions
+
+Follow [Part II](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-2.md#mathematical-values-and-interfaces). Keep fundamental values in `types`, with no project imports outside that package. Put operations on supplied values in `primitives`, which may import `types`. Keep intrinsic checks needed by constructors below that dependency boundary. Do not create a reverse import for convenience.
+
+| Proposed representation | Invariant on successful construction | Further duty of the consumer |
+| --- | --- | --- |
+| Separate closed enums ObjectFormat and DigestAlgorithm | Git formats sha1 and sha256. AF digests sha256 and sha512. Reject cross-enum substitution even for sha256. | Require the format or algorithm specified for this exact field. Keep historical algorithm identifiers separate. |
+| SourceObjectId and DestinationObjectId | Exact format member and immutable bytes of width 20 or 32 respectively for SHA-1 or SHA-256. Class determines role. | Establish actual format, object identity, membership, and correspondence as applicable. |
+| Digest | Exact digest algorithm and immutable bytes of width 32 or 64 as appropriate. | Check required algorithm, purpose, preimage, and independent expected value. No conversion from OID by reinterpretation. |
+| ObjectType and FieldSelector | Closed tokens blob, tree, commit, tag and content, message in separate enums. | Check the combination against the actual object and the eligible region under AF-012. |
+| U64 | Exact built-in integer in [0, 2^64 − 1]. Reject Boolean, subclasses, floats, and coercion. | Establish units, narrower widths, operational bounds, and host representability before use. |
+| ByteRange | Keyword-only ByteOffset and ByteLength, with representable exclusive end. Permit empty spans in the general abstraction. | Establish origin, extent, positivity where required, and relation to other spans. |
+| Timestamp | Checked canonical AF-003 UTC spelling and real Gregorian date. | Establish the source of the assertion and any applicable time policy. |
+| Raw bytes, scalar text, Boolean | Exact immutable bytes, scalar-only strings, and exact Boolean respectively. Validate text emptiness per field. | Check field grammar and limits. Keep display text separate from Git bytes. |
+
+Use frozen, slotted, keyword-only, final value classes with exact constituent checks. Static finality alone does not prevent runtime subclassing. Use exact type checks at boundaries where substitution matters. Equality includes nominal role, algorithm, and bytes where applicable. Distinct values may have equal Python hashes. Test dictionary coexistence, never hash inequality. Disable implicit ordering. Use explicit AF-002 keys where specified. Do not normalize text. Keep transient Python hashes out of all persistent data.
+
+### Dimensional types throughout the mathematical core
+
+**Decision, 25 December 2026.** Preserve each quantity’s mathematical role throughout internal computations, including intermediate results. Enforce distinctions statically and at runtime. Accept the potential runtime and memory cost. Its magnitude remains unmeasured.
+
+**Proposed implementation.** Use independent immutable nominal classes backed by checked U64 magnitudes. Keep U64 for unsigned representation and genuinely dimensionless scalars. A role-specific decoder checks the encoding and constructs the role selected by the containing field. Only the implementation of a checked primitive may temporarily extract magnitudes for arithmetic. Validate operand roles before extraction and return the correct checked type before handing the result to the caller. No implicit integer conversions, mixed-role ordering, or general casts between roles. Prefer named, partial operations with explicit failure cases.
+
+| Operation | Result | Required conditions |
+| --- | --- | --- |
+| Advance a ByteOffset by a ByteLength | ByteOffset | Representable sum and any applicable extent check |
+| Distance from start to end, both ByteOffset | ByteLength | Same coordinate system and start ≤ end |
+| Add two ByteLength values | ByteLength | Representable sum |
+| Add two ObjectCount values or two EdgeCount values | Corresponding count type | Representable sum. Establish disjointness separately if counting a union of sets. |
+| Advance an OccurrenceIndex or RecordOrdinal by one | Same nominal type | Representable successor. Check membership before using it to select an element. |
+| Compute storage for ObjectCount at a fixed BytesPerObject | ByteLength | Explicit rate and checked product. Check host limits before allocation. |
+
+Omit operations without a defined meaning, including offset plus offset, object count plus edge count, and direct comparison of an index with a byte length. Use a dedicated containment predicate for an index and its matching count. A count of N permits zero-based indices strictly below N. A byte span may end exactly at its enclosing extent.
+
+**Coordinate systems.** An offset into an original message and an offset into the containing object can both have magnitude 7. Arithmetic across those origins requires explicit translation using the established field location. Use distinct nominal coordinate types where the distinction is fixed by the algorithm. For dynamically selected objects or fields, establish a common origin from the enclosing evidence. Matching classes alone cannot establish it.
+
+**Qualification.** Pair each permitted operation with a passing typing fixture and an independently checked runtime result. For prohibited substitutions, use equal magnitudes, including zero, so a numeric range check cannot explain rejection. Exercise wrong-role calls through both static checks and runtime tests, verify the exact result class, and include wrong-origin cases in contextual tests. Measure CPU time and peak memory on representative workloads before optimizing.
+
+**Deferred AF-003 vocabulary.** RepositoryIdentifier and AuthorityIdentifier need distinct nominal roles even though both carry scheme and value. ArtifactIdentifier, KeyIdentifier, PolicyRef, ProfileRef, and CollectionReference require checked field combinations. NativeSigning and ManifestSigning have different permitted alternatives. OccurrenceIdentifier needs a source ID, selector, and positive span. Tool carries two text fields. Define these composites with their first consumers. Keep profile selection, key decoding and authorization, registry interpretation, occurrence recognition, collection completeness, and policy resolution with the responsible families. No shared generic record confers these facts.
+
+## 3. Primitive contracts
+
+Let M = 18446744073709551615. The formulas below describe magnitudes after the operation has established operand roles. They do not grant generic arithmetic on dimensional values. Check the applicable bound B explicitly. Where a result is U64, B cannot exceed M.
+
+| Operation | Acceptance rule and result |
+| --- | --- |
+| Add or accumulate | Require a ≤ B and b ≤ B − a before adding. A failed update cannot publish a new total. |
+| Subtract | Require b ≤ a and check the result against its target bound. |
+| Multiply | For a positive a require b ≤ floor(B/a). If a is zero the product is zero. Validate both operands independently even in the zero case. |
+| Range | Require length ≤ M − offset. For region length N require offset ≤ N, then length ≤ N − offset. Require positive length for occurrences. Never rely on slice clipping. |
+| Convert to host size or index | Check the actual target domain and available extent separately. An exclusive endpoint can equal the extent. An element index cannot. |
+| Decimal U64 | Accept exactly ASCII 0 or a nonzero ASCII digit followed by ASCII digits, with at most 20 digits and value ≤ M. Check length before conversion. Consume the entire string. |
+| Binary U64 | Exactly eight unsigned big-endian bytes. Distinguish decoding an exact value from consuming eight bytes at a checked cursor. |
+| Frame | Emit eight-byte U64 byte length followed by the exact bytes. For a cursor reader prove the header exists, then compare the declared length with the remainder before slicing. Return the next cursor on success. Require exhaustion for an exact-frame API. |
+| Hex | AF-003 requires exact lowercase width and explicit algorithm prefix. Separate other grammars, including case-preserving occurrence tokens. Never silently strip whitespace. |
+| Base64 | Standard alphabet, required padding, strict decoding, and equality with padded re-encoding. Check expansion before materializing. Empty bytes encode as empty text. |
+| UTF-8 and time | Decode strictly. Reject surrogates and preserve scalar sequences. Apply BOM restrictions at the relevant artifact boundary. Validate the exact ASCII timestamp form, calendar, and time ranges without consulting a clock. |
+| Elementary hashing | Select an explicit permitted algorithm. Process exactly the supplied bytes in order. Return a checked result only on successful completion. A SHA-1 Git hash is not an AF Digest. Callers establish stream completeness, preimages, roles, and bindings. |
+
+A frame length counts payload bytes. Its header adds eight bytes. Representability of the length does not imply representability of a materialized frame, a cumulative stream count, or a host buffer. Check each required target separately. Do not impose a new universal payload cutoff merely to simplify one allocation strategy.
+
+For AF-007 the domain is framed. The following canonical artifact or collection bytes are fed directly. A collection has LF-terminated records and no binary count prefix. The [snapshot model](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/mathematical-model.md#source-snapshot-commitment) uses counted sequences. Sharing the frame operation does not justify sharing the decision about which stream to build. Keep JSON and JCS integration in Phase 5 and live file handling in Phase 7.
+
+## 4. Failure and independent evidence
+
+Use explicit alternatives for anticipated invalid or unsupported input. Invalid internal constructor arguments can raise exceptions. Classify them at the boundary that knows whether the input was external or supposedly established. Preserve operational exhaustion, unavailable evidence, and defects separately. Never turn a failed read into end-of-input, a failed hash into a digest, or incomplete work into success. Do not use removable assertions for production checks.
+
+[DR-038](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/design-requirements.md) separates representation bounds, chosen operational limits, and environmental availability. [VR-022](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/verification-requirements.md#vr-022-resource-exhaustion) separates checking the reported coverage of required work, enforcing limits during execution, and qualifying failure paths. Passing unit tests addresses only part of the third obligation. No independent object-count ceiling follows from this draft.
+
+## 5. Handoff to Phase 1B
+
+These are review examples. Derive independent fixtures from the specifications before implementation. For each negative case establish the passing counterpart first and isolate one changed condition.
+
+| Passing control | Perturbation or companion check | Expected observation |
+| --- | --- | --- |
+| Same SHA-256 bytes in three correctly typed fields | Exchange typed arguments and separately compare projected text | Static and runtime rejection at role-specific inputs. Equal text is expected. |
+| SHA-256 OID with 32 bytes | Change only format to SHA-1 | Width failure even with an otherwise valid enum member |
+| Decimal M and eight ff bytes | M + 1, trailing LF, leading zero, Boolean | Reject each in the corresponding input domain |
+| General range (M, 0) in extent M | (M, 1), then use (M, 0) as an occurrence | Endpoint overflow and forbidden empty occurrence are different failures |
+| (1, 6) in extent 7 | (1, 7) | Reject before a host slice can silently shorten the result |
+| Empty frame of eight zero bytes | Append one byte | Exact decoder rejects. Cursor decoder consumes eight and leaves one. |
+| Base64 /w== for byte ff | /x== | Reject nonzero pad bits even if a decoder returns ff |
+| 2000-02-29T00:00:00Z | Change year to 1900 | Reject the invalid Gregorian date |
+| Known-answer hash, one chunk and split chunks | Inject failure after a valid prefix | No completed digest for the requested stream |
+
+Add independent known answers for each supported hash and encoding, arithmetic boundary products, conversion limits, truncated frames, invalid UTF-8, zero-length data, and failure before allocation. Exercise extreme lengths symbolically or with bounded test doubles. A round trip alone can preserve the same error in both directions.
+
+**Review decisions.** Adopt distinct source and destination classes and one algorithm-tagged AF Digest. Defer purpose-specific commitment wrappers to the first consuming interfaces. Keep general ranges empty-capable and occurrence ranges positive. These recommendations and the specific operation inventory remain open for review. The choice to enforce dimensional distinctions throughout the mathematical core is settled.
+
+**Exit evidence.** Record reviewed contracts, independent fixture provenance, positive and negative typing controls, fault results, and full core coverage under the [Level 2 procedure](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/development.md#developer-quick-start). Apply the [assurance-first cycle](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-4.md#assurance-first-development) to independent interpretations. Qualify narrowly shared operations once against independent expectations. This draft does not claim that gate has passed.
+
+Primary references include [AF-002 through AF-007 and AF-012](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/artifact-formats.md), [Part I on sharing](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture.md#shared-primitives-and-independent-interpretation), and [Part III on resources](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-3.md).
+
