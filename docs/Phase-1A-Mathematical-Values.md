@@ -1,8 +1,8 @@
 # Phase 1A · Mathematical values and shared primitives
 
-Review draft for [git-crypto-migrate at e329617c](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-4.md#implementation-roadmap) · 25 December 2026
+Design based on [git-crypto-migrate at e329617c](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-4.md#implementation-roadmap) · 25 December 2026
 
-This draft proposes implementation boundaries. The cited project requirements govern. Class names, decomposition, and example test cases are proposals. No production code or qualification result accompanies this review.
+The owner approved the implementation design at commit `e527a3aef4ee88917ae16abe7610cb3e212b391d56b32625ff0fa25119b9fa6a`, including the operation inventory. The cited project requirements govern. Examples illustrate the decisions. Approval supplies no implementation or qualification evidence.
 
 ## 1. What a value proves
 
@@ -18,7 +18,7 @@ The same distinction applies to two SHA-512 commitments. Even a separate wrapper
 
 Follow [Part II](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-2.md#mathematical-values-and-interfaces). Keep fundamental values in `types`, with no project imports outside that package. Put operations on supplied values in `primitives`, which may import `types`. Keep intrinsic checks needed by constructors below that dependency boundary. Do not create a reverse import for convenience.
 
-| Proposed representation | Invariant on successful construction | Further duty of the consumer |
+| Representation | Invariant on successful construction | Further duty of the consumer |
 | --- | --- | --- |
 | Separate closed enums ObjectFormat and DigestAlgorithm | Git formats sha1 and sha256. AF digests sha256 and sha512. Reject cross-enum substitution even for sha256. | Require the format or algorithm specified for this exact field. Keep historical algorithm identifiers separate. |
 | SourceObjectId and DestinationObjectId | Exact format member and immutable bytes of width 20 or 32 respectively for SHA-1 or SHA-256. Class determines role. | Establish actual format, object identity, membership, and correspondence as applicable. |
@@ -35,7 +35,7 @@ Use frozen, slotted, keyword-only, final value classes with exact constituent ch
 
 **Decision, 25 December 2026.** Preserve each quantity’s mathematical role throughout internal computations, including intermediate results. Enforce distinctions statically and at runtime. Accept the potential runtime and memory cost. Its magnitude remains unmeasured.
 
-**Proposed implementation.** Use independent immutable nominal classes backed by checked U64 magnitudes. Keep U64 for unsigned representation and genuinely dimensionless scalars. A role-specific decoder checks the encoding and constructs the role selected by the containing field. Only the implementation of a checked primitive may temporarily extract magnitudes for arithmetic. Validate operand roles before extraction and return the correct checked type before handing the result to the caller. No implicit integer conversions, mixed-role ordering, or general casts between roles. Prefer named, partial operations with explicit failure cases.
+**Implementation design.** Use independent immutable nominal classes backed by checked U64 magnitudes. Keep U64 for unsigned representation and genuinely dimensionless scalars. A role-specific decoder checks the encoding and constructs the role selected by the containing field. Only the implementation of a checked primitive may temporarily extract magnitudes for arithmetic. Validate operand roles before extraction and return the correct checked type before handing the result to the caller. No implicit integer conversions, mixed-role ordering, or general casts between roles. Prefer named, partial operations with explicit failure cases.
 
 | Operation | Result | Required conditions |
 | --- | --- | --- |
@@ -81,11 +81,11 @@ For AF-007 the domain is framed. The following canonical artifact or collection 
 
 Use explicit alternatives for anticipated invalid or unsupported input. Invalid internal constructor arguments can raise exceptions. Classify them at the boundary that knows whether the input was external or supposedly established. Preserve operational exhaustion, unavailable evidence, and defects separately. Never turn a failed read into end-of-input, a failed hash into a digest, or incomplete work into success. Do not use removable assertions for production checks.
 
-[DR-038](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/design-requirements.md) separates representation bounds, chosen operational limits, and environmental availability. [VR-022](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/verification-requirements.md#vr-022-resource-exhaustion) separates checking the reported coverage of required work, enforcing limits during execution, and qualifying failure paths. Passing unit tests addresses only part of the third obligation. No independent object-count ceiling follows from this draft.
+[DR-038](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/design-requirements.md) separates representation bounds, chosen operational limits, and environmental availability. [VR-022](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/verification-requirements.md#vr-022-resource-exhaustion) separates checking the reported coverage of required work, enforcing limits during execution, and qualifying failure paths. Passing unit tests addresses only part of the third obligation. No independent object-count ceiling follows from this design.
 
 ## 5. Handoff to Phase 1B
 
-These are review examples. Derive independent fixtures from the specifications before implementation. For each negative case establish the passing counterpart first and isolate one changed condition.
+These examples illustrate paired controls. Derive independent fixtures from the specifications before implementation. For each negative case establish the passing counterpart first and isolate one changed condition.
 
 | Passing control | Perturbation or companion check | Expected observation |
 | --- | --- | --- |
@@ -101,9 +101,9 @@ These are review examples. Derive independent fixtures from the specifications b
 
 Add independent known answers for each supported hash and encoding, arithmetic boundary products, conversion limits, truncated frames, invalid UTF-8, zero-length data, and failure before allocation. Exercise extreme lengths symbolically or with bounded test doubles. A round trip alone can preserve the same error in both directions.
 
-**Review decisions.** Adopt distinct source and destination classes and one algorithm-tagged AF Digest. Defer purpose-specific commitment wrappers to the first consuming interfaces. Keep general ranges empty-capable and occurrence ranges positive. These recommendations and the specific operation inventory remain open for review. The choice to enforce dimensional distinctions throughout the mathematical core is settled.
+**Approved decisions.** Adopt distinct source and destination classes and one algorithm-tagged AF Digest. Defer purpose-specific commitment wrappers to the first consuming interfaces. Keep general ranges empty-capable and occurrence ranges positive.
 
-**Exit evidence.** Record reviewed contracts, independent fixture provenance, positive and negative typing controls, fault results, and full core coverage under the [Level 2 procedure](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/development.md#developer-quick-start). Apply the [assurance-first cycle](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-4.md#assurance-first-development) to independent interpretations. Qualify narrowly shared operations once against independent expectations. This draft does not claim that gate has passed.
+**Exit evidence.** Record reviewed contracts, independent fixture provenance, positive and negative typing controls, fault results, and full core coverage under the [Level 2 procedure](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/development.md#developer-quick-start). Apply the [assurance-first cycle](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-4.md#assurance-first-development) to independent interpretations. Qualify narrowly shared operations once against independent expectations. Implementation qualification remains outstanding.
 
 Primary references include [AF-002 through AF-007 and AF-012](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/artifact-formats.md), [Part I on sharing](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture.md#shared-primitives-and-independent-interpretation), and [Part III on resources](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/software-architecture-part-3.md).
 
