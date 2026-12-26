@@ -1,4 +1,4 @@
-# Phase 1B.1 fixture evidence
+# Phase 1B fixture evidence
 
 The subjects here are the fixtures and mathematical expectations themselves.
 Keep imports independent of project code. Future implementation tests can
@@ -90,3 +90,61 @@ swaps too. Defer actual field locations, membership, disjointness, occurrence
 recognition and resource failure injection to consumers with evidence.
 Under DR-038 and VR-022 these synthetic checks establish neither enforcement
 during execution nor verification of reported work.
+
+## Phase 1B.2 encoding evidence
+
+[AF-003 and its examples](../../docs/artifact-formats.md), AF-007,
+the [snapshot model](../../docs/mathematical-model.md#source-snapshot-commitment)
+and Phase 1A §3 supply the contracts. `encoding_vectors.py` combines hand
+answers from those examples with synthetic one-condition changes.
+`encoding_oracles.py` contains arithmetic and grammar checks over supplied
+values. The two evidence modules independently list required categories,
+check multiplicities and compare literal and generated answers. Use the
+existing Level 1 and Level 2 commands from the repository root.
+
+### Wire values
+
+* Decimal weights are powers of ten. Check width before arithmetic.
+  A 21-digit positive decimal necessarily also exceeds U64. The width
+  label identifies the early check, while M + 1 isolates overflow at
+  20 digits. Consumer limits are separate synthetic constraints.
+* Base-256 weights run from 256⁷ to 1. Single-bit controls assign a byte
+  position and a bit independently. Frame literals include the consumed
+  length and next position from origin three. For a supplied interval the
+  endpoint relation checks header availability, then adds the declared
+  payload length mathematically. Exact consumption requires equality
+  with the extent. A stream can have valid initial endpoints and a
+  malformed suffix. No general stream grammar is implied for AF-007.
+* Size tests use symbolic payload lengths and zero or eight preceding
+  bytes. M, H and small ceilings model separate targets. Base64 expansion
+  uses four bytes per started triple and is checked against the inverse
+  capacity of complete quartets. No universal materialization limit follows.
+
+### Text values
+
+* The six AF-003 role, prefix and width combinations are transcribed
+  separately from the test grammar. Repeated literal octets and mixed
+  nibble pairs check order. A different complete tag can be well formed
+  yet incompatible with a specified field. Identical SHA-256 spelling
+  cannot prove source, destination or digest role. Git occurrence tokens
+  have their own case and width rules outside this grammar.
+* The Base64 hand answers include AF-003 examples and the RFC 4648
+  section 10 f through foobar sequence. Split octet bits into sextets
+  and zero-fill the final group. Separately check alphabet, placement
+  and unused low bits. Enumerate every nonzero unused suffix per short
+  input. Python's decoder witnesses the same decoded bytes despite those
+  bits, so successful decoding alone supplies insufficient evidence.
+* UTF-8 expectations lay scalar bits into prefix and continuation fields.
+  Inspect malformed patterns separately and cross-check strict Python
+  decoding. Preserve NUL, noncharacters, U+FEFF and distinct composed
+  and decomposed sequences. AF-004 through AF-006 BOM restrictions apply
+  at artifact or collection boundaries. No JSON parsing is exercised.
+* Timestamp spelling uses a whole ASCII match followed by range checks
+  and Gregorian divisibility rules. Compare all month ends across
+  1601–2000 with the next calendar ordinal. Python calendar operations
+  cross-check selected dates without defining the admitted syntax.
+
+The checks exercise fixture consistency only. Production consumers still
+need exact input and result types, rejection and cursor behavior, bounded
+work before allocation, failure injection, field bindings and coverage.
+No hashing, stream commitment or artifact interpretation is qualified.
