@@ -69,6 +69,10 @@ def test_table_identity():
 def test_partitions():
     for answer in v.answers():
         data = answer.message
+        # Select prescribed byte strides by fixture identity, independently of the generator.
+        strides = {"stride-17": 17, "stride-73": 73}
+        if answer.source == "TEST3":
+            strides = {"stride-17": 17408, "stride-73": 74752}
         cuts = []
         counts: Counter[str] = Counter()
         for label, chunks in v.partitions(data):
@@ -83,8 +87,11 @@ def test_partitions():
                 assert chunks == (b"", data, b"", b"")
             elif label == "once":
                 assert chunks == (data,)
-            elif answer.size > 73:
-                assert len(chunks) > 1
+            else:
+                stride = strides[label]
+                full, remainder = divmod(len(data), stride)
+                lengths = (stride,) * full + ((remainder,) if remainder else ())
+                assert tuple(map(len, chunks)) == lengths, (answer.algorithm, answer.size, label)
             state = hashlib.new(answer.algorithm)
             for chunk in chunks:
                 state.update(chunk)
