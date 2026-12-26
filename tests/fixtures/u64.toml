@@ -1,0 +1,65 @@
+# Checked as text only. Each change replaces one complete line in the passing file.
+passing = '''
+from typing import assert_type
+from git_crypto_migrate.types.u64 import U64
+
+class Integer(int):
+    pass
+
+u = U64(value=1)
+assert_type(u, U64)
+assert_type(u.value, int)
+U64(value=True)
+U64(value=Integer(1))
+U64(value=2)
+class Derived(object):
+    pass
+assert_type(u.value, int)  # read
+number: int = 1
+quantity: U64 = u
+'''
+
+[[changes]]
+before = "U64(value=2)"
+after = "U64(value=1.0)"
+diagnostic = 'Argument "value" to "U64" has incompatible type "float"; expected "int"  [arg-type]'
+
+[[changes]]
+before = "U64(value=2)"
+after = 'U64(value="1")'
+diagnostic = 'Argument "value" to "U64" has incompatible type "str"; expected "int"  [arg-type]'
+
+[[changes]]
+before = "U64(value=2)"
+after = "U64(value=None)"
+diagnostic = 'Argument "value" to "U64" has incompatible type "None"; expected "int"  [arg-type]'
+
+[[changes]]
+before = "U64(value=2)"
+after = "U64(value=u)"
+diagnostic = 'Argument "value" to "U64" has incompatible type "U64"; expected "int"  [arg-type]'
+
+[[changes]]
+before = "U64(value=2)"
+after = "U64(2)"
+diagnostic = 'Too many positional arguments for "U64"  [call-arg]'
+
+[[changes]]
+before = "class Derived(object):"
+after = "class Derived(U64):"
+diagnostic = 'Cannot inherit from final class "U64"  [misc]'
+
+[[changes]]
+before = "assert_type(u.value, int)  # read"
+after = "u.value = 2"
+diagnostic = 'Property "value" defined in "U64" is read-only  [misc]'
+
+[[changes]]
+before = "number: int = 1"
+after = "number: int = u"
+diagnostic = 'Incompatible types in assignment (expression has type "U64", variable has type "int")  [assignment]'
+
+[[changes]]
+before = "quantity: U64 = u"
+after = "quantity: U64 = 1"
+diagnostic = 'Incompatible types in assignment (expression has type "int", variable has type "U64")  [assignment]'

@@ -20,7 +20,8 @@ sh scripts/check.sh level2
   interpreter and required tool versions, architectural dependencies,
   production and development mypy, Ruff lint and format, then runs the full
   pytest population once under coverage with the Level 1 Hypothesis profile.
-  It checks coverage status, branch mode, files and raw totals.
+  It reconciles coverage status, raw branch data, files and counts and
+  enforces complete deterministic production coverage.
 - **Level 2** is the comprehensive run. It substitutes the Level 2 profile,
   then adds all three offline amendment checks, pip consistency and local
   documentation checks. The same discovery includes integration, negative,
@@ -151,15 +152,15 @@ From the checkout root run each command and inspect its status and diagnostics.
 
 ```bash
 .venv/bin/python -IB -m mypy --no-incremental
-.venv/bin/python -IB -m mypy --config-file= --check-untyped-defs --exclude '^tests/fixtures/' tests scripts
+MYPYPATH=src .venv/bin/python -IB -m mypy --config-file= --check-untyped-defs --exclude '^tests/fixtures/' tests scripts
 .venv/bin/ruff check --no-fix src/git_crypto_migrate tests
 .venv/bin/ruff format --diff src/git_crypto_migrate tests
 ```
 
 The first command uses the production root in `pyproject.toml`. Supplying
 paths overrides that selection. The second deliberately loads no mypy
-configuration and checks development code with ordinary defaults plus body
-checking. It cannot satisfy the production gate. Tests and scripts may use
+configuration. It resolves production imports through `MYPYPATH=src`
+and checks development code with ordinary defaults plus body checking. It cannot satisfy the production gate. Tests and scripts may use
 `Any` and assertions. Encourage annotations. Ruff is required for production
 and tests, optional for scripts. Review diffs and edit sources manually.
 
@@ -316,13 +317,21 @@ with `missing_lines`, and `num_branches` with `missing_branches`. Review
 `excluded_lines`, `num_partial_branches` and actual `executed_branches`.
 An arc identifies a source and destination. Terminal BrPart alone cannot
 count all missing destinations. Investigate missing files and unexplained
-zero counts. Branchless code can have zero branches. The docstring-only
-scaffold currently generates a no-data warning and a vacuous 100% display.
-It earns no production credit. The integrated review accepts empty execution
-only for the 13 docstring-only initializers. With the first implementation,
-retire that exception in `scripts/check-coverage.py` and replace
-`Layout.test_inert_scaffold` with focused initializer and layout checks.
-Review and enforce the new subject's applicable coverage requirements then.
+zero counts. The integrated checker requires positive production execution,
+active branch measurement in JSON and raw data, and agreement between
+the independently enumerated source tree and the JSON file population.
+It regenerates the report from the run's `.coverage` and current sources
+in a temporary directory and compares file records and totals. Keep the
+checkout and run directory together and unchanged during review.
+
+All current executable production code is deterministic. The checker
+requires executable statements in each non-initializer module, no exclusions,
+and complete statement and branch counts per file, including actual branch
+destinations. A branchless file can have zero destinations with branch
+measurement active. Initializers remain docstring-only and earn no coverage
+credit. The infrastructure controls exercise branchless success, missing
+execution, statement and branch gaps, lost files and inconsistent reports.
+Review scope explicitly when introducing environment-dependent code.
 
 Require zero missing statements and zero missing branch destinations for
 deterministic mathematical code, shared primitives, mathematical types and
@@ -508,8 +517,9 @@ verifier-only contents before adding packaging. Keep using the declarations abov
 
 The regular packages in `src/git_crypto_migrate/` follow the
 [Part II table](software-architecture-part-2.md#package-boundaries).
-All initializers currently contain only docstrings. Update the temporary
-13-file scaffold control deliberately when adding implementations.
+Layout tests check the package inventory and docstring-only initializers
+separately from implementation modules. Import values from their defining
+modules. Keep the source inventory in sync when adding packages.
 
 - `tests/infrastructure/` checks development metadata, layout and name resolution.
 - `tests/architecture/` exercises dependency enforcement. Add runtime authority
@@ -517,11 +527,45 @@ All initializers currently contain only docstrings. Update the temporary
 - `tests/fixtures/` stores tool controls as data. The checker tests materialize
   TOML strings only in temporary trees and never execute those sources. Keep
   defective examples out of importable modules and production measurement.
-- Create `tests/implementation/` with actual subjects. Separate construction
+- `tests/qualification/` holds independent fixtures and oracles without
+  production imports.
+- `tests/implementation/` checks actual subjects. Separate construction
   and assurance expectations and derivations. Reserve integration tests for
   assembled operations, qualification vectors for independent evidence, and
   distribution tests for isolated installed artifacts without checkout fallback.
   Preserve the existing specification vectors in `docs/`.
+
+### Checked values and U64
+
+Import `U64` from `git_crypto_migrate.types.u64`. Construct with
+`U64(value=n)`. The keyword names the stored mathematical magnitude.
+An exact built-in integer is required before either range comparison.
+Wrong types raise `TypeError` without conversion or formatting the input.
+Integers outside 0 through 18446744073709551615 raise `ValueError`.
+These are internal constructor failures. Classify external failures where
+their context is known. Units, host sizes and narrower limits remain
+consumer obligations under the [Phase 1A design](Phase-1A-Mathematical-Values.md).
+
+The frozen slotted dataclass supplies same-class equality, hashing and
+keyword pattern matching. It provides no positional pattern fields,
+ordering or numeric conversions. Replacement via `dataclasses.replace`
+or `copy.replace` invokes checked construction. Static finality still
+allows runtime subclasses. Class patterns and `isinstance` can accept
+those subclasses. Check exact classes at substitution-sensitive inputs.
+Only rely on values with established construction and integrity. Restoration
+via generated `__setstate__` can bypass validation. Directly reinitializing
+an existing instance can write a slot before validation fails. Copying
+does not qualify untrusted state. Freezing protects ordinary use within
+the trusted interpreter.
+
+Run `sh scripts/test.sh tests/implementation` for focused runtime and
+typing controls. The optimized child checks explicit rejection with
+assertions disabled. Its execution contributes no coverage. The typing
+test materializes [paired controls](../tests/fixtures/u64.toml) as separate
+temporary files and invokes strict mypy with the production root and
+one file at a time. It checks the entire diagnostic and source line.
+Mypy accepts Boolean and integer subclasses for an int parameter.
+Runtime controls cover those exclusions.
 
 ### Import policy and limits
 

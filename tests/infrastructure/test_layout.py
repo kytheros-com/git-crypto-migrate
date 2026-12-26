@@ -22,12 +22,20 @@ class Layout(unittest.TestCase):
         self.assertEqual(sysconfig.get_config_var("Py_GIL_DISABLED"), 0)
         self.assertTrue(sys._is_gil_enabled())
 
-    def test_inert_scaffold(self):
-        paths = list(SRC.rglob("*.py"))
-        self.assertEqual(len(paths), 13)
-        for path in paths:
+    def test_package_layout(self):
+        packages = """
+            types primitives construction assurance authorization attestation
+            composition remediation cli external_read external_write external_sign
+        """.split()
+        expected = {PACKAGE, *(PACKAGE / name for name in packages)}
+        self.assertEqual({p.parent for p in SRC.rglob("__init__.py")}, expected)
+        self.assertTrue((PACKAGE / "types/u64.py").is_file())
+        for module in SRC.rglob("*.py"):
+            self.assertIn(module.parent, expected)
+
+    def test_inert_initializers(self):
+        for path in SRC.rglob("__init__.py"):
             with self.subTest(path=path):
-                self.assertEqual(path.name, "__init__.py")
                 tree = ast.parse(path.read_bytes())
                 self.assertIsNotNone(ast.get_docstring(tree))
                 self.assertEqual(len(tree.body), 1)

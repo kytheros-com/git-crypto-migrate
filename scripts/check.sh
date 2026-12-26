@@ -94,7 +94,7 @@ PY
     discovery=$code
     if [ "$discovery" -le 1 ]; then
         run_stage "Production mypy" "$python" -IB -m mypy --no-incremental
-        run_stage "Development mypy" "$python" -IB -m mypy --config-file= --check-untyped-defs \
+        run_stage "Development mypy" env MYPYPATH=src "$python" -IB -m mypy --config-file= --check-untyped-defs \
             --exclude '^tests/fixtures/' tests scripts
         run_stage "Ruff lint" "$ruff" check --no-fix src/git_crypto_migrate tests
         run_stage "Ruff format" "$ruff" format --diff src/git_crypto_migrate tests
