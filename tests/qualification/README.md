@@ -148,3 +148,89 @@ The checks exercise fixture consistency only. Production consumers still
 need exact input and result types, rejection and cursor behavior, bounded
 work before allocation, failure injection, field bindings and coverage.
 No hashing, stream commitment or artifact interpretation is qualified.
+
+## Phase 1B.3 elementary SHA evidence
+
+Only finite sequences of whole bytes are inputs. All update sizes, cuts,
+cursors and cumulative lengths use bytes. The CSV bits column preserves
+NIST source metadata solely to check the conversion. No partial inputs
+or bit-based interfaces are modeled.
+
+### External answers and reproduction
+
+The offline table [sha.csv](sha.csv) contains one answer per record.
+Read the ASCII CSV in order, with LF endings. Decode message and md as
+hex octets except for the explicit repetition below. The inventory key
+is (algorithm, source, bytes). Archive and table checksums identify the
+reviewed inputs and extraction. They do not authenticate the publisher.
+
+* On 2026-12-26 the development VM retrieved the
+  [NIST CAVP byte archive](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip)
+  by HTTPS with curl following redirects from the
+  [secure hashing program](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing).
+  The SHA-256 of shabytetestvectors.zip measured with GNU sha256sum 9.4 was
+  `929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8`.
+  Within shabytetestvectors/ use CAVS 11.0 members named by the uppercase
+  algorithm followed by ShortMsg.rsp or LongMsg.rsp.
+* For each of sha1, sha256 and sha512 in order, take every ShortMsg
+  record, then the first two LongMsg records in file order. Identify
+  each by member and Len. The first two algorithms cover 0 through 64
+  bytes plus 163 and 262. SHA-512 covers 0 through 128 plus 227 and 326.
+  Copy Len to bits, require remainder zero on division by eight and
+  store the quotient in bytes. Copy Msg and MD hex without line endings.
+  Only for Len = 0 replace the source placeholder 00 with an empty field.
+  These 265 records are the NIST answers.
+* Next append eight pattern records per algorithm for lengths absent
+  from those files. For SHA-1 and SHA-256 use 65, 118–121 and 127–129.
+  For SHA-512 use 129, 238–241 and 255–257. Octet i starting at zero is
+  (131 × i) modulo 256. On the same date supply the raw bytes without
+  terminator to `gpg --homedir "$scratch" --no-options --batch --print-md "$algorithm"`
+  using a disposable private directory, uppercase SHA1, SHA256 or SHA512,
+  GnuPG 2.4.4 and Libgcrypt 1.10.3. Remove output whitespace and lowercase
+  the hex. These are independent supplemental answers with no CAVP status.
+* Finally append [RFC 6234](https://www.rfc-editor.org/rfc/rfc6234.html)
+  SHA test driver examples TEST1 (ASCII abc) and TEST3 (one million ASCII
+  a octets represented by repeat-61). Concatenate the published digest
+  fragments and lowercase the hex. Leave bits empty for all non-CAVP rows.
+  The resulting CSV SHA-256 is
+  `d153bbd7960a13c46830c0bf08f5640fde66beb0113315d57994f6efb54f00cd`.
+
+Normal checks require only the committed fixture inputs and the existing
+development environment. Run `sh scripts/test.sh tests/qualification/test_hash_evidence.py`
+for focused checks. No extraction tools, network, keys or archive required.
+The table identity check detects drift. Separate tests check the population,
+source lengths, widths and digest comparisons without relying on that check.
+
+### Scope of the checks
+
+* `hash_vectors.py` records AF-003 roles and [Phase 1A](../../docs/Phase-1A-Mathematical-Values.md)
+  §§2–4 scenarios. The six admitted bindings represent independent field
+  roles. DR-002 migration pairs are a separate constraint. All six ordered
+  substitutions among the three SHA-256 roles retain identical TEST1 bytes.
+  Require role rejection in future consuming interfaces even when the
+  algorithm and bytes coincide. No example establishes a Git preimage,
+  domain, artifact binding, stream provenance or authorization.
+* Compare hashlib observations to the external answers for every schedule.
+  Count schedules by construction even when small inputs give identical
+  chunks. Through 326 bytes, exercise every two-part cut, single octets
+  (zero updates on empty input), one update, consecutive empty updates
+  and two deterministic strides. Thus all available neighboring block and
+  padding cuts occur. TEST3 uses four linear schedules with no exhaustive
+  splits. Reconstruction and digest checks have separate assertions.
+* [FIPS 180-4](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf)
+  §§5.1 and 6 bound the message strictly below 2⁶⁴ or 2¹²⁸ bits.
+  Divide the largest permitted bit count by eight with floor division.
+  The limits apply before internal padding. Eight caller-supplied header
+  bytes count in full. Each symbolic target is isolated. Apply the minimum
+  of all applicable bounds in context, including U64 where required.
+  Host limits constrain materialization and need not cap streaming totals.
+  H and 17 simulate host and operational ceilings. No provider enforcement
+  or allocation is inferred from arithmetic checks.
+* Scenario rows describe requested chunks, successfully consumed byte count,
+  fault stage, outcome and publication permission. A read interrupted before
+  any data denies completion even when the control is empty. An early end
+  after a leaves a valid supplied prefix and an incomplete request for abc.
+  Failure labels describe evidence obligations without selecting a public
+  exception API. Inject these faults when interfaces exist, including
+  unavailable algorithms, provider errors and invalid returned objects.
+  The checks here validate records and library observations only.
