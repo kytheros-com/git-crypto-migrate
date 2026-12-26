@@ -110,8 +110,10 @@ def substitutions():
     operations = (*ARITHMETIC, SPAN, *MEMBERSHIP)
     roles = sorted({role for op in operations for role in op.inputs})
     for op in operations:
-        for n in (0, 1):
-            args = (n, n + 1) if op in MEMBERSHIP else (n,) * len(op.inputs)
+        controls = [(n,) * len(op.inputs) for n in (0, 1)]
+        if op in MEMBERSHIP:
+            controls = [(0, 1), (1, 2), (0, 0)]
+        for args in controls:
             for i, role in enumerate(op.inputs):
                 for wrong in roles:
                     if wrong != role:

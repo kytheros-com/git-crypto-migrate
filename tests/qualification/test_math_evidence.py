@@ -1,6 +1,7 @@
 """Check fixture consistency independently of any implementation."""
 
-from itertools import accumulate
+from collections import Counter
+from itertools import accumulate, product
 
 import pytest
 from hypothesis import given
@@ -41,28 +42,72 @@ def test_hand_answers(good: v.Case, bad: v.Case):
         assert arithmetic(case.op, case.args, case.bound) == case.expected
 
 
-def test_roles():
+# Hand transcription of Phase 1A §§2–3. Keep these tuples independent of Operation.
+type Signature = tuple[str, tuple[str, ...], str]
+
+ARITHMETIC: tuple[Signature, ...] = (
+    ("add", ("U64", "U64"), "U64"),
+    ("subtract", ("U64", "U64"), "U64"),
+    ("multiply", ("U64", "U64"), "U64"),
+    ("advance", ("ByteOffset", "ByteLength"), "ByteOffset"),
+    ("distance", ("ByteOffset", "ByteOffset"), "ByteLength"),
+    ("lengths", ("ByteLength", "ByteLength"), "ByteLength"),
+    ("objects", ("ObjectCount", "ObjectCount"), "ObjectCount"),
+    ("edges", ("EdgeCount", "EdgeCount"), "EdgeCount"),
+    ("next_index", ("OccurrenceIndex",), "OccurrenceIndex"),
+    ("next_record", ("RecordOrdinal",), "RecordOrdinal"),
+    ("storage", ("ObjectCount", "BytesPerObject"), "ByteLength"),
+)
+SPAN: Signature = ("range", ("ByteOffset", "ByteLength"), "ByteRange")
+MEMBERSHIP: tuple[Signature, ...] = (
+    ("contains", ("OccurrenceIndex", "OccurrenceCount"), "bool"),
+    ("contains", ("RecordOrdinal", "RecordCount"), "bool"),
+)
+SIGNATURES = (*ARITHMETIC, SPAN, *MEMBERSHIP)
+MEMBERSHIP_RESULTS = {(0, 1): True, (1, 2): True, (0, 0): False}
+
+
+def test_signatures():
+    assert len(set(SIGNATURES)) == len(SIGNATURES)
+    assert Counter(v.ARITHMETIC) == Counter(ARITHMETIC)
+    assert v.SPAN == SPAN
+    assert Counter(v.MEMBERSHIP) == Counter(MEMBERSHIP)
     assert {good.op for good, _ in v.PAIRS} == set(v.ARITHMETIC)
-    seen = set()
-    for op, args, changed in v.substitutions():
+
+
+def expected_substitutions():
+    # Enumerate complete role tuples and filter, independently of slot replacement.
+    roles = {role for _, inputs, _ in SIGNATURES for role in inputs}
+    for signature in SIGNATURES:
+        _, inputs, _ = signature
+        controls: tuple[tuple[int, ...], ...]
+        if signature in MEMBERSHIP:
+            controls = tuple(MEMBERSHIP_RESULTS)
+        elif len(inputs) == 1:
+            controls = ((0,), (1,))
+        else:
+            controls = ((0, 0), (1, 1))
+        for candidate in product(sorted(roles), repeat=len(inputs)):
+            if differences(inputs, candidate) == 1:
+                for args in controls:
+                    yield signature, args, candidate
+
+
+def test_roles():
+    actual = Counter(v.substitutions())
+    expected = Counter(expected_substitutions())
+    assert actual == expected
+    for (op, args, changed), count in actual.items():
+        assert count == 1
         assert all(constituent(n) is None for n in args)
-        if op in v.MEMBERSHIP:
-            assert args[0] < args[1]
-        elif op == v.SPAN:
+        if op in MEMBERSHIP:
+            assert (args[0] < args[1]) is MEMBERSHIP_RESULTS[args]
+        elif op == SPAN:
             assert not range_failures(v.Range(*args))
         else:
             assert type(arithmetic(op, args, v.M)) is int
         assert differences(op.inputs, changed) == 1
-        assert all(
-            other.inputs != changed
-            for other in (*v.ARITHMETIC, *v.MEMBERSHIP, v.SPAN)
-            if other.name == op.name
-        )
-        seen.add((op, args, changed))
-    for n in (0, 1):
-        assert (v.ADVANCE, (n, n), ("ByteOffset", "ByteOffset")) in seen
-        assert (v.OBJECTS, (n, n), ("ObjectCount", "EdgeCount")) in seen
-        assert (v.MEMBERSHIP[0], (n, n + 1), ("OccurrenceIndex", "ByteLength")) in seen
+        assert all(inputs != changed for name, inputs, _ in SIGNATURES if name == op.name)
 
 
 def test_intermediate_storage_then_advance():

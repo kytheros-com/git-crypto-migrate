@@ -32,11 +32,27 @@ coverage excludes this directory.
   [development procedure](../../docs/development.md). Review discrepancies
   against the original contracts before preserving a regression.
 * `substitutions()` pairs a valid signature with each one-slot role error.
-  The same argument tuple applies to both calls. Indices use a larger
-  population to keep the passing control in bounds. OccurrenceCount and
+  The same argument tuple applies to both calls. Membership controls include
+  (0, 1) and (1, 2) returning true and (0, 0) returning false. OccurrenceCount and
   RecordCount are local labels for matching populations pending API design.
   POSITIONS records true and false predicate answers. A mismatched role
   instead requires rejection.
+
+## Independent dimensional inventory
+
+The literal tuples in `test_math_evidence.py` repeat the signatures from
+Phase 1A §§2–3 intentionally. Reading expected roles from the same declarations
+would let a consistent error such as an EdgeCount sum returning ObjectCount
+pass. The inventory includes the three scalar operations alongside the eight
+dimensional arithmetic signatures, range construction and two membership
+predicates. Accumulation uses successive additions.
+
+The independent check enumerates ordered tuples over the ten input roles
+and keeps those differing in exactly one slot. Comparing multiplicities
+preserves duplicates as evidence. The original 26 slots at two controls
+each gave 468 substitutions with nine alternatives per slot. The empty
+population adds four slots at nine alternatives each, giving 504.
+A well-typed false answer remains a successful predicate evaluation.
 
 ## Controls when interfaces exist
 
