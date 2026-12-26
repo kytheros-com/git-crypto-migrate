@@ -1,0 +1,7 @@
+# Each statement in the failing batch replaces a well-typed statement on the same line.
+argument = 'error: Argument "{key}" to "{function}" has incompatible type "{actual}"; expected "{required}"  [arg-type]'
+positional = 'error: Too many positional arguments for "{function}"  [call-arg]'
+definition = 'note: "{function}" defined in "git_crypto_migrate.primitives.arithmetic"'
+assignment = 'error: Incompatible types in assignment (expression has type "{actual}", variable has type "{required}")  [assignment]'
+incomplete = 'error: Match statement has unhandled case for values of type "Literal[ArithmeticFailure.LIMIT_EXCEEDED]"  [exhaustive-match]'
+advice = 'note: If match statement is intended to be non-exhaustive, add `case _: pass`'

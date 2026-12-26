@@ -70,7 +70,25 @@ checks all 42 assignment directions with zero magnitudes. The
 [dimensional templates](../fixtures/dimensions.toml) supply paired lines
 for one passing and one failing file. Compare the full multiset of expected
 diagnostics, including paths, line numbers, types and codes. These checks
-establish nominal separation before operation interfaces exist.
+establish nominal separation independently of operation calls.
+
+### Phase 1C.3 checked arithmetic
+
+`arithmetic.py` transcribes the [approved interfaces](../../docs/Phase-1A-Mathematical-Values.md#checked-arithmetic-decisions-for-phase-1c3)
+and reconciles them with Phase 1B.1. The unchanged mathematical oracle
+evaluates full integer results. A lower failure is underflow. For an
+upper failure repeat the membership test at M. Failure there means
+overflow, otherwise only the supplied limit was exceeded. No production
+preconditions, enum values or declarations enter this derivation.
+
+The implementation tests compare all 31 operand and limit slots with seven
+alternative real roles at zero and one. Phase 1B.1 supplies operand swaps.
+The separate bound controls use zero operands. A correctly typed successor
+at limit zero returns LIMIT_EXCEEDED. A wrong bound still raises TypeError.
+Static controls pair a valid batch with one isolated error per case, using
+[expected diagnostics](../fixtures/arithmetic.toml) and matching notes too.
+Prefix controls apply the same input sequences to the scalar, length and
+two count additions. The caller retains the last successful total.
 
 ## Controls for future operations
 

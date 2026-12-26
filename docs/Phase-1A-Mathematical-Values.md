@@ -73,6 +73,39 @@ Let M = 18446744073709551615. The formulas below describe magnitudes after the o
 | UTF-8 and time | Decode strictly. Reject surrogates and preserve scalar sequences. Apply BOM restrictions at the relevant artifact boundary. Validate the exact ASCII timestamp form, calendar, and time ranges without consulting a clock. |
 | Elementary hashing | Select an explicit permitted algorithm. Process exactly the supplied bytes in order. Return a checked result only on successful completion. A SHA-1 Git hash is not an AF Digest. Callers establish stream completeness, preimages, roles, and bindings. |
 
+### Checked arithmetic decisions for Phase 1C.3
+
+The owner approved the following implementation choices under the governing requirements. In `primitives.arithmetic` each argument is keyword-only. Each operation takes a required `limit` of exactly the successful result type T and returns `T | ArithmeticFailure`. The closed enum lives in `types.arithmetic`. Raise `TypeError` for an incorrect operand or limit class, including a subclass. Validate every role before extracting magnitudes, even for zero products. Rely on established constituent integrity as for U64.
+
+Let r be the mathematical integer result and B the inclusive limit magnitude with 0 ≤ B ≤ M. These cases define the outcome independently of the computational method.
+
+| Condition | Outcome |
+| --- | --- |
+| r < 0 | `UNDERFLOW` |
+| r > M | `OVERFLOW`, even when the operational bound is smaller |
+| B < r ≤ M | `LIMIT_EXCEEDED` |
+| 0 ≤ r ≤ B | Checked T of magnitude r |
+
+Apply the addition and multiplication preconditions above against M first and then B before computing a sum or product. Successors add one. Distance subtracts start from end. For subtraction only the difference must fit B. A zero product fits even when the other operand exceeds B.
+
+| Phase 1B.1 fixture | Function | Ordered operand names and roles | T for limit and success |
+| --- | --- | --- | --- |
+| add | `add_u64` | left U64, right U64 | U64 |
+| subtract | `subtract_u64` | left U64, right U64 | U64 |
+| multiply | `multiply_u64` | left U64, right U64 | U64 |
+| advance | `advance_offset` | offset ByteOffset, length ByteLength | ByteOffset |
+| distance | `distance` | start ByteOffset, end ByteOffset | ByteLength |
+| lengths | `add_lengths` | left ByteLength, right ByteLength | ByteLength |
+| objects | `add_objects` | left ObjectCount, right ObjectCount | ObjectCount |
+| edges | `add_edges` | left EdgeCount, right EdgeCount | EdgeCount |
+| next_index | `next_index` | index OccurrenceIndex | OccurrenceIndex |
+| next_record | `next_record` | ordinal RecordOrdinal | RecordOrdinal |
+| storage | `storage_size` | count ObjectCount, rate BytesPerObject | ByteLength |
+
+For accumulation, retain the immutable total until a checked addition succeeds. On failure stop with the prior total intact and propagate the failure. A valid prefix cannot establish a completed computation. Consumers establish coordinate identity, population membership, disjointness, available extents and host constraints separately.
+
+### Framing and stream context
+
 A frame length counts payload bytes. Its header adds eight bytes. Representability of the length does not imply representability of a materialized frame, a cumulative stream count, or a host buffer. Check each required target separately. Do not impose a new universal payload cutoff merely to simplify one allocation strategy.
 
 For AF-007 the domain is framed. The following canonical artifact or collection bytes are fed directly. A collection has LF-terminated records and no binary count prefix. The [snapshot model](https://github.com/kytheros-com/git-crypto-migrate/blob/e329617ccc57851321ea686ac75226a04648f49e48fdd54c476bc0a97e1559d5/docs/mathematical-model.md#source-snapshot-commitment) uses counted sequences. Sharing the frame operation does not justify sharing the decision about which stream to build. Keep JSON and JCS integration in Phase 5 and live file handling in Phase 7.
