@@ -1,0 +1,25 @@
+# One independent line per control. Each template is expanded for all seven roles.
+[[changes]]
+good = "{role}(magnitude=n)"
+bad = "{role}(magnitude=0)"
+diagnostic = 'Argument "magnitude" to "{role}" has incompatible type "int"; expected "U64"  [arg-type]'
+
+[[changes]]
+good = "{role}(magnitude=n)"
+bad = "{role}(n)"
+diagnostic = 'Too many positional arguments for "{role}"  [call-arg]'
+
+[[changes]]
+good = "class Derived{role}(object): pass"
+bad = "class Derived{role}({role}): pass"
+diagnostic = 'Cannot inherit from final class "{role}"  [misc]'
+
+[[changes]]
+good = "assert_type(v{role}.magnitude, U64)"
+bad = "v{role}.magnitude = n"
+diagnostic = 'Property "magnitude" defined in "{role}" is read-only  [misc]'
+
+[assignment]
+good = "as{target}From{source}: {target} = v{target}"
+bad = "as{target}From{source}: {target} = v{source}"
+diagnostic = 'Incompatible types in assignment (expression has type "{source}", variable has type "{target}")  [assignment]'

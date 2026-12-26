@@ -54,7 +54,25 @@ each gave 468 substitutions with nine alternatives per slot. The empty
 population adds four slots at nine alternatives each, giving 504.
 A well-typed false answer remains a successful predicate evaluation.
 
-## Controls when interfaces exist
+### Phase 1C.2 nominal values
+
+`dimensional_roles.py` transcribes the seven approved roles from the
+Phase 1A operation table. Reconcile them with Phase 1B.1 input roles
+after setting aside U64 and the provisional OccurrenceCount and
+RecordCount. The expected cross-role population is the Cartesian product
+of the seven names without its diagonal. It is independent of production
+declarations and the operation-specific substitutions above.
+
+The implementation tests check each ordered pair at zero, one and M for
+inequality and rejection as a constituent. Each constructor accepts only
+a trusted U64, so wrapping a value of its own role also fails. Strict mypy
+checks all 42 assignment directions with zero magnitudes. The
+[dimensional templates](../fixtures/dimensions.toml) supply paired lines
+for one passing and one failing file. Compare the full multiset of expected
+diagnostics, including paths, line numbers, types and codes. These checks
+establish nominal separation before operation interfaces exist.
+
+## Controls for future operations
 
 For each signature, including range construction and containment, prepare
 a well-typed call and assert its precise return type with typing.assert_type.
@@ -80,8 +98,7 @@ classes and magnitudes, rejection reason, and no published failed update.
 Exercise INVALID on construction and before zero products in both orders.
 Boolean and int subclasses can satisfy static int annotations. Exercise
 runtime subclass substitution and coercion traps even where typing passes.
-Check actual host targets before allocation. The scaffold supplies no such
-interfaces yet.
+Check actual host targets before allocation when conversion interfaces exist.
 
 Consumers must establish common origins or translate explicitly. For example,
 pair two message offsets with a case changing only one origin to the object

@@ -567,6 +567,20 @@ one file at a time. It checks the entire diagnostic and source line.
 Mypy accepts Boolean and integer subclasses for an int parameter.
 Runtime controls cover those exclusions.
 
+### Dimensional values
+
+Import a nominal role from `git_crypto_migrate.types.dimensions`. For example,
+`ByteLength(magnitude=U64(value=7))` carries a byte length. Each role has
+one keyword-only constituent and requires its exact type to be U64.
+Subclasses and raw integers raise `TypeError`. The constructor relies on
+trusted U64 construction for range integrity. The same interpreter and
+reliance assumptions apply to both layers. A shared magnitude supplies
+no coordinate origin, membership or conversion between roles.
+
+The [qualification inventory](../tests/qualification/README.md#phase-1c2-nominal-values)
+describes the separate runtime and batched static controls. Keep checks
+of operation arguments and results with their eventual interfaces.
+
 ### Import policy and limits
 
 The [checker](../scripts/check-dependencies.py) walks regular Python source

@@ -14,6 +14,7 @@ from hypothesis import strategies as st
 
 from git_crypto_migrate.types.u64 import U64
 
+from ..qualification.dimensional_roles import ROLES
 from ..qualification.math_vectors import INVALID, POWERS, M
 
 
@@ -132,7 +133,7 @@ def test_nominal_boundary():
 def test_optimized(tmp_path: Path):
     source = Path(__file__).resolve().parents[2] / "src"
     result = subprocess.run(
-        [sys.executable, "-IBO", "-c", OPTIMIZED, str(source)],
+        [sys.executable, "-IBO", "-c", OPTIMIZED, str(source), *ROLES],
         cwd=tmp_path,
         capture_output=True,
         text=True,
@@ -145,6 +146,7 @@ def test_optimized(tmp_path: Path):
 OPTIMIZED = """
 import sys
 sys.path.insert(0, sys.argv[1])
+from git_crypto_migrate.types import dimensions
 from git_crypto_migrate.types.u64 import U64
 
 if __debug__ or U64(value=0).value != 0:
@@ -157,5 +159,19 @@ for value, error in ((True, TypeError), (-1, ValueError), (2**64, ValueError)):
             raise
     else:
         raise SystemExit("accepted invalid value")
+derived = type("Derived", (U64,), {})
+for name in sys.argv[2:]:
+    cls = getattr(dimensions, name)
+    zero = U64(value=0)
+    if cls(magnitude=zero).magnitude is not zero:
+        raise SystemExit(name + " failed construction")
+    for bad in (0, derived(value=0)):
+        try:
+            cls(magnitude=bad)
+        except TypeError as exc:
+            if type(exc) is not TypeError:
+                raise
+        else:
+            raise SystemExit(name + " accepted invalid magnitude")
 print("validated")
 """
