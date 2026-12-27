@@ -187,6 +187,37 @@ After validation and mathematical sizing, check host representability, then the 
 
 Preflight retains constant additional state. Input can overlap output, cached representations, writer buffers and copies during resizing or widening. The logical output limit does not bound aggregate working memory. Callers remain responsible for applicable overlapping lifetime and resource controls under [Part III](software-architecture-part-3.md#resource-accounting) and [DR-038](design-requirements.md#dr-038).
 
+### Canonical UTC timestamps for Phase 1C.10
+
+Under AF-003, a Timestamp preserves exactly the 20 ASCII characters
+`YYYY-MM-DDTHH:MM:SSZ`. Use the proleptic Gregorian calendar for years
+0001–9999. February has 29 days in years divisible by four except centuries
+indivisible by 400. Hours range from 00 to 23 and minutes and seconds from
+00 to 59. No offset, fractional part, leap second, whitespace or alternate
+spelling is admissible. This value proves no historical time, freshness,
+trust or authorization.
+
+Use `validate_timestamp(text=...)` on external text. Success returns a frozen,
+slotted `Timestamp` retaining the original string in `.text`. Failure returns
+the first applicable `TimestampFailure` in order of SYNTAX, YEAR, MONTH, DAY,
+HOUR, MINUTE and SECOND. Direct construction with `Timestamp(text=...)`
+enforces the same invariant and raises a dedicated ValueError subclass
+carrying the reason. The validator catches only this exception. Both calls
+require an exact built-in str by keyword and raise TypeError for misuse.
+Environmental failures and unexpected defects propagate.
+
+Check length before inspecting contents. A fixed-width full match limits
+conversion to six fields of at most four ASCII digits each. Direct Gregorian
+arithmetic avoids clock, locale, timezone and platform time conversions.
+Work and extra storage are bounded independently of supplied length.
+The caller owns input allocation and any enclosing artifact limits.
+
+The grammar fixes field boundaries and the calendar and time predicates use
+disjoint fields. Exercise all dates at 12:34:56 and all seconds of the day
+on 2000-02-29. Reconcile consecutive civil ordinals and seconds independently
+and exercise leap boundaries at multiple times. This decomposition depends
+on the absence of date-dependent time rules. Revisit it if that changes.
+
 ## 4. Failure and independent evidence
 
 Use explicit alternatives for anticipated invalid or unsupported input. Invalid internal constructor arguments can raise exceptions. Classify them at the boundary that knows whether the input was external or supposedly established. Preserve operational exhaustion, unavailable evidence, and defects separately. Never turn a failed read into end-of-input, a failed hash into a digest, or incomplete work into success. Do not use removable assertions for production checks.
