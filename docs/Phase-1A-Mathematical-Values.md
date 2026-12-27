@@ -122,6 +122,18 @@ Empty sequences and intervals are valid. All three operations succeed for zero l
 
 Wrong argument types raise TypeError. Invalid internal Cursor bounds raise ValueError. A valid request exceeding the remaining length returns CursorFailure.INSUFFICIENT_INPUT. Propagate environmental exceptions separately under [DR-038](design-requirements.md#dr-038). Construction, advancement and restriction retain B by identity and use constant additional storage. Even a tiny child keeps the entire backing sequence alive. Only take may materialize the checked payload. Callers remain responsible for applicable materialization limits, lifetime and resource controls under [Part III](software-architecture-part-3.md#materialization-and-streaming).
 
+### Checked binary U64 reading for Phase 1C.6
+
+**Approved mathematical contract.** Given an established cursor C = (B, l, p, u), require 8 ≤ u − p. Otherwise return insufficient input without a partial value or advancement, even when B extends beyond u. On success return the unsigned magnitude
+
+`sum(B[p+i] * 2**(8*(7-i)) for i in range(8))`
+
+and the cursor (B, l, p+8, u). Preserve the original cursor on every outcome. Every complete word is valid. Only the enclosing consumer can assign a dimension or field meaning and decide whether trailing bytes are permitted.
+
+**Python representation decisions.** The keyword-only `read_u64(cursor=...)` operation uses checked take with ByteLength eight and passes the exact payload to the exact binary decoder. Return the existing `CursorFailure.INSUFFICIENT_INPUT` alternative or a frozen, slotted, keyword-only `ReadU64` containing `value: U64` and `advanced: Cursor`. Use the cursor's identity comparison, hashing and display conventions. The advanced cursor from take retains the entire original backing. Temporary payload storage is bounded by eight bytes.
+
+Wrong argument types raise TypeError. A decoder WIDTH result after successful consumption violates the internal composition invariant and raises RuntimeError. Propagate operational exceptions separately under [DR-038](design-requirements.md#dr-038).
+
 ### Framing and stream context
 
 A frame length counts payload bytes. Its header adds eight bytes. Representability of the length does not imply representability of a materialized frame, a cumulative stream count, or a host buffer. Check each required target separately. Do not impose a new universal payload cutoff merely to simplify one allocation strategy.
