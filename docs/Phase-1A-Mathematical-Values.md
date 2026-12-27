@@ -104,6 +104,24 @@ Apply the addition and multiplication preconditions above against M first and th
 
 For accumulation, retain the immutable total until a checked addition succeeds. On failure stop with the prior total intact and propagate the failure. A valid prefix cannot establish a completed computation. Consumers establish coordinate identity, population membership, disjointness, available extents and host constraints separately.
 
+### Immutable bounded byte cursors for Phase 1C.5
+
+**Approved mathematical contract.** A cursor C = (B, l, p, u) binds one immutable byte sequence B to an inclusive lower bound l, current position p and exclusive upper bound u. Require 0 ≤ l ≤ p ≤ u ≤ len(B) ≤ M. All three positions are absolute ByteOffsets from the start of B, even in nested cursors. A complete cursor starts at (B, 0, 0, len(B)). An explicitly bounded cursor must establish the full invariant. This local context establishes no external provenance, artifact identity or authorization.
+
+Remaining length is the ByteLength u − p. The cursor is at end exactly when p = u. For a ByteLength n require n ≤ u − p before computing q = p + n, slicing or materializing bytes. Otherwise report insufficient input. The following operations leave C unchanged on every outcome.
+
+| Operation | Successful result |
+| --- | --- |
+| Advance | A = (B, l, q, u) |
+| Take | The exact bytes at absolute positions p through q exclusive and advanced cursor A |
+| Subcursor | Child (B, p, p, q) and advanced parent A |
+
+Empty sequences and intervals are valid. All three operations succeed for zero length, including at end. An enclosing parser requiring forward progress must establish it separately.
+
+**Python representation decisions.** Use exact built-in bytes and exact nominal arguments. Use frozen, slotted, keyword-only Cursor, Taken and Split values with identity equality and hashing and no generated field display. Taken names its payload and advanced cursor. Split names its child and advanced parent. Only the operations establish correspondence to a particular input. Python encapsulation provides no security boundary against arbitrary in-process execution.
+
+Wrong argument types raise TypeError. Invalid internal Cursor bounds raise ValueError. A valid request exceeding the remaining length returns CursorFailure.INSUFFICIENT_INPUT. Propagate environmental exceptions separately under [DR-038](design-requirements.md#dr-038). Construction, advancement and restriction retain B by identity and use constant additional storage. Even a tiny child keeps the entire backing sequence alive. Only take may materialize the checked payload. Callers remain responsible for applicable materialization limits, lifetime and resource controls under [Part III](software-architecture-part-3.md#materialization-and-streaming).
+
 ### Framing and stream context
 
 A frame length counts payload bytes. Its header adds eight bytes. Representability of the length does not imply representability of a materialized frame, a cumulative stream count, or a host buffer. Check each required target separately. Do not impose a new universal payload cutoff merely to simplify one allocation strategy.
