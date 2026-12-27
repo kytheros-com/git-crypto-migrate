@@ -134,6 +134,25 @@ and the cursor (B, l, p+8, u). Preserve the original cursor on every outcome. Ev
 
 Wrong argument types raise TypeError. A decoder WIDTH result after successful consumption violates the internal composition invariant and raises RuntimeError. Propagate operational exceptions separately under [DR-038](design-requirements.md#dr-038).
 
+### Canonical frames for Phase 1C.7
+
+**Approved mathematical contract.** Under [AF-007](artifact-formats.md#commitments-and-signatures), frame(b) = u64be(len(b)) || b. The unsigned eight-byte header counts only payload bytes. The wire field admits every magnitude through M. For a cursor (B, l, p, u) let n be the declared payload length, q = p + 8 and e = q + n in mathematical integers. Apply the following failures in order, without performing unchecked bounded additions.
+
+| Condition | Outcome |
+| --- | --- |
+| u − p < 8 | TRUNCATED_HEADER |
+| n > M − 8 | FRAME_LENGTH_OVERFLOW |
+| n > M − q | FRAME_ENDPOINT_OVERFLOW |
+| n > u − q | TRUNCATED_PAYLOAD |
+
+On success return payload (B, q, q, e) and advanced parent (B, l, e, u). Leave the input unchanged on every outcome. Even an empty frame consumes eight bytes. Exact decoding starts at zero over the complete sequence and returns only the payload cursor. Here e equals the complete frame length, so endpoint overflow cannot follow a successful length check. Report TRAILING_DATA only after a successful read with unconsumed bytes.
+
+**Python representation decisions.** Use keyword-only operations, exact types, a frozen slotted ReadFrame with named payload and advanced cursors and the cursor's identity and display conventions. Reading retains the backing and materializes only the header. Interpret the checked U64 as a ByteLength here. Checked addition establishes the complete length. Checked offset advancement against u distinguishes overflow from insufficient extent. A subsequent subcursor rejection or an impossible arithmetic or exact-decoding outcome is an internal defect (RuntimeError).
+
+For materialized encoding require exact bytes and an explicit inclusive ByteLength limit for this call's complete output, including the header. Before creating output check complete length against M, then the host sequence length domain (sys.maxsize), then the caller's remaining output allowance, with zero overshoot. Return FRAME_LENGTH_OVERFLOW, HOST_SIZE_EXCEEDED or LIMIT_EXCEEDED respectively. No universal payload cutoff follows. Environmental allocation failures propagate separately. The caller accounts for overlapping input and output lifetimes and selects applicable allowances under [Part III](software-architecture-part-3.md#prospective-and-deferred-checks). Wrong argument types raise TypeError.
+
+**Evidence refinement.** Phase 1B.2's endpoint oracle labels any complete header extending beyond the supplied extent as a payload failure. For bounded inputs this includes both overflow cases and ordinary payload truncation. Preserve that evidence and reconcile the finer outcomes back to the coarse label.
+
 ### Framing and stream context
 
 A frame length counts payload bytes. Its header adds eight bytes. Representability of the length does not imply representability of a materialized frame, a cumulative stream count, or a host buffer. Check each required target separately. Do not impose a new universal payload cutoff merely to simplify one allocation strategy.
