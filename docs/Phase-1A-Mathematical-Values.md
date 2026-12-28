@@ -361,6 +361,52 @@ those populations and exercise the existing GitHash and Digest constructors
 alongside both identifier constructors and all six codecs in the new
 inventory, using identical SHA-256 bytes for every role.
 
+### Byte ranges and checked extents for Phase 1C.13
+
+The [AF-003](artifact-formats.md#common-types-and-canonical-primitives) byte
+coordinates carry separate roles in memory. The keyword-only, frozen, slotted,
+final [ByteRange](../src/git_crypto_migrate/types/byte_range.py) has exactly
+two fields, `offset: ByteOffset` and `length: ByteLength`. Both participate in
+equality and hashing. There is no implicit order. A half-open empty span still
+identifies a position. For example, an extent of seven contains the empty span
+at seven and excludes the empty span at eight. Collapsing them would lose the
+information needed to answer that question.
+
+For magnitudes o and l, construction requires l ≤ M − o. Direct construction
+and dataclass replacement raise `EndpointOverflow` (a `ValueError`) on violation.
+This check belongs to the type so every constructor path enforces it without
+a dependency from types to primitives. All operands require exact nominal
+types. Misuse raises `TypeError`, including when the magnitudes are zero.
+
+The [range operations](../src/git_crypto_migrate/primitives/ranges.py) use
+keyword-only arguments.
+
+| Operation | Established result |
+| --- | --- |
+| `checked_range(offset=…, length=…)` | Invoke the constructor and translate only endpoint overflow to `ArithmeticFailure.OVERFLOW`. |
+| `endpoint(span=…)` | Use `advance_offset` with the maximum byte offset to derive the exclusive `ByteOffset` o + l. An impossible failure, wrong role or inconsistent displacement raises `RuntimeError`. |
+| `contained(span=…, extent=…)` | For a zero-origin `ByteLength` of magnitude N, check o ≤ N before l ≤ N − o. Return a Boolean. False is a successful evaluation. |
+
+These operations use constant space and bounded arithmetic. They neither
+allocate the indicated bytes nor convert coordinates to host indices.
+Operational exceptions propagate. The [bounded cursor](#immutable-bounded-byte-cursors-for-phase-1c5)
+retains backing bytes and enforces its own lower, position and upper bounds.
+A numerical extent alone cannot establish those bounds or a common origin.
+Callers must establish coordinate identity, backing and byte availability,
+repository or object membership, host feasibility, non-overlap and access
+authority as applicable. Occurrence consumers must additionally establish
+positive length and eligibility.
+
+[Independent checks](../tests/implementation/test_byte_range.py) reconcile
+the Phase 1B.1 RANGES pairs with unbounded integer sums. The two occurrence-only
+empty failures remain valid general spans. Enumerating each triple in 0–15
+checks multiplicity and equality boundaries against the subtraction form.
+Symbolic U64 cases and full-width properties cover larger endpoints, including
+the signed host boundary, and monotonicity in extent and length. The
+[substitution inventory](../tests/qualification/range_signatures.py) includes
+reverse substitutions at existing cursor positions without changing earlier
+qualification populations.
+
 ## 4. Failure and independent evidence
 
 Use explicit alternatives for anticipated invalid or unsupported input. Invalid internal constructor arguments can raise exceptions. Classify them at the boundary that knows whether the input was external or supposedly established. Preserve operational exhaustion, unavailable evidence, and defects separately. Never turn a failed read into end-of-input, a failed hash into a digest, or incomplete work into success. Do not use removable assertions for production checks.
