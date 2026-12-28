@@ -257,11 +257,14 @@ subtract only after success. Excess input or a nonzero remainder at end
 returns LENGTH_MISMATCH. This accounts for every preimage byte, headers
 included, without adding potentially overflowing counts.
 
-Each call opens fresh state, consumes one pass, releases each chunk before
+Each call opens fresh state, consumes one pass, drops its local chunk reference before
 requesting the next, and finalizes once after normal exhaustion and length
 agreement. Continue reading even at zero remaining bytes. Empty chunks are
-valid. No state, copy, resume or prefix result is exposed, including after
-failure. The caller owns the iterator, cleanup, expected length evidence,
+valid. The public API supplies no incremental state, copy operation,
+resumption mechanism or partial digest result. Propagated exceptions may
+retain implementation state through Python traceback frames. See
+[Part III on public results and runtime confidentiality](software-architecture-part-3.md#public-results-and-runtime-confidentiality).
+The caller owns the iterator, cleanup, expected length evidence,
 read errors, end-of-source checks and any further time, memory or work limits.
 Byte limits cannot bound empty updates or acquisition cost. Normal iterator
 end alone cannot establish completeness. The consumer retains constant
@@ -290,6 +293,73 @@ fields with LF. Compare both paths to these answers. Check all two-part
 cuts of bounded records and reconcile nonempty partitions of ShortMsg
 lengths 1–8 by independent gap masks, including one empty insertion at
 every possible position. Million-byte records use bounded stride schedules.
+
+### Object identifiers and AF-003 hexadecimal values for Phase 1C.12
+
+Construct `SourceObjectId(format=..., raw=...)` or
+`DestinationObjectId(format=..., raw=...)` from `types.object_id`.
+Both require the existing exact ObjectFormat and exact built-in bytes.
+SHA-1 requires 20 bytes and SHA-256 requires 32. Wrong types raise
+TypeError and an inconsistent width raises ValueError. The frozen,
+slotted, final values compare by concrete class, format and bytes.
+They have no implicit order. Equal values have equal Python hashes.
+Different roles can coexist as keys even when their Python hashes coincide.
+
+Construction declares a role and establishes representation only. The
+consumer must establish the actual repository format, object existence,
+preimage, membership, migration scope, authorization and correspondence
+where applicable. GitHash has no repository role. No operation here converts
+between it, either identifier class and the existing Digest.
+
+Use these keyword-only operations in `primitives.hexadecimal` for
+[AF-003](artifact-formats.md#common-types-and-canonical-primitives).
+Encoders return exact str. Each decoder requires the expected selection
+from its caller and returns the indicated type or `HexFailure`.
+
+| Value | Encode | Decode |
+| --- | --- | --- |
+| SourceObjectId | `encode_source_id(value=...)` | `decode_source_id(text=..., format=...)` |
+| DestinationObjectId | `encode_destination_id(value=...)` | `decode_destination_id(text=..., format=...)` |
+| Digest | `encode_digest(value=...)` | `decode_digest(text=..., algorithm=...)` |
+
+ObjectFormat selects `sha1:` with 40 digits or `sha256:` with 64.
+DigestAlgorithm selects `sha256:` with 64 digits or `sha512:` with 128.
+Preserve both nibbles of every octet, high first, including leading zeros.
+Identical SHA-256 text cannot determine a nominal role. These rules cover
+only full artifact spellings. Native Git fields, abbreviated references,
+case-preserving occurrence tokens, signature and provenance grammars
+require their own interpretations.
+
+Reject argument substitutions and subclasses with TypeError. Check the
+selection before the text type. For exact str, report the first applicable
+failure in this order.
+
+1. WIDTH applies when the complete length differs from the selected total
+   of 45, 71 or 135 characters, even if the prefix is also wrong.
+2. PREFIX applies when the complete expected ASCII tag is absent at the start.
+3. DIGIT applies when any remaining character lies outside ASCII `0–9` and `a–f`.
+
+Check length before scanning or slicing. Validate the complete body before
+using the host decoder, which otherwise accepts whitespace and uppercase.
+Check conversion results for exact type, size and correspondence. Inconsistent
+output or decoder rejection after lexical validation is a RuntimeError.
+Environmental exceptions propagate. Input ownership remains with the caller.
+Conversion, comparison and temporary storage are bounded by the largest
+representation above and at most 64 decoded bytes per value.
+
+**Qualification.** Reuse the [Phase 1B text evidence](../tests/qualification/README.md#text-values).
+Generate independent answers with division and remainder by 16 and the
+literal alphabet `0123456789abcdef`. Reconcile single-position changes
+against big-endian place values, retaining repeated zero controls. Across
+all six role and algorithm combinations, classify every ASCII substitution
+by position and digit membership. These checks sample full values and
+exhaust the selected position populations.
+
+Earlier substitution inventories specify their own operation and operand
+sets. These identifiers add no dimension or earlier operation. Preserve
+those populations and exercise the existing GitHash and Digest constructors
+alongside both identifier constructors and all six codecs in the new
+inventory, using identical SHA-256 bytes for every role.
 
 ## 4. Failure and independent evidence
 

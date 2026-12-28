@@ -100,6 +100,28 @@ Where reporting remains possible, classify exhaustion distinctly. A preventing o
 
 Apply [VR-025 precedence](verification-requirements.md#positive-completion) and [AF-028](artifact-formats.md#independent-verification-report) to each operation and its consumers. Finalize required evidence, diagnostics and stage-local AF-025 observations. Check actual outgoing bytes, mandatory teardown, the sealed decision, invocation identity, status and protected handoff. If release fails, a separately complete error response may still be possible. A lost, inconsistent or unsafe handoff leaves **no consumable conclusion** at that boundary. Preserve an earlier completed inner result only for its own scope. Neither an old file nor a successful process status alone suffices.
 
+### Public results and runtime confidentiality
+
+Across all operations, expose intermediate state through ordinary API results
+only when the operation's contract expressly authorizes it. Apply failure
+atomicity at each result boundary. An operation that fails to finish must
+never publish its requested result as complete. Authorized streaming output,
+diagnostic evidence and explicitly defined partial progress retain their
+specified status and protection. None establishes completion of the enclosing
+operation.
+
+Python provides no general confidentiality guarantee against inspection of
+interpreter-managed state. A retained exception can keep traceback frames,
+local variables and intermediate objects alive. Debuggers and process memory
+inspection can also reveal them. Returning, raising or dropping a reference
+does not guarantee unreachability, destruction or zeroization.
+
+This limitation grants no permission to disclose sensitive intermediates.
+Keep unnecessary values out of exception messages, diagnostics, logs,
+serialized reports and other external channels. All credential, private-key,
+signing-provider, access and [sensitive material protections](#sensitive-working-material)
+continue to apply, as do the [diagnostic restrictions](software-architecture-part-2.md#diagnostics-as-evidence-and-presentation).
+
 ### Restart unit
 
 V1 has no persistent intermediate cache, checkpoint or intra-operation resume. Restart the interrupted operation from its beginning with fresh invocation association, protected outputs, applicable RC-011 gates and independent evaluation. Never resume from a spool, graph, partial collection, previous counter, partially populated result table or destination under construction. Exclude stale and concurrent outputs even when a new attempt fails before its first write.
