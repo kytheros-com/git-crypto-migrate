@@ -443,6 +443,55 @@ The [qualification inventory](../tests/qualification/README.md#phase-1c14-popula
 checks numerical answers independently of role enforcement, including
 exhaustive small populations and full-width successor boundaries.
 
+### Object types and field selectors for Phase 1C.15
+
+The [AF-003 vocabulary](artifact-formats.md#common-types-and-canonical-primitives)
+uses two [closed enums](../src/git_crypto_migrate/types/vocabulary.py).
+Like ObjectFormat and DigestAlgorithm, these are ordinary Enum classes with
+exact string values. Each member has one spelling, with no aliases, implicit
+ordering or equality with raw strings.
+
+| Role | Members and canonical artifact text |
+| --- | --- |
+| ObjectType | BLOB → `blob`, TREE → `tree`, COMMIT → `commit`, TAG → `tag` |
+| FieldSelector | CONTENT → `content`, MESSAGE → `message` |
+
+Use the [keyword-only conversions](../src/git_crypto_migrate/primitives/vocabulary.py)
+at the artifact text boundary. The caller selects the expected role.
+
+| Operation | Result |
+| --- | --- |
+| `encode_object_type(*, value: ObjectType)` | Exact built-in str |
+| `decode_object_type(*, text: str)` | ObjectType or TokenFailure.INVALID_TOKEN |
+| `encode_field_selector(*, value: FieldSelector)` | Exact built-in str |
+| `decode_field_selector(*, text: str)` | FieldSelector or TokenFailure.INVALID_TOKEN |
+
+An incorrect argument type, including a str subclass, raises TypeError.
+An unknown or malformed spelling in an exact str yields the same anticipated
+failure, including a token from the other role. No rejected input is echoed.
+Operational exceptions and internal defects propagate.
+
+Check the supplied string length before comparing text. Object types permit
+lengths 3, 4 and 6, and selectors require 7. Compare the complete text with
+at most four fixed spellings. There is no hashing of supplied text, copying,
+trimming, normalization or case folding. Work and auxiliary storage are
+bounded independently of input length for an already supplied Python str.
+Acquisition and JSON decoding have separate bounds.
+
+Under AF-012, a blob admits only `content` for diagnostics. A commit or
+annotated tag admits only `message` for potential substitution. The tag's
+appended signature is excluded. A tree admits neither selector. Thus a
+successful decode of `message` alone establishes no eligible field. Construction
+and assurance independently establish the actual object type, field extraction,
+provenance exclusions, original bytes and positive occurrence range. Vocabulary
+membership establishes no repository membership or authorization. Native Git
+byte tokens and JSON serialization remain separate contracts.
+
+The [independent fixtures](../tests/qualification/vocabulary_cases.py) transcribe
+AF-003 directly. Check both conversions against these literal answers and
+reconcile edits by source token, position and character so repeated spellings
+retain their multiplicity.
+
 ## 4. Failure and independent evidence
 
 Use explicit alternatives for anticipated invalid or unsupported input. Invalid internal constructor arguments can raise exceptions. Classify them at the boundary that knows whether the input was external or supposedly established. Preserve operational exhaustion, unavailable evidence, and defects separately. Never turn a failed read into end-of-input, a failed hash into a digest, or incomplete work into success. Do not use removable assertions for production checks.
