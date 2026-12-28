@@ -71,7 +71,7 @@ ARITHMETIC = (
     STORAGE,
 )
 
-# Fixture-only names for matching populations. No production count API assumed.
+# Originally fixture-only. Phase 1C.14 retains this position-first fixture order.
 MEMBERSHIP = (
     Operation("contains", ("OccurrenceIndex", "OccurrenceCount"), "bool"),
     Operation("contains", ("RecordOrdinal", "RecordCount"), "bool"),

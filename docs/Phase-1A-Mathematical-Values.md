@@ -44,6 +44,7 @@ Use frozen, slotted, keyword-only, final value classes with exact constituent ch
 | Add two ByteLength values | ByteLength | Representable sum |
 | Add two ObjectCount values or two EdgeCount values | Corresponding count type | Representable sum. Establish disjointness separately if counting a union of sets. |
 | Advance an OccurrenceIndex or RecordOrdinal by one | Same nominal type | Representable successor. Check membership before using it to select an element. |
+| Test an OccurrenceIndex against an OccurrenceCount or a RecordOrdinal against a RecordCount | Boolean | Numerical membership in a population of the supplied size |
 | Compute storage for ObjectCount at a fixed BytesPerObject | ByteLength | Explicit rate and checked product. Check host limits before allocation. |
 
 Omit operations without a defined meaning, including offset plus offset, object count plus edge count, and direct comparison of an index with a byte length. Use a dedicated containment predicate for an index and its matching count. A count of N permits zero-based indices strictly below N. A byte span may end exactly at its enclosing extent.
@@ -406,6 +407,41 @@ the signed host boundary, and monotonicity in extent and length. The
 [substitution inventory](../tests/qualification/range_signatures.py) includes
 reverse substitutions at existing cursor positions without changing earlier
 qualification populations.
+
+### Population dimensions and membership for Phase 1C.14
+
+**Owner decision.** Promote the Phase 1B.1 labels `OccurrenceCount` and
+`RecordCount` to distinct [nominal dimensions](../src/git_crypto_migrate/types/dimensions.py).
+Each is frozen, slotted, keyword-only and final, with one exact `magnitude: U64`.
+Cardinalities are integers from zero through M inclusive. U64 rejects 2^64.
+Equality includes the role. No implicit ordering or integer conversion applies.
+
+The [membership operations](../src/git_crypto_migrate/primitives/membership.py)
+require exact roles and keyword arguments.
+
+| Predicate | Successful result |
+| --- | --- |
+| `contains_occurrence(*, count: OccurrenceCount, index: OccurrenceIndex)` | Built-in Boolean, true exactly when index magnitude < count magnitude |
+| `contains_record(*, count: RecordCount, ordinal: RecordOrdinal)` | Built-in Boolean, true exactly when ordinal magnitude < count magnitude |
+
+Either truth value is a successful evaluation. Incorrect roles and subclasses
+raise `TypeError` even at equal magnitudes. These constant-space comparisons
+require no population storage or host indexing. Both position types retain
+their full U64 domain. Position M is representable and belongs to **no**
+permitted population. Even the largest population ends at position M − 1.
+
+For a member i of a population of size N, i + 1 ≤ N ≤ M. The existing
+[checked successors](#checked-arithmetic-decisions-for-phase-1c3) therefore
+cannot overflow for members. A limit below i + 1 still yields
+`ArithmeticFailure.LIMIT_EXCEEDED`. At the final member the successor equals
+N and is excluded. Advancing position M still overflows.
+
+The caller establishes population identity, provenance, repository membership,
+object existence, sequence completeness, authorization and contextual
+eligibility separately. Equal counts can describe unrelated populations.
+The [qualification inventory](../tests/qualification/README.md#phase-1c14-population-dimensions)
+checks numerical answers independently of role enforcement, including
+exhaustive small populations and full-width successor boundaries.
 
 ## 4. Failure and independent evidence
 

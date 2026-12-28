@@ -34,7 +34,7 @@ coverage excludes this directory.
 * `substitutions()` pairs a valid signature with each one-slot role error.
   The same argument tuple applies to both calls. Membership controls include
   (0, 1) and (1, 2) returning true and (0, 0) returning false. OccurrenceCount and
-  RecordCount are local labels for matching populations pending API design.
+  RecordCount were local labels until their promotion in Phase 1C.14.
   POSITIONS records true and false predicate answers. A mismatched role
   instead requires rejection.
 
@@ -58,7 +58,7 @@ A well-typed false answer remains a successful predicate evaluation.
 
 `dimensional_roles.py` transcribes the seven approved roles from the
 Phase 1A operation table. Reconcile them with Phase 1B.1 input roles
-after setting aside U64 and the provisional OccurrenceCount and
+after setting aside U64 and the then-provisional OccurrenceCount and
 RecordCount. The expected cross-role population is the Cartesian product
 of the seven names without its diagonal. It is independent of production
 declarations and the operation-specific substitutions above.
@@ -71,6 +71,33 @@ checks all 42 assignment directions with zero magnitudes. The
 for one passing and one failing file. Compare the full multiset of expected
 diagnostics, including paths, line numbers, types and codes. These checks
 establish nominal separation independently of operation calls.
+
+### Phase 1C.14 population dimensions
+
+The [owner decision](../../docs/Phase-1A-Mathematical-Values.md#population-dimensions-and-membership-for-phase-1c14)
+promotes both counts. Retain the original seven-role inventory and 42 ordered
+exchanges for historical consumers. The current nine core roles give 72
+directions. ScalarCount contributes another 18 separately. The expanded
+typing batch has 40 constructor and interface checks, 90 dimensional
+assignments and 40 directions involving U64 or int. The Phase 1C.2 batch
+originally had 98 lines of negative cases.
+
+Preserve the position-first order in MEMBERSHIP and POSITIONS. Bind the
+production keywords by role. Replay all 108 membership substitutions from
+the original 504, including false controls. Separately, the
+[call inventory](population_signatures.py) checks six new operand positions
+against 16 alternatives each and both counts at 59 existing positions.
+Reconcile the actual generated syntax and observed runtime roles against
+the independent grouping by expected operand. Use equal magnitudes zero
+and one in the runtime matrix.
+
+For each family, use membership in the integer range starting at zero as
+the individual oracle. Recover the full 256 by 256 square independently
+by quotient and remainder. Each unordered unequal pair contributes one
+member and one nonmember, and all 256 diagonal pairs are nonmembers.
+For every member check the independent arithmetic oracle, the successor
+role, membership of the successor and the separate operational limit.
+Symbolic neighbors and full-width generated cases exercise the U64 ceiling.
 
 ### Phase 1C.3 checked arithmetic
 

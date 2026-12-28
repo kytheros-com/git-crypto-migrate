@@ -14,8 +14,15 @@ from hypothesis import strategies as st
 
 from git_crypto_migrate.types import dimensions
 from git_crypto_migrate.types.u64 import U64
+from git_crypto_migrate.types.utf8 import ScalarCount
 
-from ..qualification.dimensional_roles import CROSS_ROLE, ROLES
+from ..qualification.dimensional_roles import (
+    CROSS_ROLE,
+    CURRENT,
+    CURRENT_PAIRS,
+    ROLES,
+    SCALAR_PAIRS,
+)
 from ..qualification.math_vectors import ARITHMETIC, INVALID, MEMBERSHIP, POWERS, SPAN, M
 
 
@@ -24,16 +31,19 @@ def test_inventory():
     assert inputs == {*ROLES, "U64", "OccurrenceCount", "RecordCount"}
     assert len(ROLES) == len(set(ROLES)) == 7
     assert len(CROSS_ROLE) == 42
+    assert inputs == {*CURRENT, "U64"}
+    assert len(CURRENT_PAIRS) == 72 and CROSS_ROLE < CURRENT_PAIRS
+    assert len(SCALAR_PAIRS) == 18
     tree = ast.parse(Path(dimensions.__file__).read_bytes())
     declared = [node.name for node in tree.body if isinstance(node, ast.ClassDef)]
-    assert Counter(declared) == Counter(ROLES)
+    assert Counter(declared) == Counter(CURRENT)
     classes = {
         name: cls
         for name, cls in vars(dimensions).items()
         if isinstance(cls, type) and cls.__module__ == dimensions.__name__
     }
-    assert set(classes) == set(ROLES)
-    assert len(set(classes.values())) == 7
+    assert set(classes) == set(CURRENT)
+    assert len(set(classes.values())) == 9
     for name, cls in classes.items():
         assert cls.__name__ == name and cls.__bases__ == (object,)
         assert [field.name for field in fields(cls)] == ["magnitude"]
@@ -44,7 +54,7 @@ def test_inventory():
 def values(n: int):
     shared = U64(value=n)
     keys: list[object] = [n, shared]
-    for role in ROLES:
+    for role in CURRENT:
         cls = getattr(dimensions, role)
         a = cls(magnitude=shared)
         b = cls(magnitude=U64(value=n))
@@ -56,9 +66,9 @@ def values(n: int):
         assert {a: role}[b] == role
         assert a != shared and a != n
         keys.append(a)
-    assert len(set(keys)) == 9
+    assert len(set(keys)) == 11
     lookup = {key: i for i, key in enumerate(keys)}
-    assert len(lookup) == 9 and [lookup[key] for key in keys] == list(range(9))
+    assert len(lookup) == 11 and [lookup[key] for key in keys] == list(range(11))
 
 
 def test_literal_values():
@@ -72,7 +82,7 @@ def test_generated_values(n: int):
     values(n)
 
 
-@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("role", CURRENT)
 def test_interface(role: str):
     cls = getattr(dimensions, role)
     n = U64(value=1)
@@ -101,7 +111,7 @@ def reject(cls: Any, wrong: object):
     assert type(failure.value) is TypeError
 
 
-@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("role", CURRENT)
 def test_constituents(role: str):
     cls = getattr(dimensions, role)
     derived = type("Derived", (U64,), {})
@@ -132,7 +142,9 @@ def test_constituents(role: str):
 @pytest.mark.parametrize("n", (0, 1, M))
 def test_separation(n: int):
     magnitude = U64(value=n)
-    controls = {name: getattr(dimensions, name)(magnitude=magnitude) for name in ROLES}
+    controls = {name: getattr(dimensions, name)(magnitude=magnitude) for name in CURRENT}
+    controls["ScalarCount"] = ScalarCount(magnitude=magnitude)
+    assert len(set(controls.values())) == 10
     for value in controls.values():
         assert value.magnitude is magnitude
         reject(type(value), value)
@@ -142,4 +154,4 @@ def test_separation(n: int):
         assert left != right
         reject(type(left), right)
         seen.append((target, source))
-    assert Counter(seen) == Counter(CROSS_ROLE)
+    assert Counter(seen) == Counter(CURRENT_PAIRS | SCALAR_PAIRS)

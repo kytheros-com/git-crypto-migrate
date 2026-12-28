@@ -1,4 +1,4 @@
-# One independent line per control. Each template is expanded for all seven roles.
+# One independent line per control. Each template is expanded for the selected dimensional inventory.
 [[changes]]
 good = "{role}(magnitude=n)"
 bad = "{role}(magnitude=0)"

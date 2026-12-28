@@ -88,3 +88,27 @@ class BytesPerObject:
     def __post_init__(self) -> None:
         if type(self.magnitude) is not U64:
             raise TypeError("BytesPerObject requires a U64 magnitude")
+
+
+@final
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OccurrenceCount:
+    """Cardinality of an occurrence population, without establishing its identity."""
+
+    magnitude: U64
+
+    def __post_init__(self) -> None:
+        if type(self.magnitude) is not U64:
+            raise TypeError("OccurrenceCount requires a U64 magnitude")
+
+
+@final
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RecordCount:
+    """Cardinality of a record population, without establishing its identity."""
+
+    magnitude: U64
+
+    def __post_init__(self) -> None:
+        if type(self.magnitude) is not U64:
+            raise TypeError("RecordCount requires a U64 magnitude")
