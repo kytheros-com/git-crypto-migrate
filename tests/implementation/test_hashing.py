@@ -102,6 +102,40 @@ def test_bounds(monkeypatch: pytest.MonkeyPatch):
         state.digest.assert_not_called()
 
 
+def test_stream_crosses_sequence_ceiling(monkeypatch: pytest.MonkeyPatch):
+    # Qualify the remaining-byte ledger only. Two symbolic chunks each fit
+    # the signed size domain, while their sum is one past its maximum.
+    total = 2**63
+    factory, state = provider(monkeypatch)
+    state.name = "sha512"
+    state.digest_size = 64
+    state.digest.return_value = bytes(64)
+    monkeypatch.setattr(api, "hashlib", SimpleNamespace(sha512=factory))
+    monkeypatch.setattr(api, "_size", Mock(return_value=length(total // 2)))
+
+    def run(expected: int, limit: int):
+        state.reset_mock()
+        return api.hash_digest_chunks(
+            algorithm=DigestAlgorithm.SHA512,
+            chunks=iter((b"a", b"b")),
+            expected=length(expected),
+            limit=length(limit),
+        )
+
+    def complete():
+        assert run(total, total) == Digest(algorithm=DigestAlgorithm.SHA512, raw=bytes(64))
+        assert state.method_calls == [call.update(b"a"), call.update(b"b"), call.digest()]
+        factory.reset_mock()
+
+    complete()
+    assert run(total - 1, total) is F.LENGTH_MISMATCH
+    assert state.method_calls == [call.update(b"a")]
+    complete()
+    assert run(total, total - 1) is F.LIMIT_EXCEEDED
+    factory.assert_not_called()
+    assert not state.method_calls
+
+
 def test_acquisition(monkeypatch: pytest.MonkeyPatch):
     _, state = provider(monkeypatch)
     for prefix in ((), (b"a",), PARTS):

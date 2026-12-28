@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 from dataclasses import FrozenInstanceError
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 from hypothesis import given
@@ -333,6 +333,24 @@ def test_exhaustion(monkeypatch: pytest.MonkeyPatch, name: str):
         run()
     assert raised.value is error
     verify(c, ZERO, (8, 0, 0, 8))
+
+
+def test_output_allocation_failure(monkeypatch: pytest.MonkeyPatch):
+    # The header can succeed and the final concatenation still fail.
+    payload = b"x"
+    assert api.encode_frame(payload=payload, limit=length(9)) == word(1) + payload
+    error = MemoryError()
+    header = MagicMock(spec=bytes)
+    header.__add__.side_effect = error
+    encode = Mock(return_value=header)
+    monkeypatch.setattr(api, "encode_binary", encode)
+    assert api.encode_frame(payload=payload, limit=length(8)) is F.LIMIT_EXCEEDED
+    encode.assert_not_called()
+    with pytest.raises(MemoryError) as raised:
+        api.encode_frame(payload=payload, limit=length(9))
+    assert raised.value is error
+    encode.assert_called_once_with(value=U64(value=1))
+    header.__add__.assert_called_once_with(payload)
 
 
 def trap(*args: object) -> Any:

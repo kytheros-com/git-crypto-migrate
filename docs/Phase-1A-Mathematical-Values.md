@@ -65,7 +65,7 @@ Let M = 18446744073709551615. The formulas below describe magnitudes after the o
 | Subtract | Require b ≤ a and check the result against its target bound. |
 | Multiply | For a positive a require b ≤ floor(B/a). If a is zero the product is zero. Validate both operands independently even in the zero case. |
 | Range | Require length ≤ M − offset. For region length N require offset ≤ N, then length ≤ N − offset. Require positive length for occurrences. Never rely on slice clipping. |
-| Convert to host size or index | Check the actual target domain and available extent separately. An exclusive endpoint can equal the extent. An element index cannot. |
+| Consume a size or index at a host boundary | Establish the actual target domain and available extent separately at use. An exclusive endpoint can equal the extent. An element index cannot. |
 | Decimal U64 | Accept exactly ASCII 0 or a nonzero ASCII digit followed by ASCII digits, with at most 20 digits and value ≤ M. Check length before conversion. Consume the entire string. |
 | Binary U64 | Exactly eight unsigned big-endian bytes. Distinguish decoding an exact value from consuming eight bytes at a checked cursor. |
 | Frame | Emit eight-byte U64 byte length followed by the exact bytes. For a cursor reader prove the header exists, then compare the declared length with the remainder before slicing. Return the next cursor on success. Require exhaustion for an exact-frame API. |
@@ -491,6 +491,60 @@ The [independent fixtures](../tests/qualification/vocabulary_cases.py) transcrib
 AF-003 directly. Check both conversions against these literal answers and
 reconcile edits by source token, position and character so repeated spellings
 retain their multiplicity.
+
+### Host boundaries for Phase 1C.16
+
+**Owner decision.** Initially support Linux x86-64 with native unsigned
+64-bit integers and the accepted CPython build. Python integer intermediates
+may be wider. Mathematical domains, serialized widths and dimensional roles
+remain unchanged. Establish host bounds at the consuming operation, explicitly
+or by implication from established invariants. There is no configurable
+general host ceiling, universal conversion API or additional host dimension.
+Consider sharing a check only when concrete consumers require the same contract.
+
+Under [DR-038](design-requirements.md#dr-038) and [Part III](software-architecture-part-3.md#kinds-of-limit),
+distinguish (A) mathematical representation, (B) target API domain including
+intermediates, (C) available extent, (D) applicable operational allowance,
+(E) materialized layout and temporary storage, and (F) environmental
+availability. Check applicable allowances prospectively in the consumer's
+units. A representable request may still exceed an allowance or fail during
+allocation. Callers account for overlapping lifetimes under applicable limits.
+Propagate exhaustion and preserve provider failures under their own contracts.
+
+| Consumer | What establishes the bound |
+| --- | --- |
+| [U64 and arithmetic](#checked-arithmetic-decisions-for-phase-1c3) | Exact U64 constituents preserve 0 through M. Subtraction and division checks precede sums and products. Check underflow, overflow and supplied result limits separately. A storage product is a byte count, without allocation authority. |
+| [Ranges](#byte-ranges-and-checked-extents-for-phase-1c13) and [populations](#population-dimensions-and-membership-for-phase-1c14) | Representable exclusive ends and supplied numerical extents permit an empty range at the end. Zero-based membership uses strict inequality. Successor limits remain independent. No sequence is required, even above the signed maximum. |
+| [Cursor](#immutable-bounded-byte-cursors-for-phase-1c5) and [reader](#checked-binary-u64-reading-for-phase-1c6) | Exact bytes establish a host-sized backing. For position p, upper bound u and request n, n ≤ u − p implies p + n ≤ u ≤ len(backing). This proves slice endpoints and bounds any bytes copy by the existing object's size. The `take` operation slices only after successful advancement. Subcursors retain the backing. A word read requires eight available bytes. |
+| [Decimal and binary](../src/git_crypto_migrate/primitives/encoding.py) | At most 20 ASCII digits, with a lexical ceiling before integer conversion. Nonempty grammar precedes digit access. Unsigned binary input and output are exactly eight bytes. |
+| [Frames](#canonical-frames-for-phase-1c7) | Check header plus payload in U64. Reading also checks the absolute endpoint and cursor extent, without copying the payload. Encoding checks the complete sequence length and inclusive output allowance before producing the header. See the layout proof below. |
+| [Base64](#canonical-base64-for-phase-1c8) | Check padded expansion and both host layouts. Validated quartet structure bounds pad-bit indexing. Decoding reserves three bytes per quartet before removing padding and checks the ASCII copy and re-encoding. Limits count padded ASCII octets or actual decoded bytes per call. |
+| [UTF-8](#strict-utf-8-for-phase-1c9) | Check actual bytes and uncached writer capacity on encode. On decode validate before conversion, count at most one scalar per byte and check input and widest output layout. Limits count output bytes or scalars respectively. Neither codec's logical limit covers peak live storage. |
+| [Hashing](#elementary-hashing-for-phase-1c11) | Exact bytes bound each buffer. CPython 3.15.3 `Modules/_hashopenssl.c` splits each update into pieces at most INT_MAX for EVP. The algorithm ceiling, expected total and caller allowance apply across chunks. The remaining U64 count can exceed a single sequence length. |
+| [Timestamps](#canonical-utc-timestamps-for-phase-1c10), [hexadecimal](#object-identifiers-and-af-003-hexadecimal-values-for-phase-1c12) and [tokens](#object-types-and-field-selectors-for-phase-1c15) | Check widths before conversion or lookup. The 20-character timestamp bounds numeric fields and validates the month before table access. Exact hash widths bound hex work to 135 characters and 64 raw bytes. Tokens use at most seven characters. |
+
+**Frame layout proof.** Let H = 2^63 − 1 and p be the length of an existing
+exact bytes payload. The logical frame has p + 8 bytes. On CPython 3.15.3
+GIL, `Objects/bytesobject.c` checks the concatenation sum in `_PyBytes_Concat`.
+For a fresh result, `_PyBytes_FromSize` also requires p + 8 + 33 ≤ H.
+The 33 bytes include the terminator (`_PyBytesObject_SIZE` in
+`Include/internal/pycore_bytesobject.h`). The input, eight-byte header and
+result may overlap in lifetime.
+
+The sequence check alone would miss the eight hypothetical payload lengths
+H − 40 through H − 33 that fit the input layout but exceed the output layout.
+On the reviewed Linux x86-64 kernel, `task_size_max()` in
+`arch/x86/include/asm/page_64.h` bounds user address space below 2^56 bytes
+even with five-level paging. The existing contiguous payload therefore implies
+p + 41 ≤ H. This proof concerns representability, never free memory.
+CPython rejects an oversized layout before allocation with OverflowError.
+A representable allocation can still raise MemoryError. Recheck this implication
+on a target or input representation change. If it ceases to hold, preflight
+the complete bytes layout locally before encoding. Stream totals do not
+acquire this single-object bound.
+
+See the [Phase 1B.1 conversion reconciliation](../tests/qualification/README.md#phase-1c16-conversion-evidence)
+for the individual controls and limits of the synthetic evidence.
 
 ## 4. Failure and independent evidence
 

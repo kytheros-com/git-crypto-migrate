@@ -38,6 +38,34 @@ coverage excludes this directory.
   POSITIONS records true and false predicate answers. A mismatched role
   instead requires rejection.
 
+### Phase 1C.16 conversion evidence
+
+The eight [CONVERSIONS pairs](math_vectors.py) retain their original
+[conversion_failures oracle](math_oracles.py). Each control has no failure
+and each one-field change adds exactly the listed failure. H = 2^63 − 1,
+M = 2^64 − 1. The oracle tests independent inequalities. Its synthetic
+ceilings are fixtures, never production settings. See the
+[consumer inventory](../../docs/Phase-1A-Mathematical-Values.md#host-boundaries-for-phase-1c16).
+
+| Pair | Control and change | Disposition |
+| --- | --- | --- |
+| 1 · representation | M passes, M + 1 fails with both ceilings M + 1 | [U64](../../src/git_crypto_migrate/types/u64.py) enforces the mathematical domain. Both wider ceilings are synthetic. |
+| 2 · host | H passes, H + 1 fails for host H | Signed sequence length domain. [Frame encoding](../../src/git_crypto_migrate/primitives/framing.py) checks it explicitly. H is a numerical boundary only. Headers and address space independently constrain materialization. |
+| 3 · host | M passes at host M, fails at host H | The changed target is synthetic. M fits [unsigned binary](../../src/git_crypto_migrate/primitives/encoding.py) and a SHA-512 stream count. A future signed-size consumer must prove fit before use. |
+| 4 · limit | 7 passes, 8 fails at allowance 7 | Independent inclusive operational allowance. For example, [hashing](../../src/git_crypto_migrate/primitives/hashing.py) checks expected bytes against the call limit before provider creation. |
+| 5 · extent | Endpoint 7 passes, 8 fails in extent 7 | [Range containment](../../src/git_crypto_migrate/primitives/ranges.py) checks numerical extent. [Cursor advancement](../../src/git_crypto_migrate/primitives/cursor.py) additionally implies host fit from its backing. |
+| 6 · index | 7 is an endpoint but no element of 7 | An empty range at 7 fits. [Membership](../../src/git_crypto_migrate/primitives/membership.py) excludes position 7. |
+| 7 · index | 0 is an endpoint but no element of 0 | Empty backing permits zero-length consumption. Neither population has a member at count zero. |
+| 8 · index | 6 passes, 7 fails as an index of 7 | Both numerical predicates admit the final member and exclude its successor. Actual sequence consumers must also establish identity and backing. |
+
+The last three rows compare endpoint and element rules without casting
+between dimensions. No fixture requires materializing an extreme value.
+The [frame tests](../implementation/test_framing.py) substitute measured
+lengths to isolate sequence checks and inject failure at final concatenation.
+The [hash tests](../implementation/test_hashing.py) use a fake provider and
+two symbolic lengths summing to H + 1 to exercise cumulative accounting.
+These tests establish neither allocation capacity nor provider throughput.
+
 ## Independent dimensional inventory
 
 The literal tuples in `test_math_evidence.py` repeat the signatures from
@@ -143,7 +171,8 @@ classes and magnitudes, rejection reason, and no published failed update.
 Exercise INVALID on construction and before zero products in both orders.
 Boolean and int subclasses can satisfy static int annotations. Exercise
 runtime subclass substitution and coercion traps even where typing passes.
-Check actual host targets before allocation when conversion interfaces exist.
+At each consumer establish the actual host bounds before use or allocation,
+including bounds implied by an existing backing.
 
 Consumers must establish common origins or translate explicitly. For example,
 pair two message offsets with a case changing only one origin to the object
