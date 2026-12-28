@@ -187,3 +187,60 @@ else: raise SystemExit("type")
     subprocess.run(
         [sys.executable, "-IBO", "-c", program, str(ROOT / "src")], check=True, timeout=10
     )
+
+
+def test_failure_precedence():
+    fields = (
+        ("2000", "0000"),
+        ("02", "13"),
+        ("28", "32"),
+        ("23", "24"),
+        ("59", "60"),
+        ("59", "60"),
+        ("Z", "z"),
+    )
+    # Bit positions follow the template. Priority follows Phase 1A independently.
+    priority = (
+        (64, F.SYNTAX),
+        (1, F.YEAR),
+        (2, F.MONTH),
+        (4, F.DAY),
+        (8, F.HOUR),
+        (16, F.MINUTE),
+        (32, F.SECOND),
+    )
+    masks: Counter[int] = Counter()
+    outcomes: Counter[str] = Counter()
+    candidates: Counter[str] = Counter()
+    for y, m, d, h, minute, s, z in product(*fields):
+        text = f"{y}-{m}-{d}T{h}:{minute}:{s}{z}"
+        flags = (y == "0000", m == "13", d == "32", h == "24", minute == "60", s == "60", z == "z")
+        mask = sum(1 << i for i, flag in enumerate(flags) if flag)
+        expected = next((reason for bit, reason in priority if mask & bit), None)
+        good("2000-02-28T23:59:59Z")
+        result = validate_timestamp(text=text)
+        if expected is None:
+            assert type(result) is Timestamp and result.text is text
+            assert Timestamp(text=text).text is text
+            outcomes["SUCCESS"] += 1
+        else:
+            assert result is expected, text
+            with pytest.raises(ValueError) as caught:
+                Timestamp(text=text)
+            assert type(caught.value) is model._InvalidTimestamp
+            assert caught.value.args == (expected,)
+            outcomes[expected.name] += 1
+        masks[mask] += 1
+        candidates[text] += 1
+    assert masks == Counter(range(128))
+    assert len(candidates) == candidates.total() == 128
+    assert outcomes == {
+        "SYNTAX": 64,
+        "YEAR": 32,
+        "MONTH": 16,
+        "DAY": 8,
+        "HOUR": 4,
+        "MINUTE": 2,
+        "SECOND": 1,
+        "SUCCESS": 1,
+    }

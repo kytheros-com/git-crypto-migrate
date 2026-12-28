@@ -218,6 +218,79 @@ on 2000-02-29. Reconcile consecutive civil ordinals and seconds independently
 and exercise leap boundaries at multiple times. This decomposition depends
 on the absence of date-dependent time rules. Revisit it if that changes.
 
+### Elementary hashing for Phase 1C.11
+
+Hash exactly the supplied octets in order. Empty input is a message.
+Chunk boundaries add no bytes. Select the algorithm explicitly even when
+two choices have identical SHA-256 output. All arguments are keyword-only.
+
+| Whole value | Incremental | Selection | Successful result |
+| --- | --- | --- | --- |
+| `hash_git(format, data, limit)` | `hash_git_chunks(format, chunks, expected, limit)` | ObjectFormat.SHA1 or SHA256 | GitHash(format, raw) with 20 or 32 bytes |
+| `hash_digest(algorithm, data, limit)` | `hash_digest_chunks(algorithm, chunks, expected, limit)` | DigestAlgorithm.SHA256 or SHA512 | Digest(algorithm, raw) with 32 or 64 bytes |
+
+These operations live in `primitives.hashing`. The closed enums, frozen
+slotted results and HashFailure live in `types.hashing`. Require exact
+enum classes and exact built-in bytes for data, each chunk and raw results.
+Wrong argument types raise TypeError. An inconsistent raw width at direct
+construction raises ValueError. Constructors establish representation only.
+
+GitHash records the selected object format without asserting object identity.
+Each family constructs the Git preimage (type, space, decimal payload length,
+NUL, payload) and checks framing, actual format, object validity, membership
+and correspondence before relying on a source or destination identifier.
+No OID conversion is supplied. Likewise each family selects artifact domains,
+versions, fields, ordering, framing and bindings independently. The primitive
+performs no repository acquisition, signature processing, cryptographic
+policy selection or verification of migration semantics. See the
+[mathematical model](mathematical-model.md) and [Part I](software-architecture.md#shared-primitives-and-independent-interpretation).
+
+**Bounds and lifecycle.** Supply inclusive ByteLength `limit` and, for a
+finite Iterator[bytes], exact ByteLength `expected`. Whole input supplies
+its own length. Both dimensions use U64. Before opening the provider,
+reject a declared byte count above 2⁶¹−1 for SHA-1 or SHA-256
+(ALGORITHM_LIMIT), then above the caller's allowance (LIMIT_EXCEEDED).
+The SHA-512 ceiling of 2¹²⁵−1 bytes exceeds U64. Each existing bytes object
+fits host indexing. Streaming totals need no host-sized allocation.
+Compare each chunk length with the remaining count before updating and
+subtract only after success. Excess input or a nonzero remainder at end
+returns LENGTH_MISMATCH. This accounts for every preimage byte, headers
+included, without adding potentially overflowing counts.
+
+Each call opens fresh state, consumes one pass, releases each chunk before
+requesting the next, and finalizes once after normal exhaustion and length
+agreement. Continue reading even at zero remaining bytes. Empty chunks are
+valid. No state, copy, resume or prefix result is exposed, including after
+failure. The caller owns the iterator, cleanup, expected length evidence,
+read errors, end-of-source checks and any further time, memory or work limits.
+Byte limits cannot bound empty updates or acquisition cost. Normal iterator
+end alone cannot establish completeness. The consumer retains constant
+additional state plus the current supplied chunk and fixed-size output.
+Account for provider buffers, input owners and overlapping lifetimes under
+[Part III](software-architecture-part-3.md#resource-accounting).
+
+**Provider.** On the accepted CPython build use only the named hashlib
+constructors backed by OpenSSL through `_hashlib`, with `usedforsecurity=True`.
+The generic name dispatcher can retry another backend on ValueError.
+Missing constructors, a different backend or a constructor ValueError
+return UNAVAILABLE. Never retry under a relaxed policy. Inconsistent
+provider name, width, update return or final output raises RuntimeError.
+Other exceptions, including acquisition, update, finalization, construction
+and memory failures, propagate. Requalify provider assumptions on build
+or policy changes. Availability confers no permission for a particular use.
+
+**Evidence.** Reuse [Phase 1B.3](../tests/qualification/README.md#phase-1b3-elementary-sha-evidence)
+and its external answers. For [supplemental records](../tests/qualification/sha_supplement.csv)
+use the same GnuPG 2.4.4 and Libgcrypt 1.10.3 procedure with an empty private
+home. In order, supply each single byte 00 through ff, then octet i modulo
+256 for zero-based i below each length 55, 56, 63, 64, 65, 111, 112, 127,
+128, 129, 183, 184, 191, 192, 193, 239, 240, 255, 256 and 257. Record
+lowercase hex message, SHA-1, SHA-256 and SHA-512 as comma-separated
+fields with LF. Compare both paths to these answers. Check all two-part
+cuts of bounded records and reconcile nonempty partitions of ShortMsg
+lengths 1–8 by independent gap masks, including one empty insertion at
+every possible position. Million-byte records use bounded stride schedules.
+
 ## 4. Failure and independent evidence
 
 Use explicit alternatives for anticipated invalid or unsupported input. Invalid internal constructor arguments can raise exceptions. Classify them at the boundary that knows whether the input was external or supposedly established. Preserve operational exhaustion, unavailable evidence, and defects separately. Never turn a failed read into end-of-input, a failed hash into a digest, or incomplete work into success. Do not use removable assertions for production checks.
