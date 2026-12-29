@@ -2,7 +2,7 @@
 
 import re
 
-from ..types.hashing import Digest, DigestAlgorithm, ObjectFormat
+from ..types.hashing import Digest, DigestAlgorithm, ObjectFormat, _digest_width, _object_width
 from ..types.object_id import DestinationObjectId, HexFailure, SourceObjectId
 
 _DIGITS = re.compile("[0-9a-f]+")
@@ -44,7 +44,7 @@ def _decode(text: str, prefix: str, width: int) -> bytes | HexFailure:
 def _object_bytes(text: str, format: ObjectFormat) -> bytes | HexFailure:
     if type(format) is not ObjectFormat:
         raise TypeError("expected exact ObjectFormat")
-    return _decode(text, format.value + ":", 20 if format is ObjectFormat.SHA1 else 32)
+    return _decode(text, format.value + ":", _object_width(format))
 
 
 def encode_source_id(*, value: SourceObjectId) -> str:
@@ -82,7 +82,7 @@ def encode_digest(*, value: Digest) -> str:
 def decode_digest(*, text: str, algorithm: DigestAlgorithm) -> Digest | HexFailure:
     if type(algorithm) is not DigestAlgorithm:
         raise TypeError("expected exact DigestAlgorithm")
-    raw = _decode(text, algorithm.value + ":", 64 if algorithm is DigestAlgorithm.SHA512 else 32)
+    raw = _decode(text, algorithm.value + ":", _digest_width(algorithm))
     if isinstance(raw, HexFailure):
         return raw
     return Digest(algorithm=algorithm, raw=raw)

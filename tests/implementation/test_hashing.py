@@ -290,3 +290,49 @@ def test_single_pass():
         algorithm=ALG, chunks=stream, expected=length(3), limit=length(4)
     ) == Digest(algorithm=ALG, raw=ABC)
     assert (stream.opens, stream.reads) == (1, 4)
+
+
+@pytest.mark.parametrize("selector", [ObjectFormat.SHA1, FMT, ALG, DigestAlgorithm.SHA512])
+@pytest.mark.parametrize("prefix", [(), (b"", b"")])
+def test_empty_acquisition(monkeypatch, selector, prefix):
+    raw = next(a.digest for a in answers() if a.algorithm == selector.value and not a.size)
+    state = Mock(digest_size=len(raw))
+    state.name = selector.value
+    state.digest.return_value = raw
+    state.update.return_value = None
+    factory = Mock(return_value=state)
+    factory.__module__ = "_hashlib"
+    monkeypatch.setattr(api, "hashlib", SimpleNamespace(**{selector.value: factory}))
+
+    def run(chunks):
+        zero = length(0)
+        if type(selector) is ObjectFormat:
+            return api.hash_git_chunks(format=selector, chunks=chunks, expected=zero, limit=zero)
+        return api.hash_digest_chunks(algorithm=selector, chunks=chunks, expected=zero, limit=zero)
+
+    expected = (
+        GitHash(format=selector, raw=raw)
+        if type(selector) is ObjectFormat
+        else Digest(algorithm=selector, raw=raw)
+    )
+    exhausted = Mock()
+
+    def complete():
+        yield from ()
+        exhausted()
+
+    assert run(complete()) == expected
+    exhausted.assert_called_once_with()
+    assert state.method_calls == [call.digest()]
+    state.reset_mock()
+    failure = OSError("read")
+
+    def broken():
+        yield from prefix
+        raise failure
+
+    with pytest.raises(OSError) as caught:
+        run(broken())
+    assert caught.value is failure
+    assert state.method_calls == [call.update(chunk) for chunk in prefix]
+    state.digest.assert_not_called()

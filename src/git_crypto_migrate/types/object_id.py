@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import final
 
-from .hashing import ObjectFormat, _check
+from .hashing import ObjectFormat, _check, _object_width
 
 
 class HexFailure(Enum):
@@ -16,7 +16,7 @@ class HexFailure(Enum):
 def _check_id(format: ObjectFormat, raw: bytes) -> None:
     if type(format) is not ObjectFormat:
         raise TypeError("expected exact ObjectFormat")
-    _check(raw, 20 if format is ObjectFormat.SHA1 else 32)
+    _check(raw, _object_width(format))
 
 
 @final

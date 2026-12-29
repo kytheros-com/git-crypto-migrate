@@ -119,3 +119,18 @@ def test_chunk_types():
         )
         with pytest.raises(TypeError, match="exact bytes"):
             op(format=ObjectFormat.SHA256, chunks=iter([bad]), expected=n, limit=n)
+
+
+def test_algorithm_inventories():
+    for domain, expected in (
+        (ObjectFormat, {"SHA1": "sha1", "SHA256": "sha256"}),
+        (DigestAlgorithm, {"SHA256": "sha256", "SHA512": "sha512"}),
+    ):
+        assert len(domain) == len(domain.__members__) == 2
+        assert {name: member.value for name, member in domain.__members__.items()} == expected
+        for member in domain:
+            assert type(member.value) is str and member != member.value
+    roles = (ObjectFormat.SHA256, DigestAlgorithm.SHA256, "sha256")
+    assert len(set(roles)) == 3
+    mapping = dict(zip(roles, range(3), strict=True))
+    assert [mapping[key] for key in roles] == [0, 1, 2]

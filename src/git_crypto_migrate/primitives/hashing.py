@@ -2,10 +2,31 @@
 
 import hashlib
 from collections.abc import Callable, Iterator
+from typing import assert_never
 
 from ..types.dimensions import ByteLength
-from ..types.hashing import Digest, DigestAlgorithm, GitHash, HashFailure, ObjectFormat
+from ..types.hashing import (
+    Digest,
+    DigestAlgorithm,
+    GitHash,
+    HashFailure,
+    ObjectFormat,
+    _digest_width,
+    _object_width,
+)
 from ..types.u64 import U64
+
+
+def _message_limit(selection: ObjectFormat | DigestAlgorithm) -> int:
+    if (
+        selection is ObjectFormat.SHA1
+        or selection is ObjectFormat.SHA256
+        or selection is DigestAlgorithm.SHA256
+    ):
+        return (1 << 61) - 1
+    if selection is DigestAlgorithm.SHA512:
+        return (1 << 125) - 1
+    assert_never(selection)
 
 
 def _consume(
@@ -19,19 +40,20 @@ def _consume(
     if not isinstance(chunks, Iterator):
         raise TypeError("expected a chunk iterator")
     remaining = expected
-    # The SHA-512 message bound exceeds every U64 byte length.
-    if selection is not DigestAlgorithm.SHA512 and remaining.magnitude.value >= 1 << 61:
+    if remaining.magnitude.value > _message_limit(selection):
         return HashFailure.ALGORITHM_LIMIT
     if remaining.magnitude.value > limit.magnitude.value:
         return HashFailure.LIMIT_EXCEEDED
 
     try:
         if selection is ObjectFormat.SHA1:
-            constructor, width = hashlib.sha1, 20
+            constructor = hashlib.sha1
+        elif selection is ObjectFormat.SHA256 or selection is DigestAlgorithm.SHA256:
+            constructor = hashlib.sha256
         elif selection is DigestAlgorithm.SHA512:
-            constructor, width = hashlib.sha512, 64
+            constructor = hashlib.sha512
         else:
-            constructor, width = hashlib.sha256, 32
+            assert_never(selection)
     except AttributeError:
         return HashFailure.UNAVAILABLE
     # Refuse a different backend, including hashlib's built-in fallback.
@@ -41,6 +63,11 @@ def _consume(
         state = constructor(usedforsecurity=True)
     except ValueError:
         return HashFailure.UNAVAILABLE
+    width = (
+        _object_width(selection)
+        if isinstance(selection, ObjectFormat)
+        else _digest_width(selection)
+    )
     if state.name != selection.name.lower() or state.digest_size != width:
         raise RuntimeError("inconsistent hash provider")
 
